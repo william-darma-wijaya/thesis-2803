@@ -17,7 +17,6 @@ type Highlight = "none" | "picked" | "bridge" | "dimmed";
 interface TableNodeData extends Record<string, unknown> {
   table: TableInfo;
   highlight: Highlight;
-  score?: number;
 }
 
 type TableFlowNode = Node<TableNodeData, "tableNode">;
@@ -27,7 +26,7 @@ const ROW_HEIGHT = 22;
 const HEADER_HEIGHT = 34;
 
 function TableNode({ data }: NodeProps<TableFlowNode>) {
-  const { table, highlight, score } = data;
+  const { table, highlight } = data;
   const frame =
     highlight === "picked"
       ? "border-accent"
@@ -51,7 +50,7 @@ function TableNode({ data }: NodeProps<TableFlowNode>) {
         style={{ height: HEADER_HEIGHT }}
       >
         <span className={`truncate font-medium ${highlight === "picked" ? "text-accent" : "text-ink"}`}>{table.name}</span>
-        {highlight === "picked" && score !== undefined && <span className="text-[10.5px] text-accent">{score.toFixed(2)}</span>}
+        {highlight === "picked" && <span className="text-[10.5px] text-accent">picked</span>}
         {highlight === "bridge" && <span className="text-[10.5px] text-muted">join path</span>}
       </div>
       <div className="py-0.5">
@@ -76,8 +75,7 @@ function layout(
   tables: TableInfo[],
   fkEdges: ForeignKeyEdge[],
   picked: string[],
-  bridge: string[],
-  scores: Record<string, number>
+  bridge: string[]
 ): { nodes: TableFlowNode[]; edges: Edge[] } {
   const g = new dagre.graphlib.Graph();
   g.setDefaultEdgeLabel(() => ({}));
@@ -106,7 +104,7 @@ function layout(
       id: table.name,
       type: "tableNode",
       position: { x: pos.x - NODE_WIDTH / 2, y: pos.y - heightOf(table) / 2 },
-      data: { table, highlight, score: scores[table.name] },
+      data: { table, highlight },
     };
   });
 
@@ -135,13 +133,12 @@ interface ErdDiagramProps {
   edges: ForeignKeyEdge[];
   pickedTables: string[];
   bridgeTables: string[];
-  tableScores: Record<string, number>;
 }
 
-export function ErdDiagram({ dbId, tables, edges, pickedTables, bridgeTables, tableScores }: ErdDiagramProps) {
+export function ErdDiagram({ dbId, tables, edges, pickedTables, bridgeTables }: ErdDiagramProps) {
   const graph = useMemo(
-    () => layout(tables, edges, pickedTables, bridgeTables, tableScores),
-    [tables, edges, pickedTables, bridgeTables, tableScores]
+    () => layout(tables, edges, pickedTables, bridgeTables),
+    [tables, edges, pickedTables, bridgeTables]
   );
 
   return (

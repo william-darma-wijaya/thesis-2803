@@ -14,7 +14,7 @@ Penelitian ini menganalisis trade-off antara performa SQL generation dan efisien
 - **GraphRAG 1-Stage** (`baseline` di kode) — table-level retrieval + table path tracing: pilih tabel, kirim semua kolom dari tabel terpilih ke LLM
 - **GraphRAG 2-Stage** (`graphrag` di kode) — two-stage column-level retrieval + graph traversal: kirim hanya kolom yang relevan
 
-**Baseline skripsi adalah DAIL-SQL (state of the art)** (poin 38). Di branch `feat/dail-sql` DAIL-SQL dijalankan apa adanya (kode asli di `external/dail_sql/`, tidak diubah), hanya LLM diganti Qwen, dan dievaluasi dengan fungsi yang sama dengan `eval_pipeline.ipynb` lewat `notebooks/eval_dail.ipynb` (poin 43). TEP 1-Stage dan 2-Stage dihitung dengan DAIL-SQL sebagai B di `notebooks/eval_tep.ipynb` (poin 45). Penggabungan tiga kondisi untuk Dimensi 2-6 dan satu Excel belum (open item F). `baseline` di kode, nama file, dan kunci data adalah nama lama untuk GraphRAG 1-Stage, BUKAN baseline skripsi. Di dokumen lama, "Baseline" juga berarti GraphRAG 1-Stage dan "GraphRAG" berarti GraphRAG 2-Stage.
+**Baseline skripsi adalah DAIL-SQL (state of the art)** (poin 38). Di branch `feat/dail-sql` DAIL-SQL dijalankan apa adanya (kode asli di `external/dail_sql/`, tidak diubah), hanya LLM diganti Qwen, dan dievaluasi dengan fungsi yang sama dengan `eval_pipeline.ipynb` lewat `notebooks/experiments/dail/eval_dail.ipynb` (poin 43). TEP 1-Stage dan 2-Stage dihitung dengan DAIL-SQL sebagai B di `notebooks/analysis/eval_tep.ipynb` (poin 45). Penggabungan tiga kondisi untuk Dimensi 2-6 dan satu Excel belum (open item F). `baseline` di kode, nama file, dan kunci data adalah nama lama untuk GraphRAG 1-Stage, BUKAN baseline skripsi. Di dokumen lama, "Baseline" juga berarti GraphRAG 1-Stage dan "GraphRAG" berarti GraphRAG 2-Stage.
 
 Token efficiency GraphRAG 2-Stage berasal dari selektivitas retrieval — bukan dari seluruh database, hanya k tabel → k kolom → kolom hasil traversal yang masuk ke prompt.
 
@@ -77,13 +77,13 @@ thesis-2803/
 │   ├── DAIL_SQL_EXPLAINED.md — arsitektur DAIL-SQL asli, apa yang diubah supaya apple-to-apple, dan isi tiap file DAIL (poin 43)
 │   ├── TRIAL_COLUMNS_EXPLAINED.md — arti tiap kolom sheet `Trial Preprocessing` dan `Trial Thresholds` di Excel (bahasa Inggris, poin 35)
 │   └── RESEARCHER_TODO.md — checklist hal yang jadi tanggung jawab PENELITI (bukan Claude Code): data yang harus disiapkan/dikumpulkan manual, eksperimen yang harus dijalankan (butuh GPU/Kaggle), keputusan yang perlu didiskusikan dulu. **Baca file ini setiap kali peneliti bertanya "hal apa yang belum kita siapkan?"** atau pertanyaan sejenis soal kesiapan/prasyarat
-├── notebooks/               — EDA notebooks + notebooks/compiled/ (Kaggle-ready compiled notebook)
-│   ├── trial_preprocessing.ipynb — trial preprocessing: SEMUA kombinasi 5 langkah schema linking 2-Stage di satu (T, K), error analysis, oracle traversal (poin 42). Tidak memilih apa pun
-│   ├── trial_thresholds.ipynb — trial threshold: grid T x K 2-Stage dengan saklar preprocessing on/off + 1-Stage (nama tabel saja) di tiap T, EX zero-shot, `BEST_T`/`BEST_K` dipilih peneliti (poin 42). Kode bersama: `src/experiments/trial_steps.py`
-│   ├── ablation_fewshot.ipynb — ablation TAHAP 2 siap-upload Kaggle: setup, uji cepat (5%), `ablation.py` per pipeline (graphrag + baseline), ringkasan EX per k + k pemenang, ekspor Excel/zip. Threshold tabel/kolom diisi di sel konfigurasi (hasil trial SLA)
-│   ├── eval_tep.ipynb       — TEP 1-Stage dan 2-Stage dengan DAIL-SQL sebagai B, per model (3B/7B/14B) dan per pasangan k few-shot (`COMPARISONS`: GraphRAG K0 vs DAIL K9, K0 vs K0, K9 vs K9, poin 48), dari hasil yang disimpan (Excel di `outputs/tables/result_ourmethod/k<k>/` dan `outputs/tables/result_dail/k<k>/`, atau zip diekstrak ke `outputs/models/`); tanpa GPU. Logika di `src/experiments/tep_steps.py`, hasil `outputs/tables/hasil_tep.{json,xlsx}` (poin 45)
-│   ├── eval_dail.ipynb      — notebook baseline DAIL-SQL: arsitektur DAIL asli, LLM = Qwen sesuai `MODEL`, evaluasi (6 metrik, latensi, evaluator resmi, Excel `tables/dail/hasil_dail.xlsx`) sama dengan eval_pipeline (poin 43). Jalankan dengan `MODEL`/`SAMPLE_RATIO` yang sama dengan eval_pipeline supaya berpasangan
-│   └── eval_pipeline.ipynb  — notebook 1-Stage (`baseline`) vs 2-Stage (`graphrag`): pilih `MODEL`, jalankan kedua varian, tampilkan metrik (TEP tidak: ada di `eval_tep.ipynb`, poin 45) dalam satu tabel beserta rinciannya, lalu 6 dimensi, baru simpan JSON/Excel/zip per model di sel terakhir (poin 36). Sel kode pendek dan diberi komentar per baris; logikanya di `src/experiments/notebook_steps.py`. Satu-satunya salinan (duplikat di root dihapus 2026-09-26). Sel setup pertama otomatis `chdir` ke root repo kalau dijalankan dari `notebooks/` (atau `git clone` di Kaggle), jadi aman dari lokasi mana pun
+├── notebooks/               — dikelompokkan: experiments/{trial, graphrag, dail, legacy} dan analysis/. Hasil run per metode di <metode>/k0/ dan <metode>/k9/, nama `eval-pipeline-<model>-k<k>.ipynb` / `eval-dail-<model>-k<k>.ipynb`; template tanpa output di <metode>/ langsung. Sel setup tiap notebook naik ke root repo dari kedalaman folder mana pun
+│   ├── experiments/trial/trial_preprocessing.ipynb — trial preprocessing: SEMUA kombinasi 5 langkah schema linking 2-Stage di satu (T, K), error analysis, oracle traversal (poin 42). Tidak memilih apa pun
+│   ├── experiments/trial/trial_thresholds.ipynb — trial threshold: grid T x K 2-Stage dengan saklar preprocessing on/off + 1-Stage (nama tabel saja) di tiap T, EX zero-shot, `BEST_T`/`BEST_K` dipilih peneliti (poin 42). Kode bersama: `src/experiments/trial_steps.py`
+│   ├── experiments/trial/ablation_fewshot.ipynb — ablation TAHAP 2 siap-upload Kaggle: setup, uji cepat (5%), `ablation.py` per pipeline (graphrag + baseline), ringkasan EX per k + k pemenang, ekspor Excel/zip. Threshold tabel/kolom diisi di sel konfigurasi (hasil trial SLA)
+│   ├── analysis/eval_tep.ipynb — TEP 1-Stage dan 2-Stage dengan DAIL-SQL sebagai B, per model (3B/7B/14B) dan per pasangan k few-shot (`COMPARISONS`: GraphRAG K0 vs DAIL K9, K0 vs K0, K9 vs K9, poin 48), dari hasil yang disimpan (Excel di `outputs/tables/result_ourmethod/k<k>/` dan `outputs/tables/result_dail/k<k>/`, atau zip diekstrak ke `outputs/models/`); tanpa GPU. Logika di `src/experiments/tep_steps.py`, hasil `outputs/tables/hasil_tep.{json,xlsx}` (poin 45)
+│   ├── experiments/dail/eval_dail.ipynb — notebook baseline DAIL-SQL: arsitektur DAIL asli, LLM = Qwen sesuai `MODEL`, evaluasi (6 metrik, latensi, evaluator resmi, Excel `tables/dail/hasil_dail.xlsx`) sama dengan eval_pipeline (poin 43). Jalankan dengan `MODEL`/`SAMPLE_RATIO` yang sama dengan eval_pipeline supaya berpasangan
+│   └── experiments/graphrag/eval_pipeline.ipynb — notebook 1-Stage (`baseline`) vs 2-Stage (`graphrag`): pilih `MODEL`, jalankan kedua varian, tampilkan metrik (TEP tidak: ada di `eval_tep.ipynb`, poin 45) dalam satu tabel beserta rinciannya, lalu 6 dimensi, baru simpan JSON/Excel/zip per model di sel terakhir (poin 36). Sel kode pendek dan diberi komentar per baris; logikanya di `src/experiments/notebook_steps.py`. Satu-satunya salinan (duplikat di root dihapus 2026-09-26). Sel setup pertama otomatis `chdir` ke root repo kalau dijalankan dari `notebooks/` (atau `git clone` di Kaggle), jadi aman dari lokasi mana pun
 ├── outputs/
 │   ├── plots/               — EDA plot PNGs
 │   ├── predictions/         — predictions.txt, baseline_predictions.txt, ablation_*_predictions_k*.txt, ablation_*_prompts_k*.jsonl
@@ -274,7 +274,7 @@ Tujuan tahap 2 tetap cari **elbow point** (Dimensi 6) — hipotesis: lonjakan te
 | Execution Accuracy (EX) | Spider `external/spider_eval/evaluation.py --etype exec` | |
 | Component Match (CM) | Spider `external/spider_eval/evaluation.py` | |
 | Token Consumption | `avg_token_consumption` di `ablation_results.csv` | T = T_in + α×T_out. T_in = prompt tokens, T_out = generated SQL tokens, α = `token_output_weight` di config.py (**3.0**, fixed dari proposal). Diukur inline per sample setelah generate_sql. |
-| TEP (Token Elasticity of Performance) | Custom metric, hitung post-hoc di `notebooks/eval_tep.ipynb` (`tep_steps.py`) | TEP_G = (ΔEX_G/EX_B) / (ΔT_G/T_B), **B = DAIL-SQL**, G = GraphRAG 1-Stage dan GraphRAG 2-Stage masing-masing, per model dan per pasangan k few-shot GraphRAG/DAIL (poin 45, 48). ΔEX_G = EX_G − EX_B, ΔT_G = T_G − T_B. Dihitung dari raw_logs (atau sheet `Per Query` Excel) hasil `eval_pipeline` dan `eval_dail`; pertanyaan harus sama persis. `eval_pipeline` tidak lagi menghitung TEP 2-Stage vs 1-Stage (juga tidak di Dimensi 1). |
+| TEP (Token Elasticity of Performance) | Custom metric, hitung post-hoc di `notebooks/analysis/eval_tep.ipynb` (`tep_steps.py`) | TEP_G = (ΔEX_G/EX_B) / (ΔT_G/T_B), **B = DAIL-SQL**, G = GraphRAG 1-Stage dan GraphRAG 2-Stage masing-masing, per model dan per pasangan k few-shot GraphRAG/DAIL (poin 45, 48). ΔEX_G = EX_G − EX_B, ΔT_G = T_G − T_B. Dihitung dari raw_logs (atau sheet `Per Query` Excel) hasil `eval_pipeline` dan `eval_dail`; pertanyaan harus sama persis. `eval_pipeline` tidak lagi menghitung TEP 2-Stage vs 1-Stage (juga tidak di Dimensi 1). |
 | QVT (Query Variance Testing) | Custom metric | Stabilitas output terhadap variasi pertanyaan |
 | Schema Linking Accuracy (SLA) | `src/metrics/sla.py` | Precision/recall/F1 retrieval vs gold schema, table-level & column-level terpisah, parser resmi SPIDER, macro-average per query. **INI metrik SLA yang dilaporkan.** Recall/precision yang di-print `retrieval.py`/`baseline.py` saat run = proxy internal (name-matching tanpa kualifikasi `table.column`, table+column dicampur satu set) — untuk progress/sweep saja, JANGAN dilaporkan sebagai SLA (`IMPLEMENTATION_DECISIONS.md` poin 19). |
 
@@ -431,13 +431,13 @@ python src/experiments/build_qvt_variations.py
 python src/experiments/run_all_dimensions.py
 
 # TEP 1-Stage dan 2-Stage vs DAIL-SQL, semua model (tanpa GPU; zip diekstrak ke outputs/models/)
-#   jalankan notebooks/eval_tep.ipynb; tes sintetis:
+#   jalankan notebooks/analysis/eval_tep.ipynb; tes sintetis:
 python tests/test_tep_vs_dail.py
 
 # Rangkum semua hasil jadi satu file Excel (outputs/tables/hasil_skripsi.xlsx)
 python src/experiments/export_excel.py
 
-# Baseline DAIL-SQL (poin 43, 44): jalankan notebooks/eval_dail.ipynb di Kaggle; preprocessing (Java + CoreNLP)
+# Baseline DAIL-SQL (poin 43, 44): jalankan notebooks/experiments/dail/eval_dail.ipynb di Kaggle; preprocessing (Java + CoreNLP)
 # otomatis kalau data/dail/ belum ada. Manual:
 python src/experiments/dail_preprocess.py --spider-dir data/spider_data --out-dir data/dail
 

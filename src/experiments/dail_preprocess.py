@@ -22,7 +22,7 @@ Langkah:
 
 Kebutuhan: Java (dipasang lewat apt-get kalau belum ada), Stanford CoreNLP 3.9.2 = rilis 2018-10-05
 (jar diunduh otomatis dari Maven Central, ~370 MB, ke --cache-dir kalau CORENLP_HOME belum ada), paket pip `stanford-corenlp`.
-Di Kaggle cukup dipanggil dari notebooks/eval_dail.ipynb (otomatis kalau data/dail/ belum ada).
+Di Kaggle cukup dipanggil dari notebooks/experiments/dail/eval_dail.ipynb (otomatis kalau data/dail/ belum ada).
 
     python src/experiments/dail_preprocess.py --spider-dir data/spider_data --out-dir data/dail
 

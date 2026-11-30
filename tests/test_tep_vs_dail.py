@@ -1,5 +1,5 @@
 """
-Tes lokal TEP dengan DAIL-SQL sebagai B (src/experiments/tep_steps.py, notebooks/eval_tep.ipynb, poin 45, 48).
+Tes lokal TEP dengan DAIL-SQL sebagai B (src/experiments/tep_steps.py, notebooks/analysis/eval_tep.ipynb, poin 45, 48).
 Data sintetis: tanpa GPU, torch, atau data Spider.
 
     python tests/test_tep_vs_dail.py      (atau: python -m pytest tests/test_tep_vs_dail.py)

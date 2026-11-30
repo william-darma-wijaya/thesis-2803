@@ -1,5 +1,5 @@
 """
-dail_steps.py — langkah-langkah notebooks/eval_dail.ipynb (baseline DAIL-SQL), supaya sel notebook pendek.
+dail_steps.py — langkah-langkah notebooks/experiments/dail/eval_dail.ipynb (baseline DAIL-SQL), supaya sel notebook pendek.
 
 Evaluasinya sengaja memakai fungsi yang SAMA dengan eval_pipeline.ipynb (notebook_steps.py,
 metrics_summary.py, result_tables.py, timing.py), jadi angka DAIL-SQL sebanding apple-to-apple

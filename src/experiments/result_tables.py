@@ -1,7 +1,7 @@
 """
 result_tables.py — tabel hasil evaluasi sebagai DataFrame, dipakai notebook DAN export_excel.py.
 
-Satu sumber untuk dua tampilan: `notebooks/eval_pipeline.ipynb` menampilkannya dengan `show()`
+Satu sumber untuk dua tampilan: `notebooks/experiments/graphrag/eval_pipeline.ipynb` menampilkannya dengan `show()`
 (Styler + display), `src/experiments/export_excel.py` menulis DataFrame yang SAMA ke sheet Excel.
 Jadi angka di notebook dan di workbook tidak bisa berbeda.
 

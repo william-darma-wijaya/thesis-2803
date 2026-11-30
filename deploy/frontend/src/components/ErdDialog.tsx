@@ -9,11 +9,10 @@ interface ErdDialogProps {
   detail: DatabaseDetail;
   pickedTables: string[];
   bridgeTables: string[];
-  tableScores: Record<string, number>;
   lastQuestion: string | null;
 }
 
-export function ErdDialog({ open, onClose, detail, pickedTables, bridgeTables, tableScores, lastQuestion }: ErdDialogProps) {
+export function ErdDialog({ open, onClose, detail, pickedTables, bridgeTables, lastQuestion }: ErdDialogProps) {
   const ref = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
@@ -61,7 +60,6 @@ export function ErdDialog({ open, onClose, detail, pickedTables, bridgeTables, t
               edges={detail.edges}
               pickedTables={pickedTables}
               bridgeTables={bridgeTables}
-              tableScores={tableScores}
             />
           </div>
         </div>

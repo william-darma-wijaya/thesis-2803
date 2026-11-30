@@ -5,7 +5,7 @@ Referensi: EVALUATION_ANALYSIS_GUIDE.md Bagian 1.5, sub-bagian "TEP", dan
 Bagian 3 "Dimensi 1" (tabel interpretasi WAJIB).
 
 B = baseline skripsi = DAIL-SQL (poin 45, sebelumnya GraphRAG 1-Stage); G = GraphRAG 1-Stage atau
-2-Stage. Dihitung di notebooks/eval_tep.ipynb (src/experiments/tep_steps.py).
+2-Stage. Dihitung di notebooks/analysis/eval_tep.ipynb (src/experiments/tep_steps.py).
 
 Formula (WAJIB, jangan diubah):
     TEP_G = (delta_EX_G / EX_B) / (delta_T_G / T_B)

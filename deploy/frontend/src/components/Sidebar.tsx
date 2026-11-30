@@ -13,7 +13,6 @@ interface SidebarProps {
   detailError: string | null;
   usedTables: string[];
   bridgeTables: string[];
-  tableScores: Record<string, number>;
   onOpenErd: () => void;
   health: HealthResponse | null;
   healthError: string | null;
@@ -89,7 +88,6 @@ export function Sidebar(props: SidebarProps) {
             detail={detail}
             usedTables={props.usedTables}
             bridgeTables={props.bridgeTables}
-            tableScores={props.tableScores}
           />
         )}
       </div>

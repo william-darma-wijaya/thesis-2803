@@ -53,7 +53,7 @@ const INTRO: Step[] = [
     sides: SIDEBAR,
   },
   { target: "erd", text: "View ERD opens a diagram of the tables and the foreign keys that link them.", sides: SIDEBAR },
-  { target: "composer", text: "Type your question in plain English. Enter sends it, Shift+Enter adds a new line.", sides: ["top"] },
+  { target: "composer", text: "Type your question here, in English only: the Spider databases only cover English. Enter sends it, Shift+Enter adds a new line.", sides: ["top"] },
   { target: "suggestions", text: "Not sure what to ask? Pick one of the sample questions for this database.", sides: ["top"] },
   { target: "history", text: "Your chats are saved in this browser. Open an earlier one from History." },
   { target: "theme", text: "Switch between the light and dark theme.", sides: ["right", "top"] },

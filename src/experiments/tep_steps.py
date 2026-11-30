@@ -1,5 +1,5 @@
 """
-tep_steps.py — langkah-langkah notebooks/eval_tep.ipynb: TEP dengan DAIL-SQL sebagai B (poin 45, 48).
+tep_steps.py — langkah-langkah notebooks/analysis/eval_tep.ipynb: TEP dengan DAIL-SQL sebagai B (poin 45, 48).
 
 TEP_c = (ΔEX / EX_B) / (ΔT / T_B), Δ = kondisi c − B, dengan B = DAIL-SQL (baseline skripsi) dan
 c = GraphRAG 1-Stage atau GraphRAG 2-Stage, per model (3B, 7B, 14B). Rumusnya tetap compute_tep()

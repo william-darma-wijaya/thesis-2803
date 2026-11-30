@@ -110,7 +110,7 @@ export function Composer({ dbName, disabledReason, busy, onSend, draft, onDraftC
             }
           }}
           disabled={!!disabledReason}
-          placeholder={dbName ? `Ask about ${dbName}` : "Pick a database first"}
+          placeholder={dbName ? `Ask about ${dbName} in English` : "Pick a database first"}
           className="thin-scroll block max-h-[200px] w-full resize-none bg-transparent px-4 pt-3.5 pb-1 text-[15px] text-ink placeholder:text-faint focus:outline-none disabled:cursor-not-allowed"
         />
         <div className="flex items-center justify-between gap-3 px-3 pb-2.5 pl-2.5">

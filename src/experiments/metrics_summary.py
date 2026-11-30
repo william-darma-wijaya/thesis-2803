@@ -5,7 +5,7 @@ Enam metrik mengikuti context/EVALUATION_ANALYSIS_GUIDE.md Bagian 1:
     SLA, ESM, EX, CM, Token Consumption, QVT.
 
 TEP (bagian kedua metrik 1.5) TIDAK dihitung di sini: B di rumus TEP = DAIL-SQL (baseline skripsi), dan
-TEP dihitung di notebooks/eval_tep.ipynb (src/experiments/tep_steps.py) dari hasil yang tersimpan (poin 45).
+TEP dihitung di notebooks/analysis/eval_tep.ipynb (src/experiments/tep_steps.py) dari hasil yang tersimpan (poin 45).
 Kunci JSON "token_tep" sengaja tetap supaya metrics_results.json lama (yang masih berisi "tep" 2-Stage vs
 1-Stage) tetap terbaca; isi "tep" lama itu diabaikan semua pembaca.
 

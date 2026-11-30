@@ -6,10 +6,9 @@ interface SchemaTreeProps {
   detail: DatabaseDetail;
   usedTables: string[];
   bridgeTables: string[];
-  tableScores: Record<string, number>;
 }
 
-export function SchemaTree({ detail, usedTables, bridgeTables, tableScores }: SchemaTreeProps) {
+export function SchemaTree({ detail, usedTables, bridgeTables }: SchemaTreeProps) {
   const [open, setOpen] = useState<Set<string>>(new Set());
 
   // Tables picked for the latest answer open up so the reader sees which columns were sent.
@@ -55,7 +54,7 @@ export function SchemaTree({ detail, usedTables, bridgeTables, tableScores }: Sc
               </span>
               <span className="ml-2 truncate text-[11px] text-faint tabular-nums">
                 {isUsed
-                  ? `picked${tableScores[table.name] !== undefined ? ` ${tableScores[table.name].toFixed(2)}` : ""}`
+                  ? "picked"
                   : isBridge
                     ? "join path"
                     : table.columns.length}

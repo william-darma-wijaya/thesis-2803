@@ -1,8 +1,8 @@
 """
 trial_steps.py — langkah bersama dua notebook trial schema linking (kode custom skripsi, bukan SPIDER).
 
-    notebooks/trial_preprocessing.ipynb : semua kombinasi langkah preprocessing di satu pasangan (T, K)
-    notebooks/trial_thresholds.ipynb    : grid T x K untuk preprocessing pilihan (saklar), 1-Stage di tiap T
+    notebooks/experiments/trial/trial_preprocessing.ipynb : semua kombinasi langkah preprocessing di satu pasangan (T, K)
+    notebooks/experiments/trial/trial_thresholds.ipynb    : grid T x K untuk preprocessing pilihan (saklar), 1-Stage di tiap T
 
 Isinya dipindah dari graphrag_sla_trial.ipynb tanpa mengubah perhitungan (IMPLEMENTATION_DECISIONS.md poin 42):
 retrieval lewat fungsi pipeline yang sama, SLA dari src/metrics/sla.py (macro-average per query), token dengan

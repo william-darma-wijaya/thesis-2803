@@ -17,7 +17,6 @@ import type { AssistantMessage, ChatMessage, Conversation, Conversations } from 
 const QUESTIONNAIRE_URL = "https://forms.gle/fWGrAg7jbnXiF9mNA";
 
 const EMPTY: string[] = [];
-const NO_SCORES: Record<string, number> = {};
 
 const errorText = (err: unknown, fallback: string) => (err instanceof Error && err.message ? err.message : fallback);
 
@@ -221,7 +220,6 @@ export default function App() {
       detailError={detailError}
       usedTables={latest?.generation?.detected_tables ?? EMPTY}
       bridgeTables={latest?.generation?.bridge_tables ?? EMPTY}
-      tableScores={latest?.generation?.table_scores ?? NO_SCORES}
       onOpenErd={() => setErdOpen(true)}
       health={health}
       healthError={healthError}
@@ -382,7 +380,6 @@ export default function App() {
           detail={detail}
           pickedTables={latest?.generation?.detected_tables ?? EMPTY}
           bridgeTables={latest?.generation?.bridge_tables ?? EMPTY}
-          tableScores={latest?.generation?.table_scores ?? NO_SCORES}
           lastQuestion={latest?.question ?? null}
         />
       )}
@@ -410,6 +407,10 @@ function EmptyState({
       <p className="mt-2 max-w-[34rem] text-[15px] text-muted">
         Ask in plain English. You get SQL back, built from the tables GraphRAG picks, and you can run it against the
         database here.
+      </p>
+      <p className="mt-4 max-w-[34rem] rounded-md border border-line-strong px-3.5 py-2.5 text-[13.5px] text-ink">
+        English only. The Spider benchmark behind this workbench has questions and schemas in English alone, so a
+        question in another language will likely get wrong SQL.
       </p>
       {detail.sample_questions.length > 0 && (
         <div className="mt-9">

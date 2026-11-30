@@ -125,11 +125,7 @@ function Trace({ msg, tourTarget }: { msg: AssistantMessage; tourTarget?: boolea
           <dl className="mt-2 grid gap-x-6 gap-y-3 border-l border-line pl-4 text-[13px] sm:grid-cols-[9rem_1fr]">
             <dt className="text-muted">Tables picked</dt>
             <dd className="font-mono text-[12.5px]">
-              {g.detected_tables.map((t) => (
-                <span key={t} className="mr-3 inline-block">
-                  {t} <span className="text-faint">{g.table_scores[t]?.toFixed(2)}</span>
-                </span>
-              ))}
+              {g.detected_tables.join(", ")}
             </dd>
 
             {g.bridge_tables.length > 0 && (

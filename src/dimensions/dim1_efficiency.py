@@ -13,7 +13,7 @@ Urutan output WAJIB sesuai guide (jangan diacak):
 2. Tabel EX (agregat + per difficulty) — baseline vs graphrag
 3. Nilai TEP tunggal + interpretasi -- TIDAK di modul ini lagi (poin 45): B di rumus TEP adalah
    baseline skripsi DAIL-SQL, bukan GraphRAG 1-Stage, jadi langkah 3 dihitung di
-   notebooks/eval_tep.ipynb (src/experiments/tep_steps.py) untuk 1-Stage dan 2-Stage masing-masing
+   notebooks/analysis/eval_tep.ipynb (src/experiments/tep_steps.py) untuk 1-Stage dan 2-Stage masing-masing
    terhadap DAIL-SQL. Modul ini tetap menampilkan langkah 1-2 (1-Stage vs 2-Stage).
 
 RESOLVED: μ=3 dari guide menang, `PipelineConfig.token_output_weight` di
@@ -84,7 +84,7 @@ def run_dimension_1(baseline_logs: List[dict], graphrag_logs: List[dict], cfg: P
     Dimensi 1 -- Efisiensi Token & Performa (RM1). Guide Bagian 3, "Dimensi 1".
     Urutan WAJIB: Token Consumption -> EX (urutan key dict di bawah mengikuti ini
     persis, dan itu juga urutan print_dimension_1() menampilkannya). TEP dengan
-    DAIL-SQL sebagai B ada di notebooks/eval_tep.ipynb (poin 45).
+    DAIL-SQL sebagai B ada di notebooks/analysis/eval_tep.ipynb (poin 45).
     """
     if not baseline_logs or not graphrag_logs:
         raise ValueError(
@@ -135,4 +135,4 @@ def print_dimension_1(result: dict) -> None:
     print("\n" + "=" * 70)
     print("TEP (Token Elasticity of Performance)")
     print("=" * 70)
-    print("Dihitung di notebooks/eval_tep.ipynb dengan DAIL-SQL sebagai B (poin 45).")
+    print("Dihitung di notebooks/analysis/eval_tep.ipynb dengan DAIL-SQL sebagai B (poin 45).")
