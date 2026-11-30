@@ -1009,9 +1009,13 @@ Untuk sekarang `run_all_dimensions.py` menerima angkanya manual (`--ex-per-k` / 
 
 **Masalah (poin 50):** 42 query tanpa kolom gold (mis. `SELECT count(*) FROM singer`) tidak punya tabel gold, jadi precision dan recall tabelnya 0 walaupun tabelnya terkirim. Peneliti memutuskan query seperti ini tidak boleh dibuang dari SLA.
 
-**Keputusan peneliti (Opsi B, level tabel):** tabel gold = tabel dari kolom gold + tabel di `FROM` (termasuk subquery dan INTERSECT/UNION/EXCEPT), lewat `extract_ground_truth_tables()` di `src/metrics/sla.py`. Semua 1034 query dinilai di level tabel. Level kolom belum diputuskan (`count(*)` memang tidak punya kolom gold).
+**Keputusan peneliti:**
+- **Level tabel (Opsi B):** tabel gold = tabel dari kolom gold + tabel di `FROM` (termasuk subquery dan INTERSECT/UNION/EXCEPT), lewat `extract_ground_truth_tables()` di `src/metrics/sla.py`. Semua 1034 query dinilai.
+- **Level kolom:** dua populasi ditampilkan berdampingan: semua 1034 query (42 query tanpa kolom gold bernilai 0, perilaku lama) dan 992 query yang punya kolom gold. `count(*)` memang tidak membutuhkan kolom, jadi SLA kolom tidak terdefinisi untuk 42 query itu.
 
-**Cara hitung ulang:** tanpa run ulang. Retrieval tidak bergantung pada model dan k, jadi SLA tabel sama di 18 hasil; cukup raw_logs satu run 1-Stage/2-Stage dan satu run DAIL dari zip Kaggle: `python src/experiments/recompute_sla_tables.py --raw-logs <folder> --tables data/spider_data/tables.json` → `outputs/tables/sla_table_level.csv`.
+**Cara hitung ulang:** tanpa run ulang. Retrieval tidak bergantung pada model dan k (dicek: `predicted_schema` identik di keenam run GraphRAG di `outputs/models/result_graphrag/`), jadi SLA sama di 18 hasil. DAIL selalu mengirim seluruh schema DB (`dail_steps.py`), jadi yang terkirim diambil dari `tables.json`. `python src/experiments/recompute_sla_tables.py --raw-logs outputs/models/result_graphrag/k0/7B/raw_logs` → `outputs/tables/sla_recomputed.csv` (9 baris: 3 metode × tabel / kolom semua / kolom non-empty).
+
+**Pengecekan:** baris level kolom sama persis dengan sheet `M1 SLA` / `Retrieval` lama untuk ketiga metode, termasuk DAIL (jadi `tables.json` = schema yang dikirim DAIL). Tabel gold berubah di 44 query: 42 tanpa kolom gold, dan 2 query `INTERSECT` yang memakai alias `T1`/`T2` di kedua bagian (`Friend` sebelumnya tidak tercatat karena parser SPIDER memetakan alias untuk seluruh query, sehingga kolom `T1.student_id` terbaca milik tabel lain). Hasil (Precision / Recall / F1, lama → baru): 1-Stage 56.62 / 90.88 / 66.11 → 58.88 / 94.94 / 68.85; 2-Stage 59.26 / 93.71 / 68.90 → 61.79 / 97.57 / 71.84; DAIL 38.64 / 95.94 / 52.08 → 39.84 / 100.00 / 53.85.
 
 **Belum diubah:** pemanggil lama (`metrics_summary.py`, `result_tables.py`, `dim5_bottleneck.py`, `sweep.py`, `trial_steps.py`) masih menurunkan tabel gold dari `gold_schema`, jadi sheet SLA di Excel lama tetap berisi angka lama.
 
