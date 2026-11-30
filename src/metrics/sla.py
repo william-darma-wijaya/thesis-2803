@@ -220,6 +220,49 @@ def extract_ground_truth_schema(gold_sql: str, db_id: str, db_schema: Dict[str, 
     }
 
 
+def _collect_table_ids(node, out: Set[str]) -> None:
+    """
+    Kumpulkan semua table_id ("__table__") dari table_unit ('table_unit', '__table__')
+    di mana pun dalam sql dict, termasuk subquery dan INTERSECT/UNION/EXCEPT.
+    Cukup menelusuri seluruh struktur (dict/list/tuple) dan mengambil setiap
+    pasangan ('table_unit', table_id). Kode custom skripsi, bukan dari SPIDER.
+    """
+    if isinstance(node, dict):
+        for value in node.values():
+            _collect_table_ids(value, out)
+    elif isinstance(node, (list, tuple)):
+        if len(node) == 2 and node[0] == "table_unit" and isinstance(node[1], str):
+            out.add(node[1])
+            return
+        for value in node:
+            _collect_table_ids(value, out)
+
+
+def extract_ground_truth_tables(gold_sql: str, db_id: str, db_schema: Dict[str, List[str]]) -> Set[str]:
+    """
+    Tabel gold untuk SLA level tabel (poin 51): tabel dari kolom gold DITAMBAH
+    tabel yang muncul di FROM (termasuk subquery). Bedanya dengan menurunkan
+    tabel dari extract_ground_truth_schema(): query tanpa kolom gold seperti
+    "SELECT count(*) FROM singer" tetap punya tabel gold {"singer"}.
+
+    Hasilnya nama tabel saja (lowercase), bisa langsung dioper ke
+    compute_sla(..., level="table"), karena di level tabel compute_sla()
+    mengambil bagian sebelum "." (nama tanpa "." tetap utuh).
+    """
+    schema = Schema(_schema_dict_for_spider_parser(db_id, db_schema))
+    parsed = get_sql(schema, gold_sql)
+
+    table_ids: Set[str] = set()
+    _collect_table_ids(parsed, table_ids)
+    tables = {table_id.strip("_").lower() for table_id in table_ids}
+
+    tables |= {tc.split(".", 1)[0] for tc in extract_ground_truth_schema(gold_sql, db_id, db_schema)}
+
+    # Validasi terhadap db_schema, sama seperti kolom gold (guide 1.1 poin (e))
+    valid_tables = {entry.split(".", 1)[0] for entry in db_schema.get(db_id, [])}
+    return tables & valid_tables
+
+
 def compute_sla(
     ground_truth: Set[str],
     predicted: Set[str],

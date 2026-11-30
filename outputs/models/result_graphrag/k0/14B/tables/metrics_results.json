@@ -1,0 +1,225 @@
+{
+  "meta": {
+    "llm_model": "Qwen/Qwen2.5-Coder-14B-Instruct",
+    "sample_ratio": 1.0,
+    "is_full_run": true,
+    "commit": "72686f7",
+    "seed": 42,
+    "few_shot_k": 0,
+    "few_shot_selection": "skeleton",
+    "table_threshold": 0.6,
+    "baseline_table_threshold": 0.65,
+    "column_threshold": 0.7,
+    "baseline_embed_columns": false,
+    "use_value_linking": true,
+    "value_link_numbers": false,
+    "query_stopword_mode": "edge",
+    "traversal_mode": "fk_only",
+    "connect_no_pk_tables": true,
+    "embed_natural_names": true,
+    "max_ngram": 2,
+    "gpu": "2 x Tesla T4",
+    "generated_at": "2026-11-23 05:42",
+    "alpha": 3.0,
+    "condition_labels": {
+      "baseline": "1-stage",
+      "graphrag": "2-stage"
+    },
+    "queries": {
+      "baseline": 1034,
+      "graphrag": 1034
+    }
+  },
+  "metrics": {
+    "sla": {
+      "baseline": {
+        "table": {
+          "precision": 0.56615854594578,
+          "recall": 0.9087685364281108,
+          "f1": 0.6610778969579743
+        },
+        "column": {
+          "precision": 0.2052492544639328,
+          "recall": 0.9093165699548679,
+          "f1": 0.31501940755738217
+        },
+        "column_non_empty_gold": {
+          "precision": 0.21393924306018802,
+          "recall": 0.9478158602150538,
+          "f1": 0.3283569227967068
+        },
+        "column_by_difficulty": {
+          "easy": {
+            "precision": 0.1275434632952757,
+            "recall": 0.782258064516129,
+            "f1": 0.20308342577133667
+          },
+          "medium": {
+            "precision": 0.22599854083551832,
+            "recall": 0.9551569506726457,
+            "f1": 0.34845574187486883
+          },
+          "hard": {
+            "precision": 0.22643559413956257,
+            "recall": 0.9500000000000001,
+            "f1": 0.3414118196688265
+          },
+          "extra": {
+            "precision": 0.24338438328646436,
+            "recall": 0.9333333333333333,
+            "f1": 0.36474976099080947
+          }
+        }
+      },
+      "graphrag": {
+        "table": {
+          "precision": 0.5925648443540126,
+          "recall": 0.9370567375886525,
+          "f1": 0.6890437415582483
+        },
+        "column": {
+          "precision": 0.42543307007311426,
+          "recall": 0.8947453255963894,
+          "f1": 0.5332860515381803
+        },
+        "column_non_empty_gold": {
+          "precision": 0.44344535731411305,
+          "recall": 0.932627688172043,
+          "f1": 0.5558646948492726
+        },
+        "column_by_difficulty": {
+          "easy": {
+            "precision": 0.33422047047758624,
+            "recall": 0.7573924731182796,
+            "f1": 0.4126621891753471
+          },
+          "medium": {
+            "precision": 0.4369574052825322,
+            "recall": 0.9511584454409566,
+            "f1": 0.564316949891996
+          },
+          "hard": {
+            "precision": 0.4796664193346579,
+            "recall": 0.9297003284072249,
+            "f1": 0.5815713438073916
+          },
+          "extra": {
+            "precision": 0.47389251841517427,
+            "recall": 0.9117398164084912,
+            "f1": 0.5795107283173253
+          }
+        }
+      }
+    },
+    "esm": {
+      "baseline": {
+        "overall": 0.6856866537717602,
+        "by_difficulty": {
+          "easy": 0.8669354838709677,
+          "medium": 0.6995515695067265,
+          "hard": 0.5804597701149425,
+          "extra": 0.4879518072289157
+        }
+      },
+      "graphrag": {
+        "overall": 0.648936170212766,
+        "by_difficulty": {
+          "easy": 0.8387096774193549,
+          "medium": 0.6704035874439462,
+          "hard": 0.5172413793103449,
+          "extra": 0.4457831325301205
+        }
+      }
+    },
+    "ex": {
+      "baseline": {
+        "overall": 0.746615087040619,
+        "by_difficulty": {
+          "easy": 0.8709677419354839,
+          "medium": 0.757847533632287,
+          "hard": 0.6724137931034483,
+          "extra": 0.608433734939759
+        }
+      },
+      "graphrag": {
+        "overall": 0.7156673114119922,
+        "by_difficulty": {
+          "easy": 0.8830645161290323,
+          "medium": 0.7152466367713004,
+          "hard": 0.6379310344827587,
+          "extra": 0.5481927710843374
+        }
+      }
+    },
+    "cm": {
+      "baseline": {
+        "select": 0.8578336557059961,
+        "from": 0.8085106382978723,
+        "where": 0.8326885880077369,
+        "group_by": 0.9206963249516441,
+        "order_by": 0.9506769825918762,
+        "having": 0.9129593810444874,
+        "keywords": 0.8210831721470019,
+        "union": 0.9758220502901354,
+        "union_all": null,
+        "intersect": 0.9777562862669246,
+        "except": 0.9777562862669246
+      },
+      "graphrag": {
+        "select": 0.8491295938104448,
+        "from": 0.8065764023210832,
+        "where": 0.8210831721470019,
+        "group_by": 0.9148936170212766,
+        "order_by": 0.937137330754352,
+        "having": 0.9052224371373307,
+        "keywords": 0.8075435203094777,
+        "union": 0.97678916827853,
+        "union_all": null,
+        "intersect": 0.9787234042553191,
+        "except": 0.9796905222437138
+      }
+    },
+    "token_tep": {
+      "token": {
+        "baseline": {
+          "t_in": 320.68762088974853,
+          "t_out": 36.42649903288201,
+          "t_mean": 429.9671179883946,
+          "t_median": 414.0,
+          "t_mean_by_difficulty": {
+            "easy": 358.0967741935484,
+            "medium": 414.1390134529148,
+            "hard": 448.39080459770116,
+            "extra": 560.5542168674699
+          }
+        },
+        "graphrag": {
+          "t_in": 272.1044487427466,
+          "t_out": 37.029013539651835,
+          "t_mean": 383.1914893617021,
+          "t_median": 366.0,
+          "t_mean_by_difficulty": {
+            "easy": 299.7943548387097,
+            "medium": 374.1031390134529,
+            "hard": 406.32183908045977,
+            "extra": 507.9578313253012
+          }
+        }
+      }
+    },
+    "qvt": {
+      "baseline": {
+        "status": "ok",
+        "qvt": 0.9190600522193212,
+        "queries_included": 383,
+        "queries_total": 470
+      },
+      "graphrag": {
+        "status": "ok",
+        "qvt": 0.8910761154855643,
+        "queries_included": 381,
+        "queries_total": 470
+      }
+    }
+  }
+}

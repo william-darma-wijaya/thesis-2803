@@ -1,0 +1,164 @@
+
+##############################################################################
+# Dimensi 1 -- Efisiensi Token & Performa (RM1)
+##############################################################################
+======================================================================
+Token Consumption (T = T_in + mu*T_out)
+======================================================================
+                   1S mean       1S median         2S mean       2S median
+overall              884.5           879.0           835.9           818.0
+easy                 729.6           694.5           672.0           652.0
+medium               879.1           875.0           839.7           835.5
+hard                 950.7           921.0           892.2           858.0
+extra               1061.3          1012.0          1011.3           985.5
+
+======================================================================
+EX (%)
+======================================================================
+                     1S           2S
+overall           59.48        58.61
+easy              72.58        72.58
+medium            63.00        61.21
+hard              43.10        46.55
+extra             47.59        43.37
+
+======================================================================
+TEP (Token Elasticity of Performance)
+======================================================================
+Dihitung di notebooks/eval_tep.ipynb dengan DAIL-SQL sebagai B (poin 45).
+
+##############################################################################
+# Dimensi 2 -- Akurasi Struktur SQL (RM2)
+##############################################################################
+==============================================================================
+ESM & EX (%) -- dibaca berpasangan
+==============================================================================
+                  1S ESM         1S EX        2S ESM         2S EX
+overall            54.84         59.48         54.35         58.61
+easy               72.18         72.58         70.56         72.58
+medium             58.07         63.00         56.05         61.21
+hard               33.91         43.10         38.51         46.55
+extra              42.17         47.59         42.17         43.37
+
+==============================================================================
+Klasifikasi (overall, GraphRAG 2-Stage vs GraphRAG 1-Stage)
+==============================================================================
+delta_EX = -0.8704   delta_ESM = -0.4836
+Kombinasi: EX rendah, ESM rendah
+Interpretasi: Kegagalan menyeluruh -> lanjut ke Dimensi 5 (Bottleneck Analysis)
+-> Lanjutkan ke Dimensi 5 (Bottleneck Analysis).
+
+##############################################################################
+# Dimensi 3 -- Akurasi Komponen SQL
+##############################################################################
+======================================================================
+Component Match (CM) per klausa (%)
+======================================================================
+clause               1S         2S      Delta
+select            74.85      74.85      +0.00
+from              70.79      70.89      +0.10
+where             79.79      79.79      +0.00
+group_by          90.33      91.68      +1.35
+order_by          93.13      93.42      +0.29
+having            89.17      90.33      +1.16
+keywords          76.79      78.14      +1.35
+union             99.13      99.13      +0.00
+union_all           N/A        N/A        N/A
+intersect         97.00      96.62      -0.39
+except            96.32      96.71      +0.39
+
+======================================================================
+Klausa dengan penurunan terbesar
+======================================================================
+Klausa: intersect
+Interpretasi: Penurunan terbesar ada di 'intersect' (-0.39 poin). Guide tidak menyediakan interpretasi kualitatif khusus untuk klausa ini di luar WHERE/FROM.
+
+##############################################################################
+# Dimensi 4 -- Robustness & Konsistensi Query (RM2)
+##############################################################################
+==============================================================================
+Dimensi 4 -- Robustness & Konsistensi Query (QVT)
+==============================================================================
+                  QVT    M (lolos)    dibuang    total
+GraphRAG 1-Stage     0.8537          328        142      470
+GraphRAG 2-Stage     0.8511          329        141      470
+
+('dibuang' = filter wajib guide 1.6(e): semua variasinya salah)
+
+==============================================================================
+Interpretasi (threshold +/-2%, WAJIB dari guide)
+==============================================================================
+delta_QVT = -0.0026 (-0.26 poin persen)
+Band      : -2% <= delta_QVT < +2%
+Bacaan    : Konsistensi relatif stabil, pemangkasan token tidak merusak robustness
+
+==============================================================================
+Silang QVT x ESM (langkah 6 guide)
+==============================================================================
+
+-- GraphRAG 1-Stage --
+                     ESM bersih   ESM bermasalah
+konsisten                   193               39
+tidak konsisten               6               90
+  Query TIDAK konsisten lebih sering bermasalah di ESM (93.75% vs 16.81%) -- ketidakstabilan terhadap parafrase sejalan dengan kegagalan struktur SQL, bukan dua masalah terpisah.
+
+-- GraphRAG 2-Stage --
+                     ESM bersih   ESM bermasalah
+konsisten                   191               40
+tidak konsisten               6               92
+  Query TIDAK konsisten lebih sering bermasalah di ESM (93.88% vs 17.32%) -- ketidakstabilan terhadap parafrase sejalan dengan kegagalan struktur SQL, bukan dua masalah terpisah.
+
+##############################################################################
+# Dimensi 5 -- Bottleneck Retrieval vs Generation
+##############################################################################
+======================================================================
+Dimensi 5 -- Bottleneck Analysis (GraphRAG 1-Stage)
+======================================================================
+EX: 59.48%  (threshold: 65%)
+
+-- Table-level SLA --
+  F1: 66.11%  (threshold: 80%)   Precision: 56.62%   Recall: 90.88%
+  Diagnosis: Kegagalan di tahap retrieval -- schema gagal diambil sejak awal
+  Breakdown: Precision (56.62%) lebih rendah dari recall (90.88%) -- masih bisa ditoleransi, ini soal noise/JOIN redundan, bukan elemen hilang.
+
+-- Column-level SLA --
+  F1: 31.50%  (threshold: 80%)   Precision: 20.52%   Recall: 90.93%
+  Diagnosis: Kegagalan di tahap retrieval -- schema gagal diambil sejak awal
+  Breakdown: Precision (20.52%) lebih rendah dari recall (90.93%) -- masih bisa ditoleransi, ini soal noise/JOIN redundan, bukan elemen hilang.
+
+
+======================================================================
+Dimensi 5 -- Bottleneck Analysis (GraphRAG 2-Stage)
+======================================================================
+EX: 58.61%  (threshold: 65%)
+
+-- Table-level SLA --
+  F1: 68.90%  (threshold: 80%)   Precision: 59.26%   Recall: 93.71%
+  Diagnosis: Kegagalan di tahap retrieval -- schema gagal diambil sejak awal
+  Breakdown: Precision (59.26%) lebih rendah dari recall (93.71%) -- masih bisa ditoleransi, ini soal noise/JOIN redundan, bukan elemen hilang.
+
+-- Column-level SLA --
+  F1: 53.33%  (threshold: 80%)   Precision: 42.54%   Recall: 89.47%
+  Diagnosis: Kegagalan di tahap retrieval -- schema gagal diambil sejak awal
+  Breakdown: Precision (42.54%) lebih rendah dari recall (89.47%) -- masih bisa ditoleransi, ini soal noise/JOIN redundan, bukan elemen hilang.
+
+
+
+##############################################################################
+# Dimensi 6 -- Ablation Few-Shot
+##############################################################################
+
+[DILEWATI] ex_per_k tidak disediakan. Jalankan ablation.py (tahap 2), lalu --ex-per-k-file outputs/tables/ablation_ex_per_k_graphrag.json (ditulis otomatis, EX in-process per k), atau manual: --ex-per-k 0=45.2,1=52.1,3=54.0,5=53.8.
+
+==============================================================================
+RINGKASAN STATUS
+==============================================================================
+Dimensi 1: OK
+Dimensi 2: OK
+Dimensi 3: OK
+Dimensi 4: OK
+Dimensi 5: OK
+Dimensi 6: DILEWATI
+           ex_per_k tidak disediakan. Jalankan ablation.py (tahap 2), lalu --ex-per-k-file outputs/tables/ablation_ex_per_k_graphrag.json (ditulis otomatis, EX in-process per k), atau manual: --ex-per-k 0=45.2,1=52.1,3=54.0,5=53.8.
+
+5/6 dimensi berhasil dijalankan.

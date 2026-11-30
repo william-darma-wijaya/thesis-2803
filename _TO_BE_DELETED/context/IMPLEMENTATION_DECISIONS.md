@@ -1003,6 +1003,18 @@ Untuk sekarang `run_all_dimensions.py` menerima angkanya manual (`--ex-per-k` / 
 
 **Lokasi:** `src/metrics/sla.py` (tidak berubah); catatan untuk pembaca di `notebooks/rangkuman_insight.ipynb` bagian 3. Analisis recall per query di notebook yang sama (D5.3) membuang query dengan `Gold columns == 0`.
 
+**Diganti untuk level tabel oleh poin 51.**
+
+## 51. SLA level tabel: tabel gold juga dari `FROM` (2026-11-30)
+
+**Masalah (poin 50):** 42 query tanpa kolom gold (mis. `SELECT count(*) FROM singer`) tidak punya tabel gold, jadi precision dan recall tabelnya 0 walaupun tabelnya terkirim. Peneliti memutuskan query seperti ini tidak boleh dibuang dari SLA.
+
+**Keputusan peneliti (Opsi B, level tabel):** tabel gold = tabel dari kolom gold + tabel di `FROM` (termasuk subquery dan INTERSECT/UNION/EXCEPT), lewat `extract_ground_truth_tables()` di `src/metrics/sla.py`. Semua 1034 query dinilai di level tabel. Level kolom belum diputuskan (`count(*)` memang tidak punya kolom gold).
+
+**Cara hitung ulang:** tanpa run ulang. Retrieval tidak bergantung pada model dan k, jadi SLA tabel sama di 18 hasil; cukup raw_logs satu run 1-Stage/2-Stage dan satu run DAIL dari zip Kaggle: `python src/experiments/recompute_sla_tables.py --raw-logs <folder> --tables data/spider_data/tables.json` → `outputs/tables/sla_table_level.csv`.
+
+**Belum diubah:** pemanggil lama (`metrics_summary.py`, `result_tables.py`, `dim5_bottleneck.py`, `sweep.py`, `trial_steps.py`) masih menurunkan tabel gold dari `gold_schema`, jadi sheet SLA di Excel lama tetap berisi angka lama.
+
 ### F. Baseline DAIL-SQL belum diimplementasikan
 
 🟡 **Sebagian.** Pembanding TEP diputuskan 2026-11-20 (poin 45): B = DAIL-SQL untuk 1-Stage dan 2-Stage, di `eval_tep.ipynb`. Yang masih terbuka: Dimensi 2-6 dengan DAIL dan satu Excel gabungan tiga kondisi. Status 2026-11-11 (poin 43): DAIL-SQL sudah bisa dijalankan dan dievaluasi lewat `notebooks/eval_dail.ipynb`; penggabungan tiga kondisi (Excel, dimensi, `combine_models.py`) belum. Teks asli di bawah dipertahankan sebagai catatan historis.

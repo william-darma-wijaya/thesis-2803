@@ -1,0 +1,28 @@
+
+======================================================================
+  COMPARISON REPORT — GraphRAG 2-Stage (column/node) vs GraphRAG 1-Stage (table/node)
+======================================================================
+  Metric                             2S          1S  Delta (2S-1S)
+----------------------------------------------------------------------
+  Recall (proxy)                 95.46%      95.43%        +0.03%
+  Precision (proxy)              38.64%      20.10%       +18.54%
+----------------------------------------------------------------------
+  (proxy = name-matching internal; SLA resmi dihitung dari raw_logs via sla.py)
+======================================================================
+
+======================================================================
+  CONFOUND DIAGNOSTICS  (read-only — do NOT affect ESM/EX/CM/raw_logs)
+======================================================================
+  Samples: 1034
+
+  Outer JOIN usage  (LEFT/RIGHT/FULL — normalized to JOIN for parsing, poin 11)
+    gold queries with outer JOIN       :    0  (0.0%)
+    GraphRAG 2-Stage predictions       :    6  (ESM=1 & EX=0: 0)
+    GraphRAG 1-Stage predictions       :    5  (ESM=1 & EX=0: 0)
+
+  EX order-sensitivity  (official EX=0 but order-insensitive row multiset matches gold)
+    GraphRAG 2-Stage :   43   (gold has ORDER BY: 4, gold without ORDER BY: 39)
+    GraphRAG 1-Stage :   38   (gold has ORDER BY: 5, gold without ORDER BY: 33)
+    difference (GraphRAG 2-Stage - GraphRAG 1-Stage), gold without ORDER BY : +6
+    gold SQL unexecutable (excluded)   : 0
+======================================================================

@@ -1,0 +1,1261 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Metodologi GraphRAG Text-to-SQL</title>
+<meta name="description" content="Penjelasan metodologi penelitian GraphRAG untuk Text-to-SQL: data, graf skema, retrieval, few-shot, model, konfigurasi, metrik, dan hasil.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6f5f1; --surface:#ffffff; --surface-2:#f0efea; --ink:#17181c; --ink-2:#3a3d46; --muted:#646a78;
+  --line:#e2e0d8; --line-2:#d1cfc6; --accent:#3651c9; --accent-soft:#e7ebfb;
+  --dail:#b26a00; --dail-soft:#fbefdc; --one:#2563c9; --one-soft:#e3ecfb; --two:#0b8a66; --two-soft:#dcf3ea;
+  --warn:#9a3d00; --code-bg:#1d1f26; --code-ink:#e6e6e3; --shadow:0 1px 2px rgba(20,20,30,.05),0 6px 24px rgba(20,20,30,.06);
+  --edge:#b9b6ab; --radius:14px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#121317; --surface:#1a1c22; --surface-2:#22252d; --ink:#ececea; --ink-2:#c9cad0; --muted:#9a9fac;
+    --line:#2c2f38; --line-2:#3a3e49; --accent:#8ea2ff; --accent-soft:#232a4a;
+    --dail:#f0a948; --dail-soft:#3a2b14; --one:#79a8ff; --one-soft:#1c2a45; --two:#4cd3a3; --two-soft:#163429;
+    --warn:#ffb27a; --code-bg:#0d0e12; --code-ink:#e6e6e3; --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 24px rgba(0,0,0,.25); --edge:#4a4e5a;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#121317; --surface:#1a1c22; --surface-2:#22252d; --ink:#ececea; --ink-2:#c9cad0; --muted:#9a9fac;
+  --line:#2c2f38; --line-2:#3a3e49; --accent:#8ea2ff; --accent-soft:#232a4a;
+  --dail:#f0a948; --dail-soft:#3a2b14; --one:#79a8ff; --one-soft:#1c2a45; --two:#4cd3a3; --two-soft:#163429;
+  --warn:#ffb27a; --code-bg:#0d0e12; --code-ink:#e6e6e3; --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 24px rgba(0,0,0,.25); --edge:#4a4e5a;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+code,pre,.mono{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace}
+a{color:var(--accent)}
+#progress{position:fixed;top:0;left:0;height:3px;background:var(--accent);width:0;z-index:50}
+
+.layout{display:grid;grid-template-columns:250px minmax(0,1fr);max-width:1320px;margin:0 auto}
+nav.side{position:sticky;top:0;height:100vh;overflow:auto;padding:28px 18px 28px 24px;border-right:1px solid var(--line)}
+nav.side .brand{font-weight:800;font-size:15px;letter-spacing:-.01em;margin-bottom:2px}
+nav.side .sub{font-size:12px;color:var(--muted);margin-bottom:20px}
+nav.side ol{list-style:none;margin:0;padding:0;counter-reset:n}
+nav.side li a{display:flex;gap:10px;align-items:baseline;padding:6px 10px;border-radius:8px;color:var(--ink-2);text-decoration:none;font-size:14px}
+nav.side li a::before{counter-increment:n;content:counter(n,decimal-leading-zero);font:500 11px "JetBrains Mono",monospace;color:var(--muted)}
+nav.side li a:hover{background:var(--surface-2)}
+nav.side li a.active{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.theme-btn{margin-top:20px;border:1px solid var(--line-2);background:var(--surface);color:var(--ink-2);border-radius:8px;padding:7px 10px;font:500 13px Inter,sans-serif;cursor:pointer;width:100%}
+
+main{padding:0 40px 80px;min-width:0}
+section{padding:56px 0 8px;border-bottom:1px solid var(--line)}
+section:last-of-type{border-bottom:0}
+.eyebrow{font:600 12px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:8px}
+h1{font-size:clamp(32px,4.4vw,52px);line-height:1.08;letter-spacing:-.03em;margin:0 0 18px;font-weight:800}
+h2{font-size:clamp(24px,2.6vw,32px);line-height:1.2;letter-spacing:-.02em;margin:0 0 14px;font-weight:750}
+h3{font-size:19px;letter-spacing:-.01em;margin:28px 0 10px;font-weight:700}
+h4{font-size:15px;margin:18px 0 6px;font-weight:700}
+p{margin:0 0 14px;color:var(--ink-2);max-width:78ch}
+.lead{font-size:18px;color:var(--ink-2);max-width:72ch}
+.muted{color:var(--muted)}
+.small{font-size:13.5px}
+ul.clean{margin:0 0 14px;padding-left:20px;color:var(--ink-2)} ul.clean li{margin:4px 0}
+
+.hero{padding-top:64px}
+.hero-tags{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 28px}
+.tag{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line-2);background:var(--surface);border-radius:999px;padding:5px 12px;font-size:13px;color:var(--ink-2)}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:8px 0 18px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px 16px 14px}
+.stat b{display:block;font-size:28px;letter-spacing:-.02em;line-height:1.1}
+.stat span{font-size:13px;color:var(--muted)}
+
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px 22px;box-shadow:var(--shadow)}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.callout{border-left:3px solid var(--accent);background:var(--accent-soft);padding:12px 16px;border-radius:0 10px 10px 0;margin:16px 0;color:var(--ink-2);font-size:15px}
+.callout.warn{border-color:var(--dail);background:var(--dail-soft)}
+.callout b{color:var(--ink)}
+
+/* flowchart */
+.flow-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);margin-top:18px}
+.flow-wrap svg{display:block;min-width:820px;width:100%;height:auto}
+.fnode{cursor:pointer}
+.fnode rect{fill:var(--surface-2);stroke:var(--line-2);stroke-width:1.2;transition:all .15s}
+.fnode:hover rect,.fnode.sel rect{stroke:var(--accent);stroke-width:2;fill:var(--accent-soft)}
+.fnode text{fill:var(--ink);font:600 13px Inter,sans-serif;pointer-events:none}
+.fnode text.s{fill:var(--muted);font:500 11px Inter,sans-serif}
+.fnode.dail rect{fill:var(--dail-soft);stroke:var(--dail)} .fnode.one rect{fill:var(--one-soft);stroke:var(--one)} .fnode.two rect{fill:var(--two-soft);stroke:var(--two)}
+.fnode.dail:hover rect,.fnode.one:hover rect,.fnode.two:hover rect,.fnode.dail.sel rect,.fnode.one.sel rect,.fnode.two.sel rect{stroke-width:2.6}
+.lane-label{fill:var(--muted);font:600 11px "JetBrains Mono",monospace;letter-spacing:.06em}
+.lane-bg{fill:var(--bg);opacity:.55}
+.farrow{stroke:var(--edge);stroke-width:1.6;fill:none}
+.ahead{fill:var(--edge)}
+.flow-detail{margin-top:14px;min-height:120px}
+.flow-detail h4{margin-top:0}
+.hint{font-size:13px;color:var(--muted);margin-top:8px}
+
+/* tabs */
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:18px 0 0}
+.tab{border:1px solid var(--line-2);background:var(--surface);color:var(--ink-2);padding:8px 14px;border-radius:10px;font:600 14px Inter,sans-serif;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.tab[aria-selected="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tabpanel{margin-top:14px}
+.tabpanel[hidden]{display:none}
+
+/* steps */
+.steps{list-style:none;margin:6px 0 0;padding:0;position:relative}
+.steps li{position:relative;padding:0 0 18px 46px}
+.steps li::before{content:attr(data-n);position:absolute;left:0;top:0;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:700 13px "JetBrains Mono",monospace;background:var(--c-soft,var(--surface-2));color:var(--c,var(--ink));border:1.5px solid var(--c,var(--line-2))}
+.steps li::after{content:"";position:absolute;left:14.5px;top:32px;bottom:2px;width:1.5px;background:var(--line-2)}
+.steps li:last-child::after{display:none}
+.steps li b{display:block;color:var(--ink);font-size:15.5px}
+.steps li span{color:var(--ink-2);font-size:14.5px}
+.m-dail{--c:var(--dail);--c-soft:var(--dail-soft)} .m-one{--c:var(--one);--c-soft:var(--one-soft)} .m-two{--c:var(--two);--c-soft:var(--two-soft)}
+.pill{display:inline-block;font:600 11.5px "JetBrains Mono",monospace;padding:2px 8px;border-radius:6px;background:var(--surface-2);color:var(--ink-2);border:1px solid var(--line)}
+.pill.dail{background:var(--dail-soft);color:var(--dail);border-color:transparent}
+.pill.one{background:var(--one-soft);color:var(--one);border-color:transparent}
+.pill.rm{background:var(--accent-soft);color:var(--accent);border-color:transparent}
+.pill.two{background:var(--two-soft);color:var(--two);border-color:transparent}
+.method-head{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:6px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:14px;margin-top:6px}
+.kv dt{color:var(--muted)} .kv dd{margin:0;color:var(--ink)}
+
+/* tables */
+.tbl-wrap{overflow-x:auto;margin:14px 0;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);background:var(--surface-2);font-weight:600}
+tr:last-child td{border-bottom:0}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+td:first-child{font-weight:600;color:var(--ink)}
+
+/* graph demo */
+.graph-box{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px;margin-top:16px}
+.graph-svg-wrap{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+.graph-svg-wrap svg{display:block;width:100%;height:auto}
+.gn circle{fill:var(--surface);stroke:var(--line-2);stroke-width:1.5;transition:all .25s}
+.gn.pk circle{stroke:var(--ink-2);stroke-width:2.4}
+.gn text{font:500 10.5px Inter,sans-serif;fill:var(--muted);transition:fill .25s}
+.gn.anchor circle{fill:var(--two);stroke:var(--two)}
+.gn.path circle{fill:var(--two-soft);stroke:var(--two);stroke-width:2}
+.gn.kept circle{fill:var(--two);stroke:var(--two)}
+.gn.dim{opacity:.35}
+.gn.anchor text,.gn.kept text,.gn.path text{fill:var(--ink);font-weight:700}
+.ge{stroke:var(--edge);stroke-width:1.2;transition:all .25s}
+.ge.fk{stroke:var(--ink-2);stroke-width:1.8;stroke-dasharray:5 4}
+.ge.on{stroke:var(--two);stroke-width:3.2;stroke-dasharray:none}
+.tlabel{font:700 12.5px Inter,sans-serif;fill:var(--ink)}
+.tnode rect{fill:var(--one-soft);stroke:var(--one);stroke-width:1.6}
+.tnode text{font:700 13px Inter,sans-serif;fill:var(--ink)}
+.tnode.sel rect{fill:var(--one);} .tnode.sel text{fill:#fff}
+.tedge{stroke:var(--one);stroke-width:2}
+.btnrow{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.btn{border:1px solid var(--line-2);background:var(--surface);color:var(--ink);border-radius:9px;padding:7px 12px;font:600 13px Inter,sans-serif;cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12.5px;color:var(--muted);padding:10px 14px;border-top:1px solid var(--line)}
+.legend i{display:inline-block;width:18px;height:0;border-top:2px solid var(--edge);vertical-align:middle;margin-right:6px}
+.legend i.fk{border-top:2px dashed var(--ink-2)}
+.legend i.on{border-top:3px solid var(--two)}
+.colcount{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.colcount div{border-radius:10px;padding:10px;text-align:center;border:1px solid var(--line)}
+.colcount b{display:block;font-size:24px;line-height:1.1}
+.colcount span{font-size:12px;color:var(--muted)}
+
+pre{background:var(--code-bg);color:var(--code-ink);padding:16px 18px;border-radius:12px;overflow:auto;font-size:12.8px;line-height:1.55;margin:10px 0}
+pre .c{color:#8b93a7} pre .k{color:#ffb86b} pre .h{color:#8fd3ff;font-weight:600} pre .q{color:#a5e3a1}
+code.i{background:var(--surface-2);padding:1px 6px;border-radius:5px;font-size:.88em;border:1px solid var(--line)}
+
+/* skeleton */
+.sk-list{display:grid;gap:10px;margin-top:10px}
+.sk{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.sk .q{font-size:15px;color:var(--ink)}
+.sk .q mark{background:var(--two-soft);color:var(--two);padding:0 3px;border-radius:4px;font-weight:600}
+.sk .sql{font:12px "JetBrains Mono",monospace;color:var(--muted);margin-top:6px;word-break:break-word}
+.switch{display:inline-flex;align-items:center;gap:10px;cursor:pointer;font-weight:600;font-size:14px;user-select:none}
+.switch input{appearance:none;width:40px;height:22px;border-radius:999px;background:var(--line-2);position:relative;cursor:pointer;transition:background .2s;margin:0}
+.switch input::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .2s}
+.switch input:checked{background:var(--two)} .switch input:checked::after{left:21px}
+
+/* charts */
+.chart{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;margin-top:14px}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.chart .axis text{font:500 11px Inter,sans-serif;fill:var(--muted)}
+.chart .axis line,.chart .grid line{stroke:var(--line);stroke-width:1}
+.chart .lbl{font:600 11.5px Inter,sans-serif;fill:var(--ink)}
+.chart-title{font-weight:700;font-size:15px;margin-bottom:2px}
+.chart-sub{font-size:13px;color:var(--muted);margin-bottom:8px}
+.ckey{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--ink-2);margin:4px 0 8px}
+.ckey span{display:inline-flex;align-items:center;gap:6px}
+.ckey i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);font-size:12.5px;padding:6px 9px;border-radius:7px;opacity:0;transition:opacity .1s;z-index:60;max-width:260px}
+
+/* metric cards */
+.metric{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px}
+.metric h3{margin:0 0 4px;font-size:18px}
+.metric .src{font:600 11px "JetBrains Mono",monospace;text-transform:uppercase;letter-spacing:.05em}
+.metric .src.off{color:var(--one)} .metric .src.cus{color:var(--dail)}
+.formula{font:500 14px "JetBrains Mono",monospace;background:var(--surface-2);border:1px solid var(--line);border-radius:9px;padding:10px 12px;margin:10px 0;overflow-x:auto;white-space:nowrap;color:var(--ink)}
+.why{font-size:14px;color:var(--ink-2);border-top:1px dashed var(--line-2);padding-top:10px;margin-top:10px}
+.why b{color:var(--ink)}
+
+.calc{display:grid;gap:10px}
+.calc label{font-size:13px;color:var(--muted);display:block;margin-bottom:3px}
+.calc input[type=number],.calc select{width:100%;padding:8px 10px;border:1px solid var(--line-2);border-radius:8px;background:var(--surface);color:var(--ink);font:500 14px Inter,sans-serif}
+.calc .row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.result{border-radius:12px;padding:14px 16px;background:var(--surface-2);border:1px solid var(--line)}
+.result .big{font-size:30px;font-weight:800;letter-spacing:-.02em;line-height:1.1}
+.result .steps-calc{font:500 12.5px "JetBrains Mono",monospace;color:var(--muted);margin-top:6px;white-space:pre-wrap}
+.chk{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}
+.chk label{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line-2);border-radius:8px;padding:5px 10px;font:500 12.5px "JetBrains Mono",monospace;color:var(--ink);cursor:pointer;background:var(--surface)}
+.chk label.gold{border-color:var(--two)}
+
+.dim{display:grid;grid-template-columns:44px 1fr;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.dim:last-child{border-bottom:0}
+.dim .n{width:40px;height:40px;border-radius:11px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font:800 16px "JetBrains Mono",monospace}
+.dim b{font-size:16px}
+.dim p{margin:3px 0 0;font-size:14.5px}
+
+details.g{border-bottom:1px solid var(--line);padding:10px 0}
+details.g summary{cursor:pointer;font-weight:650;list-style:none;display:flex;justify-content:space-between;gap:12px}
+details.g summary::after{content:"+";color:var(--muted);font-weight:500}
+details.g[open] summary::after{content:"−"}
+details.g p{margin:8px 0 2px;font-size:14.5px}
+
+.demo-banner{background:linear-gradient(135deg,var(--accent-soft),var(--two-soft));border:1px solid var(--line);border-radius:18px;padding:24px 26px}
+.refs li{margin:6px 0;font-size:14px;color:var(--ink-2)}
+footer{padding:36px 0 0;color:var(--muted);font-size:13px}
+
+@media (max-width:1020px){
+  .layout{grid-template-columns:1fr}
+  nav.side{position:sticky;top:0;height:auto;z-index:40;background:var(--bg);border-right:0;border-bottom:1px solid var(--line);padding:10px 16px;display:flex;align-items:center;gap:12px}
+  nav.side .brand,nav.side .sub{display:none}
+  nav.side ol{display:flex;gap:4px;overflow-x:auto;flex:1;scrollbar-width:none}
+  nav.side li a{white-space:nowrap;padding:6px 10px;font-size:13px}
+  nav.side li a::before{display:none}
+  .theme-btn{margin:0;width:auto;flex:none}
+  main{padding:0 16px 60px}
+  .graph-box{grid-template-columns:1fr}
+}
+@media (max-width:720px){
+  .grid2,.grid3{grid-template-columns:1fr}
+  .calc .row{grid-template-columns:1fr}
+  section{padding-top:40px}
+  .card{padding:16px}
+}
+@media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} *{transition:none!important} }
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<div class="tip" id="tip"></div>
+<div class="layout">
+<nav class="side" aria-label="Daftar isi">
+  <div class="brand">GraphRAG Text-to-SQL</div>
+  <div class="sub">Metodologi penelitian</div>
+  <ol>
+    <li><a href="#ringkasan">Ringkasan</a></li>
+    <li><a href="#alur">Alur besar</a></li>
+    <li><a href="#data">Data &amp; database</a></li>
+    <li><a href="#graf">Graf skema</a></li>
+    <li><a href="#metode">Tiga metode</a></li>
+    <li><a href="#fewshot">Few-shot</a></li>
+    <li><a href="#prompt">Prompt</a></li>
+    <li><a href="#model">Model &amp; konfigurasi</a></li>
+    <li><a href="#protokol">Protokol eksperimen</a></li>
+    <li><a href="#metrik">Metrik</a></li>
+    <li><a href="#dimensi">6 dimensi analisis</a></li>
+    <li><a href="#hasil">Hasil ringkas</a></li>
+    <li><a href="#demo">Web demo</a></li>
+    <li><a href="#istilah">Istilah &amp; referensi</a></li>
+  </ol>
+  <button class="theme-btn" id="themeBtn" type="button">Ganti tema</button>
+</nav>
+
+<main>
+<!-- ================= RINGKASAN ================= -->
+<section class="hero" id="ringkasan">
+  <div class="eyebrow">Skripsi · Text-to-SQL · Spider</div>
+  <h1>Graph-Based Retrieval-Augmented Generation untuk Text-to-SQL</h1>
+  <p class="lead">Text-to-SQL mengubah pertanyaan bahasa alami seperti <em>"Berapa penyanyi yang berasal dari Prancis?"</em> menjadi query SQL yang bisa dijalankan di database. Model bahasa (LLM) butuh tahu struktur database (tabel, kolom, relasi) untuk melakukannya. Masalahnya, mengirim <b>seluruh</b> skema ke LLM itu mahal dalam token, sementara mengirim terlalu sedikit membuat SQL salah.</p>
+  <p class="lead">Penelitian ini menguji apakah <b>GraphRAG</b>, yaitu retrieval skema yang memanfaatkan graf relasi antar tabel/kolom, bisa memangkas token yang dikirim ke LLM tanpa banyak mengorbankan akurasi. GraphRAG dibandingkan dengan <b>DAIL-SQL</b>, metode state of the art yang selalu mengirim seluruh skema.</p>
+  <div class="hero-tags">
+    <span class="tag"><span class="dot" style="background:var(--dail)"></span>DAIL-SQL · baseline (seluruh skema)</span>
+    <span class="tag"><span class="dot" style="background:var(--one)"></span>GraphRAG 1-Stage · pilih tabel</span>
+    <span class="tag"><span class="dot" style="background:var(--two)"></span>GraphRAG 2-Stage · pilih kolom</span>
+  </div>
+  <div class="stats">
+    <div class="stat"><b>1.034</b><span>pertanyaan uji (Spider dev)</span></div>
+    <div class="stat"><b>20</b><span>database uji, semua SQLite</span></div>
+    <div class="stat"><b>7.000</b><span>kandidat contoh few-shot (yang dipakai per soal: k = 0 atau 9)</span></div>
+    <div class="stat"><b>3</b><span>metode dibandingkan</span></div>
+    <div class="stat"><b>3B · 7B · 14B</b><span>ukuran LLM Qwen2.5-Coder</span></div>
+    <div class="stat"><b>7</b><span>metrik + 6 dimensi analisis</span></div>
+  </div>
+  <h3>Rumusan masalah</h3>
+  <div class="grid2">
+    <div class="card">
+      <div class="method-head"><span class="pill rm">RM 1</span><span class="pill">Token Consumption · EX · TEP</span></div>
+      <p style="margin:6px 0 8px;color:var(--ink);font-weight:650;font-size:17px">Apakah GraphRAG berhasil menekan konsumsi token tanpa menurunkan performa sistem?</p>
+      <p class="small" style="margin:0">Fokusnya efisiensi. Token dan akurasi (EX) dibaca berdampingan, lalu dirangkum dengan <b>TEP (Token Elasticity of Performance)</b>: berapa persen akurasi berubah untuk setiap persen token yang dihemat. Dijawab oleh Dimensi 1.</p>
+    </div>
+    <div class="card">
+      <div class="method-head"><span class="pill rm">RM 2</span><span class="pill">ESM · CM · QVT</span></div>
+      <p style="margin:6px 0 8px;color:var(--ink);font-weight:650;font-size:17px">Bagaimana dampak pemangkasan token terhadap kualitas SQL dan ketahanan sistem?</p>
+      <p class="small" style="margin:0">Fokusnya kualitas. Apakah struktur SQL tetap benar (ESM), klausa mana yang paling sering salah (CM), dan apakah sistem tetap konsisten saat pertanyaan diparafrase (QVT). Dijawab oleh Dimensi 2, 3, dan 4.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ALUR ================= -->
+<section id="alur">
+  <div class="eyebrow">Gambaran menyeluruh</div>
+  <h2>Alur besar penelitian</h2>
+  <p>Diagram di bawah memuat seluruh alur, dari data mentah sampai kesimpulan. <b>Klik kotak mana pun</b> untuk melihat penjelasannya. Tiga kotak berwarna di baris ketiga adalah tiga metode yang dibandingkan; sisanya dipakai bersama oleh ketiganya supaya perbandingannya adil (<i>apple-to-apple</i>).</p>
+  <div class="flow-wrap">
+  <svg viewBox="0 0 1000 690" role="img" aria-label="Diagram alur penelitian" id="flowSvg">
+    <defs>
+      <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ahead"/></marker>
+    </defs>
+    <!-- lanes -->
+    <rect class="lane-bg" x="0" y="20" width="1000" height="100"/>
+    <rect class="lane-bg" x="0" y="290" width="1000" height="110"/>
+    <rect class="lane-bg" x="0" y="560" width="1000" height="110"/>
+    <text class="lane-label" x="18" y="40">1 · DATA</text>
+    <text class="lane-label" x="18" y="172">2 · PERSIAPAN</text>
+    <text class="lane-label" x="18" y="310">3 · METODE</text>
+    <text class="lane-label" x="18" y="440">4 · GENERASI</text>
+    <text class="lane-label" x="18" y="580">5 · EVALUASI</text>
+
+    <!-- arrows row1->row2 -->
+    <path class="farrow" d="M230,105 V150" marker-end="url(#ah)"/>
+    <path class="farrow" d="M440,105 V150" marker-end="url(#ah)"/>
+    <path class="farrow" d="M650,105 V150" marker-end="url(#ah)"/>
+    <path class="farrow" d="M860,105 V150" marker-end="url(#ah)"/>
+    <path class="farrow" d="M480,105 C 520,128 600,128 640,150" marker-end="url(#ah)"/>
+    <!-- bus row2->row3 -->
+    <path class="farrow" d="M230,220 V250 M440,220 V250 M650,220 V250 M860,220 V250 M230,250 H860"/>
+    <path class="farrow" d="M265,250 V300" marker-end="url(#ah)"/>
+    <path class="farrow" d="M545,250 V300" marker-end="url(#ah)"/>
+    <path class="farrow" d="M825,250 V300" marker-end="url(#ah)"/>
+    <!-- bus row3->row4 -->
+    <path class="farrow" d="M265,385 V410 M545,385 V410 M825,385 V410 M265,410 H825"/>
+    <path class="farrow" d="M265,410 V440" marker-end="url(#ah)"/>
+    <!-- row4 chain -->
+    <path class="farrow" d="M390,475 H415" marker-end="url(#ah)"/>
+    <path class="farrow" d="M670,475 H695" marker-end="url(#ah)"/>
+    <!-- row4->row5 -->
+    <path class="farrow" d="M825,510 V535 H265 V570" marker-end="url(#ah)"/>
+    <path class="farrow" d="M390,615 H415" marker-end="url(#ah)"/>
+    <path class="farrow" d="M670,615 H695" marker-end="url(#ah)"/>
+    <!-- DAIL two-pass loop -->
+    <path class="farrow" d="M545,440 C 470,425 430,405 400,388" stroke-dasharray="4 4" marker-end="url(#ah)"/>
+    <text x="410" y="425" class="lane-label" style="font-size:10px;fill:var(--dail)">DAIL: pass 1 → skeleton SQL → pass 2</text>
+
+    <g class="fnode" data-k="tables" transform="translate(140,50)"><rect width="180" height="55" rx="10"/><text x="14" y="24">tables.json</text><text class="s" x="14" y="42">skema semua database</text></g>
+    <g class="fnode" data-k="train" transform="translate(350,50)"><rect width="180" height="55" rx="10"/><text x="14" y="24">train_spider.json</text><text class="s" x="14" y="42">7.000 pasangan tanya–SQL</text></g>
+    <g class="fnode" data-k="dev" transform="translate(560,50)"><rect width="180" height="55" rx="10"/><text x="14" y="24">dev.json</text><text class="s" x="14" y="42">1.034 pertanyaan uji + gold SQL</text></g>
+    <g class="fnode" data-k="sqlite" transform="translate(770,50)"><rect width="180" height="55" rx="10"/><text x="14" y="24">Database SQLite</text><text class="s" x="14" y="42">file .sqlite per db_id</text></g>
+
+    <g class="fnode" data-k="graph" transform="translate(140,150)"><rect width="180" height="70" rx="10"/><text x="14" y="26">Graf skema + indeks</text><text class="s" x="14" y="44">NetworkX · embedding</text><text class="s" x="14" y="59">BGE-M3 nama tabel/kolom</text></g>
+    <g class="fnode" data-k="skeleton" transform="translate(350,150)"><rect width="180" height="70" rx="10"/><text x="14" y="26">Indeks few-shot</text><text class="s" x="14" y="44">masking skeleton (spaCy)</text><text class="s" x="14" y="59">→ embedding BGE-M3</text></g>
+    <g class="fnode" data-k="dailprep" transform="translate(560,150)"><rect width="180" height="70" rx="10"/><text x="14" y="26">Preprocessing DAIL</text><text class="s" x="14" y="44">schema linking CoreNLP</text><text class="s" x="14" y="59">+ indeks mpnet</text></g>
+    <g class="fnode" data-k="values" transform="translate(770,150)"><rect width="180" height="70" rx="10"/><text x="14" y="26">Indeks nilai sel</text><text class="s" x="14" y="44">untuk value linking</text><text class="s" x="14" y="59">(2-Stage saja)</text></g>
+
+    <g class="fnode dail" data-k="m_dail" transform="translate(140,300)"><rect width="250" height="85" rx="12"/><text x="16" y="28">DAIL-SQL</text><text class="s" x="16" y="48">seluruh skema DB · tanpa retrieval</text><text class="s" x="16" y="65">few-shot 2 pass · k = 9 · mpnet</text></g>
+    <g class="fnode one" data-k="m_one" transform="translate(420,300)"><rect width="250" height="85" rx="12"/><text x="16" y="28">GraphRAG 1-Stage</text><text class="s" x="16" y="48">pilih TABEL (T ≥ 0,65)</text><text class="s" x="16" y="65">+ table path tracing via FK</text></g>
+    <g class="fnode two" data-k="m_two" transform="translate(700,300)"><rect width="250" height="85" rx="12"/><text x="16" y="28">GraphRAG 2-Stage</text><text class="s" x="16" y="48">pilih tabel (0,60) → KOLOM (0,70)</text><text class="s" x="16" y="65">+ value linking + graph traversal</text></g>
+
+    <g class="fnode" data-k="prompt" transform="translate(140,440)"><rect width="250" height="70" rx="10"/><text x="16" y="28">Prompt builder</text><text class="s" x="16" y="47">skema (DDL) + contoh + pertanyaan</text></g>
+    <g class="fnode" data-k="llm" transform="translate(420,440)"><rect width="250" height="70" rx="10"/><text x="16" y="28">LLM Qwen2.5-Coder</text><text class="s" x="16" y="47">3B / 7B / 14B · 4-bit NF4 · greedy</text></g>
+    <g class="fnode" data-k="cleaner" transform="translate(700,440)"><rect width="250" height="70" rx="10"/><text x="16" y="28">SQL cleaner</text><text class="s" x="16" y="47">rapikan output → SQL SQLite</text></g>
+
+    <g class="fnode" data-k="metrics" transform="translate(140,580)"><rect width="250" height="70" rx="10"/><text x="16" y="28">Eksekusi &amp; 7 metrik</text><text class="s" x="16" y="47">SLA · ESM · EX · CM · T · TEP · QVT</text></g>
+    <g class="fnode" data-k="dims" transform="translate(420,580)"><rect width="250" height="70" rx="10"/><text x="16" y="28">6 dimensi analisis</text><text class="s" x="16" y="47">efisiensi → … → ablation</text></g>
+    <g class="fnode" data-k="concl" transform="translate(700,580)"><rect width="250" height="70" rx="10"/><text x="16" y="28">Kesimpulan trade-off</text><text class="s" x="16" y="47">token vs akurasi, per model &amp; k</text></g>
+  </svg>
+  </div>
+  <div class="card flow-detail" id="flowDetail" aria-live="polite">
+    <h4>Klik salah satu kotak di diagram</h4>
+    <p class="muted small" style="margin:0">Penjelasan singkat tiap tahap akan muncul di sini, beserta link ke bagian yang membahasnya lebih rinci.</p>
+  </div>
+</section>
+
+<!-- ================= DATA ================= -->
+<section id="data">
+  <div class="eyebrow">Data</div>
+  <h2>Dataset Spider dan database SQLite</h2>
+  <p>Seluruh eksperimen memakai <b>Spider</b> (Yu et al., 2018), benchmark Text-to-SQL lintas domain yang paling banyak dipakai. Spider berisi 10.181 pertanyaan dan 5.693 query SQL unik di atas 200 database dari 138 domain (konser, penerbangan, sekolah, mobil, dan lain-lain). Dataset ini diunduh dari rilis resminya dan diunggah sebagai Kaggle Dataset. Tidak ada pelabelan manual: pertanyaan, gold SQL, skema, dan isi database semuanya bawaan Spider.</p>
+
+  <div class="grid2">
+    <div class="card">
+      <h4 style="margin-top:0">File yang dipakai</h4>
+      <div class="tbl-wrap" style="margin:8px 0 0">
+      <table>
+        <tr><th>File</th><th>Isi</th><th>Dipakai untuk</th></tr>
+        <tr><td class="mono">tables.json</td><td>Nama tabel/kolom (asli dan versi natural), tipe, primary key, foreign key</td><td>Graf skema, embedding, DDL</td></tr>
+        <tr><td class="mono">train_spider.json</td><td>7.000 pertanyaan + SQL, 140 database</td><td>Pool contoh few-shot GraphRAG</td></tr>
+        <tr><td class="mono">train_others.json</td><td>1.659 pertanyaan dari 6 database lain</td><td>Pool tambahan DAIL-SQL (total 8.659)</td></tr>
+        <tr><td class="mono">dev.json</td><td>1.034 pertanyaan, 20 database</td><td>Set uji semua metode</td></tr>
+        <tr><td class="mono">dev_gold.sql</td><td>Gold SQL per pertanyaan dev</td><td>ESM, EX, CM, SLA</td></tr>
+        <tr><td class="mono">database/*.sqlite</td><td>Isi tabel sungguhan</td><td>Eksekusi SQL (EX), value linking</td></tr>
+      </table>
+      </div>
+    </div>
+    <div class="card">
+      <h4 style="margin-top:0">Tingkat kesulitan 1.034 pertanyaan dev</h4>
+      <p class="small muted" style="margin-bottom:6px">Label dari fungsi resmi Spider (<code class="i">eval_hardness</code>), berdasarkan jumlah komponen SQL (JOIN, GROUP BY, subquery, dan seterusnya).</p>
+      <div id="diffChart"></div>
+    </div>
+  </div>
+
+  <h3>Jenis SQL: SQLite</h3>
+  <p>Semua database Spider berbentuk file <b>SQLite</b>, jadi dialek SQL yang dipakai di seluruh penelitian adalah SQLite. Prompt meminta LLM menulis <em>"a valid SQLite query"</em>, SQL dieksekusi dengan SQLite untuk menghitung Execution Accuracy, dan SQL cleaner membuang sintaks dialek lain yang kadang ditulis LLM (<code class="i">NULLS LAST</code>, <code class="i">ILIKE</code>, cast <code class="i">::text</code> ala PostgreSQL). Eksekusi bersifat read-only.</p>
+
+  <h3>Cara pengambilan data uji</h3>
+  <ul class="clean">
+    <li><b>Run final:</b> seluruh 1.034 pertanyaan dev dipakai, untuk ketiga metode dan ketiga model. Setiap pertanyaan punya ID tetap (<code class="i">dev_0001</code>, …), jadi hasil ketiga metode bisa dibandingkan per pertanyaan.</li>
+    <li><b>Trial threshold:</b> sampel 20% (207 pertanyaan) yang diambil <i>stratified</i> per tingkat kesulitan dengan seed tetap 42, supaya proporsi easy/medium/hard/extra sama dengan dev penuh. Satu sampler dipakai oleh semua script dan notebook.</li>
+    <li><b>Tidak ada kebocoran:</b> contoh few-shot hanya diambil dari train. Database train dan dev di Spider sengaja tidak beririsan (0 <code class="i">db_id</code> yang sama), jadi model tidak pernah melihat database uji di contohnya.</li>
+    <li><b>Test set Spider tidak dipakai.</b> Evaluasi memakai dev set, seperti umumnya penelitian yang memakai evaluator resmi Spider secara lokal.</li>
+  </ul>
+</section>
+
+<!-- ================= GRAF ================= -->
+<section id="graf">
+  <div class="eyebrow">Representasi skema</div>
+  <h2>Bentuk graf skema</h2>
+  <p>Skema tiap database diubah menjadi graf dengan NetworkX dari <code class="i">tables.json</code>. GraphRAG 2-Stage memakai <b>graf kolom</b>, GraphRAG 1-Stage memakai <b>graf tabel</b>. Contoh di bawah memakai database <code class="i">concert_singer</code> dari dev set Spider (4 tabel, 21 kolom).</p>
+  <div class="grid2">
+    <div class="card">
+      <h4 style="margin-top:0"><span class="pill two">2-Stage</span> Graf kolom</h4>
+      <ul class="clean small" style="margin:0">
+        <li><b>Node</b> = satu kolom, ID unik <code class="i">database.tabel.kolom</code>. Atribut: database, tabel, kolom, tipe, apakah primary key.</li>
+        <li><b>Edge <code class="i">belongs_to_pk</code></b>: kolom non-PK → PK di tabel yang sama.</li>
+        <li><b>Edge <code class="i">foreign_key</code></b>: kolom FK → kolom PK di tabel lain (jalur JOIN).</li>
+        <li><b>Edge <code class="i">same_table</code></b>: hanya untuk tabel tanpa PK (tabel penghubung), supaya graf tidak terputus. Ditambahkan di salinan graf untuk traversal saja.</li>
+        <li>Total seluruh Spider: ±8.747 node kolom.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4 style="margin-top:0"><span class="pill one">1-Stage</span> Graf tabel</h4>
+      <ul class="clean small" style="margin:0">
+        <li><b>Node</b> = satu tabel.</li>
+        <li><b>Edge</b> = ada foreign key antara dua tabel.</li>
+        <li>Dipakai untuk <i>table path tracing</i>: kalau tabel A dan C terpilih tapi hanya terhubung lewat B, maka B ikut dikirim supaya JOIN bisa ditulis.</li>
+        <li>DAIL-SQL tidak memakai graf. Seluruh tabel selalu dikirim, lengkap dengan FK-nya.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="graph-box">
+    <div class="graph-svg-wrap">
+      <div class="btnrow" style="padding:10px 12px 0;margin:0">
+        <button class="btn" id="gModeCol" aria-pressed="true" type="button">Graf kolom (2-Stage)</button>
+        <button class="btn" id="gModeTbl" aria-pressed="false" type="button">Graf tabel (1-Stage)</button>
+      </div>
+      <svg id="graphSvg" viewBox="0 0 900 540" role="img" aria-label="Graf skema concert_singer"></svg>
+      <div class="legend"><span><i></i>belongs_to_pk</span><span><i class="fk"></i>foreign_key</span><span><i class="on"></i>jalur traversal</span><span>◯ tebal = primary key</span></div>
+    </div>
+    <div class="card">
+      <h4 style="margin-top:0">Simulasi: apa yang masuk prompt?</h4>
+      <p class="small">Pertanyaan dev: <b>"What are the names of the singers who performed in a concert in 2014?"</b></p>
+      <p class="small muted">Ilustrasi alur. Misalkan Stage 2 menemukan <code class="i">singer.Name</code> dan <code class="i">concert.Year</code> sebagai kolom anchor.</p>
+      <div class="btnrow">
+        <button class="btn" data-gstep="0" type="button">Reset</button>
+        <button class="btn" data-gstep="1" type="button">① Anchor</button>
+        <button class="btn" data-gstep="2" type="button">② Shortest path</button>
+        <button class="btn primary" data-gstep="3" type="button">③ fk_only → prompt</button>
+      </div>
+      <div id="gExplain" class="small" style="color:var(--ink-2);min-height:72px">Tekan langkah ① sampai ③.</div>
+      <div class="colcount">
+        <div style="background:var(--dail-soft)"><b style="color:var(--dail)">21</b><span>kolom DAIL-SQL<br>(4 tabel, semua)</span></div>
+        <div style="background:var(--one-soft)"><b style="color:var(--one)">14</b><span>kolom 1-Stage<br>(3 tabel, utuh)</span></div>
+        <div style="background:var(--two-soft)"><b style="color:var(--two)">6</b><span>kolom 2-Stage<br>(anchor + kolom JOIN)</span></div>
+      </div>
+      <p class="hint">Gold SQL-nya memakai <code class="i">singer</code>, <code class="i">singer_in_concert</code>, <code class="i">concert</code>. Ketiga metode sama-sama memuat kolom yang dibutuhkan; yang berbeda adalah berapa banyak kolom lain yang ikut terkirim.</p>
+    </div>
+  </div>
+  <div class="tabs" role="tablist" data-group="ddl">
+    <button class="tab" role="tab" aria-selected="false" data-target="ddl-dail" type="button"><span class="dot" style="background:var(--dail)"></span>DDL DAIL-SQL</button>
+    <button class="tab" role="tab" aria-selected="false" data-target="ddl-one" type="button"><span class="dot" style="background:var(--one)"></span>DDL 1-Stage</button>
+    <button class="tab" role="tab" aria-selected="true" data-target="ddl-two" type="button"><span class="dot" style="background:var(--two)"></span>DDL 2-Stage</button>
+  </div>
+  <div class="tabpanel" id="ddl-dail" hidden><pre id="ddlDail"></pre><p class="hint">DAIL-SQL mengambil CREATE TABLE seluruh database dari <code class="i">sqlite_master</code>; teks aslinya bisa sedikit berbeda, isinya sama: semua tabel, semua kolom.</p></div>
+  <div class="tabpanel" id="ddl-one" hidden><pre id="ddlOne"></pre><p class="hint">Tabel <code class="i">singer</code> dan <code class="i">concert</code> lolos threshold tabel; <code class="i">singer_in_concert</code> ikut karena berada di jalur FK antara keduanya. Semua kolom tabel terpilih dikirim.</p></div>
+  <div class="tabpanel" id="ddl-two"><pre id="ddlTwo"></pre><p class="hint">Hanya anchor (<code class="i">Name</code>, <code class="i">Year</code>) dan kolom JOIN di jalur traversal yang dikirim, lengkap dengan anotasi FOREIGN KEY.</p></div>
+</section>
+
+<!-- ================= METODE ================= -->
+<section id="metode">
+  <div class="eyebrow">Inti perbandingan</div>
+  <h2>Tiga metode: DAIL-SQL, GraphRAG 1-Stage, GraphRAG 2-Stage</h2>
+  <p>Ketiganya memakai LLM yang sama, decoding yang sama, set uji yang sama, dan fungsi evaluasi yang sama. Yang berbeda hanya <b>apa yang dikirim ke LLM</b>: seberapa banyak skema, dan contoh few-shot yang mana.</p>
+  <div class="tabs" role="tablist" data-group="method">
+    <button class="tab" role="tab" aria-selected="true" data-target="mt-dail" type="button"><span class="dot" style="background:var(--dail)"></span>DAIL-SQL</button>
+    <button class="tab" role="tab" aria-selected="false" data-target="mt-one" type="button"><span class="dot" style="background:var(--one)"></span>GraphRAG 1-Stage</button>
+    <button class="tab" role="tab" aria-selected="false" data-target="mt-two" type="button"><span class="dot" style="background:var(--two)"></span>GraphRAG 2-Stage</button>
+    <button class="tab" role="tab" aria-selected="false" data-target="mt-cmp" type="button">Tabel perbandingan</button>
+  </div>
+
+  <div class="tabpanel" id="mt-dail">
+    <div class="grid2">
+      <div class="card">
+        <div class="method-head"><span class="pill dail">Baseline skripsi</span><span class="pill">Gao et al., 2023</span></div>
+        <p class="small">DAIL-SQL adalah metode prompt engineering state of the art di Spider. Metode ini <b>tidak memangkas skema</b>: seluruh database selalu dikirim. Kekuatannya ada pada cara memilih contoh few-shot (<i>DAIL Selection</i>) dan menyusunnya di prompt (<i>DAIL Organization</i>). Kode asli DAIL dari GitHub dipakai tanpa diubah; yang diganti hanya LLM-nya (GPT-4 → Qwen) supaya sebanding.</p>
+        <dl class="kv">
+          <dt>Skema</dt><dd>Seluruh DB (CREATE TABLE dari sqlite_master)</dd>
+          <dt>Panggilan LLM</dt><dd>2 per pertanyaan (pass 1 + pass 2)</dd>
+          <dt>Few-shot</dt><dd>k = 9 (konfigurasi asli); juga dijalankan k = 0</dd>
+          <dt>Embedding seleksi</dt><dd>all-mpnet-base-v2, jarak Euclidean</dd>
+          <dt>Pool contoh</dt><dd>train_spider + train_others (8.659)</dd>
+        </dl>
+      </div>
+      <div class="card">
+        <ol class="steps m-dail">
+          <li data-n="0"><b>Preprocessing (sekali)</b><span>Schema linking ala RAT-SQL dengan Stanford CoreNLP: token pertanyaan yang cocok dengan nama tabel/kolom atau nilai sel ditandai.</span></li>
+          <li data-n="1"><b>Question masking</b><span>"How many singers are from France?" → "How many &lt;mask&gt; are from &lt;unk&gt;?"</span></li>
+          <li data-n="2"><b>Pass 1: pilih 9 contoh</b><span>Embedding mpnet dari pertanyaan ter-mask, ambil 9 contoh train terdekat.</span></li>
+          <li data-n="3"><b>LLM → SQL awal</b><span>Prompt pass 1 dikirim ke Qwen, menghasilkan SQL sementara.</span></li>
+          <li data-n="4"><b>Skeleton SQL awal</b><span>Mis. <code class="i">select count ( _ ) from _ where _</code>.</span></li>
+          <li data-n="5"><b>Pass 2: DAIL Selection</b><span>Contoh diurutkan by kemiripan pertanyaan ter-mask, dan contoh yang skeleton SQL-nya mirip SQL awal (Jaccard ≥ 0,85) didahulukan.</span></li>
+          <li data-n="6"><b>LLM → SQL final</b><span>Prompt pass 2 (9 contoh + seluruh skema) → Qwen → cleaner DAIL.</span></li>
+        </ol>
+      </div>
+    </div>
+  </div>
+
+  <div class="tabpanel" id="mt-one" hidden>
+    <div class="grid2">
+      <div class="card">
+        <div class="method-head"><span class="pill one">Metode peneliti</span><span class="pill">table-level retrieval</span></div>
+        <p class="small">GraphRAG 1-Stage memilih <b>tabel</b> yang relevan, lalu mengirim <b>semua kolom</b> dari tabel terpilih. Graf tabel dipakai untuk menambahkan tabel penghubung yang dibutuhkan untuk JOIN. Pendekatannya lebih konservatif daripada 2-Stage: risiko kolom penting tertinggal kecil, tetapi token yang dihemat juga lebih sedikit.</p>
+        <dl class="kv">
+          <dt>Skema</dt><dd>Tabel terpilih, semua kolomnya</dd>
+          <dt>Threshold tabel</dt><dd>T = 0,65 (cosine)</dd>
+          <dt>Panggilan LLM</dt><dd>1 per pertanyaan</dd>
+          <dt>Few-shot</dt><dd>k = 0 (run utama), juga k = 9</dd>
+          <dt>Embedding</dt><dd>BAAI/bge-m3</dd>
+        </dl>
+      </div>
+      <div class="card">
+        <ol class="steps m-one">
+          <li data-n="1"><b>Pecah pertanyaan jadi n-gram</b><span>Unigram dan bigram (max_ngram = 2). Mode stopword <code class="i">edge</code>: n-gram yang diawali/diakhiri stopword dibuang ("number of singers" tetap, "of singers" dibuang).</span></li>
+          <li data-n="2"><b>Skor tiap tabel</b><span>Embedding BGE-M3 tiap n-gram dibandingkan dengan embedding nama tabel (nama natural Spider, mis. "singer in concert"). Skor tabel = cosine tertinggi dari semua n-gram.</span></li>
+          <li data-n="3"><b>Pilih tabel ≥ 0,65</b><span>Tanpa batas jumlah tabel; hanya threshold yang menentukan.</span></li>
+          <li data-n="4"><b>Table path tracing</b><span>Shortest path antar tabel terpilih di graf tabel (edge = FK). Tabel di jalur ikut dikirim.</span></li>
+          <li data-n="5"><b>Bangun DDL</b><span>CREATE TABLE lengkap, semua kolom tabel terpilih, dengan FOREIGN KEY.</span></li>
+          <li data-n="6"><b>Few-shot + prompt + LLM</b><span>Sama persis dengan 2-Stage (lihat bagian Few-shot dan Prompt).</span></li>
+        </ol>
+      </div>
+    </div>
+  </div>
+
+  <div class="tabpanel" id="mt-two" hidden>
+    <div class="grid2">
+      <div class="card">
+        <div class="method-head"><span class="pill two">Metode peneliti</span><span class="pill">column-level retrieval + graph traversal</span></div>
+        <p class="small">GraphRAG 2-Stage menyaring lebih halus: pertama tabel, lalu <b>kolom</b> di dalam tabel kandidat. Kolom terpilih menjadi <i>anchor</i> di graf kolom, dan traversal shortest path menambahkan kolom JOIN yang menghubungkan anchor. Hasilnya skema paling ringkas di antara ketiga metode.</p>
+        <dl class="kv">
+          <dt>Skema</dt><dd>Kolom terpilih + kolom JOIN di jalur</dd>
+          <dt>Threshold</dt><dd>Tabel T = 0,60 · Kolom K = 0,70</dd>
+          <dt>Panggilan LLM</dt><dd>1 per pertanyaan</dd>
+          <dt>Few-shot</dt><dd>k = 0 (run utama), juga k = 9</dd>
+          <dt>Embedding</dt><dd>BAAI/bge-m3</dd>
+        </dl>
+      </div>
+      <div class="card">
+        <ol class="steps m-two">
+          <li data-n="1"><b>n-gram</b><span>Sama dengan 1-Stage (uni+bigram, stopword edge).</span></li>
+          <li data-n="2"><b>Stage 1: tabel kandidat</b><span>Skor = cosine maksimum n-gram vs nama tabel; ambil tabel ≥ 0,60.</span></li>
+          <li data-n="3"><b>Stage 2: kolom</b><span>Hanya kolom di tabel kandidat. Teks embed = nama natural kolom saja (mis. "song release year"). Simpan kolom ≥ 0,70; kalau tidak ada yang lolos, ambil 1 kolom terbaik supaya skema tidak kosong.</span></li>
+          <li data-n="4"><b>Value linking</b><span>n-gram yang <i>persis</i> sama dengan nilai sel teks di database (mis. "France" di <code class="i">singer.Country</code>) menambahkan kolom itu sebagai anchor. Maksimal 5 kolom; nilai angka tidak dipakai.</span></li>
+          <li data-n="5"><b>Graph traversal</b><span>Shortest path untuk setiap pasangan anchor di graf kolom. Mode <code class="i">fk_only</code>: dari jalur itu hanya kedua ujung edge <code class="i">foreign_key</code> (kolom JOIN) yang ditambahkan.</span></li>
+          <li data-n="6"><b>Bangun DDL</b><span>CREATE TABLE hanya berisi kolom terpilih, plus anotasi FOREIGN KEY.</span></li>
+          <li data-n="7"><b>Few-shot + prompt + LLM</b><span>Sama dengan 1-Stage.</span></li>
+        </ol>
+      </div>
+    </div>
+  </div>
+
+  <div class="tabpanel" id="mt-cmp" hidden>
+    <div class="tbl-wrap">
+    <table>
+      <tr><th>Aspek</th><th style="color:var(--dail)">DAIL-SQL</th><th style="color:var(--one)">GraphRAG 1-Stage</th><th style="color:var(--two)">GraphRAG 2-Stage</th></tr>
+      <tr><td>Granularitas skema</td><td>Seluruh database</td><td>Tabel</td><td>Kolom</td></tr>
+      <tr><td>Seleksi skema</td><td>Tidak ada</td><td>n-gram × nama tabel, T ≥ 0,65</td><td>Tabel ≥ 0,60 → kolom ≥ 0,70, + value linking</td></tr>
+      <tr><td>Graf</td><td>Tidak dipakai</td><td>Graf tabel (node = tabel, edge = FK)</td><td>Graf kolom (belongs_to_pk, foreign_key)</td></tr>
+      <tr><td>Cara menjamin JOIN</td><td>Semua FK ada di DDL</td><td>Shortest path antar tabel</td><td>Shortest path antar kolom, fk_only</td></tr>
+      <tr><td>Embedding</td><td>all-mpnet-base-v2 (few-shot)</td><td>BGE-M3 (skema + few-shot)</td><td>BGE-M3 (skema + few-shot)</td></tr>
+      <tr><td>Seleksi few-shot</td><td>Pertanyaan ter-mask + skeleton SQL (Jaccard ≥ 0,85), 2 pass</td><td>Skeleton pertanyaan (masking spaCy), cosine</td><td>Sama dengan 1-Stage</td></tr>
+      <tr><td>Pool contoh</td><td>8.659 (train_spider + train_others)</td><td>7.000 (train_spider)</td><td>7.000 (train_spider)</td></tr>
+      <tr><td>k few-shot</td><td>9 (asli); 0 sebagai pembanding</td><td>0 (utama); 9 sebagai pembanding</td><td>0 (utama); 9 sebagai pembanding</td></tr>
+      <tr><td>Format contoh</td><td><code class="i">/* Answer the following: … */</code> + SQL</td><td><code class="i">-- Q:</code> / <code class="i">-- A:</code></td><td>Sama dengan 1-Stage</td></tr>
+      <tr><td>Panggilan LLM</td><td>2 (token dua pass dijumlahkan)</td><td>1</td><td>1</td></tr>
+      <tr><td>Rata-rata kolom di prompt (7B)</td><td>Semua kolom DB</td><td>15,9</td><td>7,4</td></tr>
+    </table>
+    </div>
+    <div class="callout warn"><b>Perbedaan yang sengaja dibiarkan.</b> DAIL-SQL dipakai dengan konfigurasi terbaiknya sendiri (k = 9, mpnet, pool 8.659 contoh), sedangkan GraphRAG dengan konfigurasi terbaik dari trial dan ablation penelitian ini. Jadi yang dibandingkan adalah <i>best config vs best config</i>. Untuk menyamakan jumlah contoh, dibuat juga perbandingan K0 vs K0 dan K9 vs K9.</div>
+  </div>
+</section>
+
+<!-- ================= FEWSHOT ================= -->
+<section id="fewshot">
+  <div class="eyebrow">In-context learning</div>
+  <h2>Few-shot: contoh apa yang diberikan ke LLM?</h2>
+  <p><b>Few-shot</b> artinya prompt diberi beberapa contoh pasangan pertanyaan–SQL dari data latih, supaya LLM meniru pola penulisan SQL yang benar. Jumlah contoh disebut <b>k</b>. Setiap contoh menambah token, jadi k besar berarti prompt lebih mahal.</p>
+
+  <h3>GraphRAG (1-Stage dan 2-Stage): seleksi berdasarkan skeleton pertanyaan</h3>
+  <p>Kalau contoh dipilih dari kemiripan pertanyaan mentah, yang terpilih cenderung contoh dengan <i>topik</i> sama ("singer", "country"), bukan <i>struktur SQL</i> yang sama. Akibatnya LLM bisa ikut menyalin nama tabel dari contoh. Karena itu kata-kata domain di-mask dulu menjadi <code class="i">[MASK]</code> (de-semanticization, disederhanakan dari Guo et al., 2023). Yang tersisa hanya "kerangka niat" pertanyaan.</p>
+  <div class="grid2">
+    <div class="card">
+      <h4 style="margin-top:0">Aturan masking (spaCy, dijalankan sekali)</h4>
+      <ol class="clean small" style="padding-left:18px">
+        <li>Angka (POS <code class="i">NUM</code> atau digit).</li>
+        <li>Nilai: kata benda di dalam entitas spaCy, atau kebangsaan (<code class="i">NORP</code>, mis. "French").</li>
+        <li>Kata isi yang lemma-nya sama dengan kata di nama tabel/kolom database pertanyaan itu sendiri.</li>
+        <li>Teks di dalam tanda kutip (<code class="i">'Fail'</code>). Tambahan di luar paper.</li>
+      </ol>
+      <p class="small">Kata penentu operator SQL seperti <i>highest, most, average, not, each</i> tidak pernah di-mask.</p>
+    </div>
+    <div class="card">
+      <h4 style="margin-top:0">Cara retrieval</h4>
+      <ol class="clean small" style="padding-left:18px">
+        <li>Skeleton 7.000 pertanyaan train di-embed dengan BGE-M3 (sekali, di awal run).</li>
+        <li>Skeleton pertanyaan uji di-embed dengan model yang sama.</li>
+        <li>Ambil k contoh dengan cosine similarity tertinggi.</li>
+        <li>Prompt berisi <b>pertanyaan dan SQL asli</b> contoh tersebut. Skeleton hanya dipakai untuk memilih.</li>
+      </ol>
+      <p class="small">1-Stage dan 2-Stage selalu memakai indeks yang sama dan k yang sama.</p>
+    </div>
+  </div>
+
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-top:20px">
+    <h4 style="margin:0">Contoh nyata dari dev set Spider</h4>
+    <label class="switch"><input type="checkbox" id="skToggle" checked> Tampilkan skeleton</label>
+  </div>
+  <div class="sk-list" id="skList"></div>
+
+  <h3>DAIL-SQL: seleksi dua tahap</h3>
+  <p>DAIL memakai ide yang mirip tetapi lebih lengkap: pertanyaan di-mask berdasarkan hasil schema linking CoreNLP (<code class="i">&lt;mask&gt;</code> untuk nama skema, <code class="i">&lt;unk&gt;</code> untuk nilai), lalu dua kali memilih contoh. Pass 2 mendahulukan contoh yang <b>skeleton SQL</b>-nya mirip dengan SQL awal dari pass 1 (Jaccard ≥ 0,85). Contoh disajikan dalam format QA (pertanyaan + SQL, tanpa skema contoh).</p>
+
+  <h3>Berapa jumlah contoh (k)?</h3>
+  <p>Ablation few-shot dijalankan di seluruh dev set dengan model 7B untuk k ∈ {0, 1, 3, 5}, memakai seleksi skeleton. Hasilnya: EX hampir tidak berubah antar k (selisih terbesar 1,7 pp), sementara token naik tajam karena setiap contoh menambah ±50 token prompt. Run utama GraphRAG memakai <b>k = 0</b>. Untuk perbandingan dengan DAIL yang aslinya k = 9, GraphRAG juga dijalankan dengan k = 9, dan DAIL dengan k = 0.</p>
+  <div class="chart" id="ablChart">
+    <div class="chart-title">Ablation few-shot k (Qwen2.5-Coder-7B, 1.034 pertanyaan dev)</div>
+    <div class="chart-sub">Kiri: Execution Accuracy (%). Kanan: token consumption T rata-rata per pertanyaan.</div>
+    <div class="ckey"><span><i style="background:var(--one)"></i>GraphRAG 1-Stage</span><span><i style="background:var(--two)"></i>GraphRAG 2-Stage</span></div>
+    <div class="grid2" id="ablSvgs"></div>
+    <p class="hint">Angka ablation berasal dari run ablation terpisah, jadi bisa sedikit berbeda dari run final di bagian Hasil.</p>
+  </div>
+</section>
+
+<!-- ================= PROMPT ================= -->
+<section id="prompt">
+  <div class="eyebrow">Apa yang dibaca LLM</div>
+  <h2>Bentuk prompt</h2>
+  <p>GraphRAG 1-Stage dan 2-Stage memakai template prompt yang sama persis; yang berbeda hanya isi bagian <code class="i">### Database Schema</code>. Template ini menggabungkan beberapa teknik prompting (instruksi tugas, representasi skema sebagai DDL, aturan alias, dan output SQL saja). Prompt dikirim mentah tanpa chat template, dan model melanjutkan teks setelah <code class="i">```sql</code>. Generasi berhenti di <code class="i">```</code> penutup.</p>
+  <div class="tabs" role="tablist" data-group="prompt">
+    <button class="tab" role="tab" aria-selected="true" data-target="pr-g" type="button"><span class="dot" style="background:var(--two)"></span>Prompt GraphRAG</button>
+    <button class="tab" role="tab" aria-selected="false" data-target="pr-d" type="button"><span class="dot" style="background:var(--dail)"></span>Prompt DAIL-SQL</button>
+  </div>
+  <div class="tabpanel" id="pr-g">
+<pre><span class="h">### Task</span>
+Generate a valid SQLite query to answer the following question.
+<span class="h">### Database Schema</span>
+<span class="k">CREATE TABLE singer (
+    Singer_ID number PRIMARY KEY,
+    Name text
+);</span>
+<span class="c">… (hanya tabel/kolom hasil retrieval)</span>
+<span class="h">### Examples</span>                         <span class="c">← hanya jika k &gt; 0</span>
+<span class="c">-- Example 1
+-- Q: How many concerts are there in year 2014 or 2015?
+-- A:</span>
+SELECT count(*) FROM concert WHERE YEAR = 2014 OR YEAR = 2015
+<span class="h">### Question</span>
+<span class="q">What are the names of the singers who performed in a concert in 2014?</span>
+<span class="h">### Instructions</span>
+1. Only use the tables and columns provided in the schema above. DO NOT make up names.
+2. JOIN ALIASING (CRITICAL): If you use JOINs, you MUST explicitly declare table aliases
+   in the FROM clause using `AS T1`, `AS T2`, etc.
+3. SINGLE TABLE RULES: If querying a single table (NO JOIN), DO NOT use any table aliases.
+4. ALWAYS use `COUNT(*)` instead of `COUNT(column)`.
+5. SET OPERATIONS: Use `INTERSECT` to find items matching two separate criteria.
+   Use `EXCEPT` for exclusionary conditions.
+6. Output ONLY the raw SQL query. Do not add markdown or explanations.
+<span class="h">### Answer</span>
+```sql            <span class="c">← LLM melanjutkan dari sini, berhenti di ``` penutup</span></pre>
+    <p class="hint">Contoh di bagian Examples hanya ilustrasi format. Contoh yang sebenarnya dipilih oleh retrieval skeleton dari train set, dari database yang berbeda.</p>
+  </div>
+  <div class="tabpanel" id="pr-d" hidden>
+<pre><span class="c">/* Some SQL examples are provided based on similar problems: */
+/* Answer the following: How many aircrafts do we have? */</span>
+SELECT count(*) FROM Aircraft
+<span class="c">… (9 contoh, dipilih DAIL Selection)</span>
+
+<span class="c">/* Given the following database schema: */</span>
+<span class="k">CREATE TABLE stadium ( … )
+CREATE TABLE singer ( … )
+CREATE TABLE concert ( …, FOREIGN KEY … )
+CREATE TABLE singer_in_concert ( … )</span>          <span class="c">← SELURUH database</span>
+
+<span class="c">/* Answer the following: What are the names of the singers who performed in a concert in 2014? */</span>
+SELECT            <span class="c">← LLM melanjutkan; berhenti di ";" atau "/*"</span></pre>
+    <p class="hint">Struktur prompt DAIL asli (representasi SQL + organisasi QA). Dipanggil dua kali per pertanyaan: pass 1 untuk SQL awal, pass 2 untuk SQL final.</p>
+  </div>
+
+  <h3>SQL cleaner</h3>
+  <p>Output mentah LLM dirapikan sebelum dievaluasi: buang markdown/backtick, ambil statement <code class="i">SELECT</code> pertama, potong penjelasan yang ditulis setelah SQL, buang sintaks non-SQLite (<code class="i">NULLS LAST</code>, <code class="i">ILIKE</code> → <code class="i">LIKE</code>, <code class="i">::text</code>), dan untuk query satu tabel hapus alias/prefiks tabel. DAIL memakai cleaner aslinya sendiri. Token output (T<sub>out</sub>) dihitung dari output <b>mentah</b>, sebelum dirapikan, karena itulah token yang benar-benar dihasilkan model.</p>
+</section>
+
+<!-- ================= MODEL ================= -->
+<section id="model">
+  <div class="eyebrow">Model &amp; konfigurasi</div>
+  <h2>Model yang dipakai dan pengaturannya</h2>
+  <div class="grid3">
+    <div class="card">
+      <div class="pill">LLM · generator SQL</div>
+      <h3 style="margin-top:10px">Qwen2.5-Coder-Instruct</h3>
+      <p class="small">Model open-source khusus kode dari Alibaba (Hui et al., 2024). Diuji dalam tiga ukuran untuk melihat apakah trade-off berubah seiring kapasitas model:</p>
+      <div class="colcount" style="grid-template-columns:repeat(3,1fr)">
+        <div><b>3B</b><span>miliar parameter</span></div>
+        <div><b>7B</b><span>miliar parameter</span></div>
+        <div><b>14B</b><span>miliar parameter</span></div>
+      </div>
+      <p class="small">Dikuantisasi <b>4-bit NF4</b> (double quantization, compute float16) dengan BitsAndBytes supaya muat di GPU Kaggle T4 (16 GB).</p>
+    </div>
+    <div class="card">
+      <div class="pill">Embedding · retrieval</div>
+      <h3 style="margin-top:10px">BAAI/bge-m3</h3>
+      <p class="small">Model embedding multibahasa (Chen et al., 2024), vektor 1.024 dimensi. Dipakai GraphRAG untuk <b>dua</b> keperluan: schema linking (n-gram vs nama tabel/kolom) dan few-shot retrieval (skeleton vs skeleton). Satu model untuk keduanya supaya konsisten.</p>
+      <p class="small">Semua embedding disimpan sebagai tensor di memori selama run. Tidak ada vector database eksternal.</p>
+    </div>
+    <div class="card">
+      <div class="pill">Embedding · DAIL-SQL</div>
+      <h3 style="margin-top:10px">all-mpnet-base-v2</h3>
+      <p class="small">Model sentence-transformers yang dipakai DAIL-SQL aslinya untuk memilih contoh few-shot (jarak Euclidean). Dipertahankan apa adanya karena bagian dari arsitektur DAIL.</p>
+      <p class="small">Preprocessing DAIL memakai Stanford CoreNLP (2018-10-05) untuk tokenisasi dan lemma.</p>
+    </div>
+  </div>
+
+  <h3>Konfigurasi lengkap</h3>
+  <div class="tbl-wrap">
+  <table>
+    <tr><th>Parameter</th><th>Nilai</th><th>Berlaku untuk</th><th>Keterangan</th></tr>
+    <tr><td>Decoding</td><td class="mono">greedy, temperature 0</td><td>Semua</td><td>Deterministik, hasil bisa direproduksi</td></tr>
+    <tr><td>max_new_tokens</td><td class="mono">256</td><td>Semua</td><td>Batas panjang output (DAIL asli 200)</td></tr>
+    <tr><td>Stop string</td><td class="mono">```  /  ; /* ```</td><td>GraphRAG / DAIL</td><td>Berhenti saat blok SQL selesai, tidak membuang token</td></tr>
+    <tr><td>Kuantisasi</td><td class="mono">4-bit NF4, double quant</td><td>Semua</td><td>BitsAndBytes, compute float16</td></tr>
+    <tr><td>Seed</td><td class="mono">42</td><td>Semua</td><td>Sampling data trial</td></tr>
+    <tr><td>Threshold tabel</td><td class="mono">0,65</td><td>1-Stage</td><td>Dipilih di trial threshold</td></tr>
+    <tr><td>Threshold tabel (Stage 1)</td><td class="mono">0,60</td><td>2-Stage</td><td>Dipilih di trial threshold</td></tr>
+    <tr><td>Threshold kolom (Stage 2)</td><td class="mono">0,70</td><td>2-Stage</td><td>Dipilih di trial threshold</td></tr>
+    <tr><td>max_ngram</td><td class="mono">2</td><td>GraphRAG</td><td>Unigram + bigram</td></tr>
+    <tr><td>Stopword mode</td><td class="mono">edge</td><td>GraphRAG</td><td>Daftar stopword kustom (bukan NLTK, karena NLTK membuang kata seperti "from", "before")</td></tr>
+    <tr><td>Nama untuk embedding</td><td class="mono">nama natural Spider</td><td>GraphRAG</td><td><code class="i">StuID</code> → "student id"; DDL tetap nama asli</td></tr>
+    <tr><td>Traversal</td><td class="mono">fk_only</td><td>2-Stage</td><td>Dari jalur, hanya kolom JOIN yang ditambahkan</td></tr>
+    <tr><td>Sambung tabel tanpa PK</td><td class="mono">ya</td><td>2-Stage</td><td>Edge same_table di graf traversal</td></tr>
+    <tr><td>Value linking</td><td class="mono">teks saja</td><td>2-Stage</td><td>Exact match nilai sel, maks. 5 kolom per pertanyaan</td></tr>
+    <tr><td>Few-shot k</td><td class="mono">0 (utama) / 9</td><td>GraphRAG</td><td>Seleksi skeleton, cosine BGE-M3</td></tr>
+    <tr><td>Few-shot k</td><td class="mono">9 (asli) / 0</td><td>DAIL-SQL</td><td>EUCDISQUESTIONMASK → EUCDISMASKPRESKLSIMTHR</td></tr>
+    <tr><td>α (bobot token output)</td><td class="mono">3,0</td><td>Semua</td><td>T = T<sub>in</sub> + α·T<sub>out</sub></td></tr>
+    <tr><td>Hardware</td><td class="mono">Kaggle, GPU T4</td><td>Semua</td><td>16 GB VRAM</td></tr>
+  </table>
+  </div>
+  <div class="callout"><b>Preprocessing vs tuning.</b> Langkah seperti stopword, nama natural, fk_only, dan value linking dipilih sekali lewat trial preprocessing (diukur dengan SLA), lalu dibekukan. Pilihan retrieval yang benar-benar dituning hanya <b>threshold tabel dan kolom</b>.</div>
+</section>
+
+<!-- ================= PROTOKOL ================= -->
+<section id="protokol">
+  <div class="eyebrow">Urutan kerja</div>
+  <h2>Protokol eksperimen</h2>
+  <p>Eksperimen dijalankan bertahap. Setiap tahap memakai pilihan terbaik dari tahap sebelumnya, dan pilihan itu ditentukan oleh peneliti dari tabel hasil, bukan otomatis oleh kode.</p>
+  <ol class="steps">
+    <li data-n="1"><b>Trial preprocessing (tanpa LLM)</b><span>Semua kombinasi langkah schema linking 2-Stage (stopword, nama natural, traversal, tabel tanpa PK, value linking) diuji pada satu pasang threshold dan diukur dengan SLA. Kombinasi terbaik dibekukan.</span></li>
+    <li data-n="2"><b>Trial threshold (sampel 20%, 207 pertanyaan, 7B, zero-shot)</b><span>Grid threshold tabel T × kolom K untuk 2-Stage dan T untuk 1-Stage, diukur dengan EX, recall kolom, dan reduksi token. Dipilih: 1-Stage T = 0,65 (EX 70,5%); 2-Stage T = 0,60, K = 0,70 (EX 66,2%, recall kolom 93,8%, token prompt −30,9% terhadap DDL penuh). Pilihan 2-Stage bukan yang EX-nya tertinggi (68,1%): peneliti menukar ±2 pp EX dengan token yang lebih sedikit.</span></li>
+    <li data-n="3"><b>Ablation few-shot (dev penuh, 7B)</b><span>k ∈ {0, 1, 3, 5}, k sama untuk 1-Stage dan 2-Stage. Run utama memakai k = 0.</span></li>
+    <li data-n="4"><b>Run final: 3 metode × 3 model</b><span>DAIL-SQL, 1-Stage, dan 2-Stage pada 1.034 pertanyaan dev, untuk Qwen2.5-Coder 3B, 7B, dan 14B, dengan k = 0 dan k = 9.</span></li>
+    <li data-n="5"><b>Evaluasi &amp; analisis</b><span>7 metrik per pertanyaan, 6 dimensi analisis, lalu TEP untuk tiga pasangan perbandingan: GraphRAG K0 vs DAIL K9 (best vs best), K0 vs K0, dan K9 vs K9.</span></li>
+  </ol>
+</section>
+
+<!-- ================= METRIK ================= -->
+<section id="metrik">
+  <div class="eyebrow">Apa yang diukur</div>
+  <h2>Metrik evaluasi</h2>
+  <p>Setiap metrik menjawab pertanyaan yang berbeda. Akurasi saja tidak cukup karena metode yang mengirim seluruh skema bisa akurat tetapi boros, dan token saja tidak cukup karena sistem yang selalu menjawab <code class="i">SELECT 1</code> sangat hemat tetapi tidak berguna. Label <span class="src off" style="font:600 11px 'JetBrains Mono'">RESMI SPIDER</span> berarti dihitung dengan kode evaluasi resmi Spider (<code class="i">evaluation.py</code>); <span class="src cus" style="font:600 11px 'JetBrains Mono';color:var(--dail)">CUSTOM</span> berarti ditulis untuk penelitian ini.</p>
+
+  <div class="grid2" style="margin-top:18px">
+    <div class="metric">
+      <div class="src cus">Custom · memakai parser resmi Spider</div>
+      <h3>SLA · Schema Linking Accuracy</h3>
+      <p class="small">Mengukur apakah retrieval menemukan tabel/kolom yang memang dipakai gold SQL, <b>sebelum</b> LLM bekerja. Dihitung terpisah di level tabel dan level kolom, lalu dirata-rata per pertanyaan (macro).</p>
+      <div class="formula">P = |TP| / |prediksi| &nbsp; R = |TP| / |gold| &nbsp; F1 = 2PR / (P+R)</div>
+      <div class="why"><b>Kenapa penting:</b> kalau kolom yang dibutuhkan tidak terkirim, LLM sepintar apa pun tidak bisa menulis SQL yang benar. Recall lebih penting daripada precision, karena kolom yang hilang lebih fatal daripada kolom berlebih. DAIL selalu recall tinggi dan precision rendah karena mengirim semuanya.</div>
+    </div>
+    <div class="metric">
+      <div class="src off">Resmi Spider</div>
+      <h3>ESM · Exact Set Match</h3>
+      <p class="small">SQL prediksi dan gold dipecah per klausa (SELECT, FROM, WHERE, GROUP BY, ORDER BY, …) dan dibandingkan sebagai himpunan. Urutan kolom tidak berpengaruh, nilai literal diabaikan. Satu pertanyaan bernilai 1 hanya jika semua klausa cocok.</p>
+      <div class="formula">ESM = jumlah query dengan semua klausa cocok / total query</div>
+      <div class="why"><b>Kenapa penting:</b> menilai apakah <i>struktur logika</i> SQL benar, bukan sekadar teksnya sama. <code class="i">SELECT a, b</code> dan <code class="i">SELECT b, a</code> dianggap sama.</div>
+    </div>
+    <div class="metric">
+      <div class="src off">Resmi Spider</div>
+      <h3>EX · Execution Accuracy</h3>
+      <p class="small">SQL prediksi dan gold dijalankan di database SQLite yang sama, lalu hasilnya dibandingkan. SQL yang error otomatis bernilai 0. Memakai <code class="i">eval_exec_match()</code> resmi apa adanya (peka urutan baris).</p>
+      <div class="formula">EX = jumlah query dengan hasil eksekusi identik / total query</div>
+      <div class="why"><b>Kenapa penting:</b> ini yang dirasakan pengguna, yaitu apakah jawabannya benar. EX adalah metrik akurasi utama dan dipakai di TEP. Keterbatasannya: dua SQL berbeda kadang kebetulan memberi hasil sama (mis. sama-sama kosong).</div>
+    </div>
+    <div class="metric">
+      <div class="src off">Resmi Spider (partial match)</div>
+      <h3>CM · Component Match</h3>
+      <p class="small">Versi rinci dari ESM: akurasi dilaporkan <b>per klausa</b> secara terpisah (SELECT, WHERE, GROUP BY, ORDER BY, kata kunci, set operation, …), bukan satu angka.</p>
+      <div class="formula">CM_klausa = query dengan klausa itu cocok / total query</div>
+      <div class="why"><b>Kenapa penting:</b> menunjukkan <i>di mana</i> model paling sering salah. Misalnya: apakah memangkas skema membuat WHERE atau JOIN lebih sering salah?</div>
+    </div>
+    <div class="metric">
+      <div class="src cus">Custom</div>
+      <h3>T · Token Consumption</h3>
+      <p class="small">Biaya per pertanyaan. T<sub>in</sub> = token seluruh prompt (skema + contoh + pertanyaan), T<sub>out</sub> = token output mentah LLM. Dihitung dengan tokenizer Qwen. Untuk DAIL, token pass 1 dan pass 2 dijumlahkan.</p>
+      <div class="formula">T = T<sub>in</sub> + α · T<sub>out</sub>,&nbsp;&nbsp; α = 3</div>
+      <div class="why"><b>Kenapa penting:</b> token adalah biaya nyata (harga API, waktu inferensi, memori). α = 3 karena token output lebih mahal dari token input, mengikuti pola harga penyedia LLM.</div>
+    </div>
+    <div class="metric">
+      <div class="src cus">Custom · metrik utama penelitian</div>
+      <h3>TEP · Token Elasticity of Performance</h3>
+      <p class="small">Diadaptasi dari konsep elastisitas di ekonomi. Membandingkan perubahan relatif EX dengan perubahan relatif token, terhadap baseline B = DAIL-SQL.</p>
+      <div class="formula">TEP = (ΔEX / EX<sub>B</sub>) / (ΔT / T<sub>B</sub>)</div>
+      <div class="why"><b>Cara membaca:</b> TEP &lt; 0 = ideal (lebih akurat <i>dan</i> lebih hemat). TEP ≈ 0 (±0,05) = hemat token tanpa beda akurasi berarti. TEP &gt; 0 = trade-off: token turun, EX ikut turun. Makin kecil TEP positif, makin sedikit akurasi yang hilang per persen token yang dihemat.</div>
+    </div>
+    <div class="metric">
+      <div class="src cus">Custom</div>
+      <h3>QVT · Query Variance Testing</h3>
+      <p class="small">Mengukur konsistensi: apakah SQL tetap benar jika pertanyaan yang maknanya sama ditulis berbeda? Parafrase diambil dari dev.json sendiri (beberapa pertanyaan Spider punya gold SQL yang sama). Pertanyaan yang semua variasinya salah dibuang dulu (filter wajib).</p>
+      <div class="formula">QVT = (1/M) Σ<sub>i</sub> [ variasi benar<sub>i</sub> / m<sub>i</sub> ]</div>
+      <div class="why"><b>Kenapa penting:</b> pengguna sungguhan bertanya dengan gaya berbeda-beda. Metode yang akurasinya tinggi tapi berubah-ubah saat pertanyaannya diparafrase kurang bisa diandalkan.</div>
+    </div>
+    <div class="metric">
+      <div class="src cus">Pelengkap</div>
+      <h3>Latensi &amp; reduksi kolom</h3>
+      <p class="small">Waktu per tahap (retrieval, few-shot, build prompt, generate, clean) dicatat sebagai lampiran. Reduksi kolom/token schema dibandingkan berpasangan per pertanyaan terhadap DDL penuh database.</p>
+      <div class="formula">reduksi = 1 − kolom_dikirim / kolom_DB</div>
+      <div class="why"><b>Kenapa penting:</b> menunjukkan dari mana penghematan token berasal (selektivitas retrieval), dan berapa waktu tambahan yang dibutuhkan retrieval itu sendiri.</div>
+    </div>
+  </div>
+
+  <h3>Coba hitung sendiri</h3>
+  <div class="grid2">
+    <div class="card calc">
+      <h4 style="margin-top:0">Kalkulator SLA (level kolom)</h4>
+      <p class="small" style="margin:0">Kolom bergaris hijau = dibutuhkan gold SQL. Centang kolom yang dikirim retrieval.</p>
+      <div class="chk" id="slaChk"></div>
+      <div class="result"><div class="big" id="slaBig">–</div><div class="steps-calc" id="slaSteps"></div></div>
+    </div>
+    <div class="card calc">
+      <h4 style="margin-top:0">Kalkulator TEP</h4>
+      <div><label for="tepPreset">Isi dari hasil eksperimen</label><select id="tepPreset"></select></div>
+      <div class="row">
+        <div><label for="exB">EX DAIL-SQL (B), %</label><input type="number" id="exB" step="0.01"></div>
+        <div><label for="exG">EX GraphRAG, %</label><input type="number" id="exG" step="0.01"></div>
+        <div><label for="tB">T DAIL-SQL (B)</label><input type="number" id="tB" step="0.1"></div>
+        <div><label for="tG">T GraphRAG</label><input type="number" id="tG" step="0.1"></div>
+      </div>
+      <div class="result"><div class="big" id="tepBig">–</div><div class="steps-calc" id="tepSteps"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= DIMENSI ================= -->
+<section id="dimensi">
+  <div class="eyebrow">Cara menafsirkan</div>
+  <h2>Enam dimensi analisis</h2>
+  <p>Metrik di atas digabung menjadi enam sudut pandang. Setiap dimensi menjawab satu pertanyaan yang tidak bisa dijawab oleh satu metrik saja. Dimensi 1 menjawab <b>RM 1</b>, Dimensi 2–4 menjawab <b>RM 2</b>, dan Dimensi 5–6 adalah analisis pendukung yang menjelaskan penyebab hasil dan pilihan konfigurasi.</p>
+  <div class="card" style="padding:6px 22px">
+    <div class="dim"><div class="n">1</div><div><b>Efisiensi</b> <span class="pill rm">RM 1</span> <span class="pill">T · EX · TEP</span><p>Apakah token berkurang tanpa mengorbankan akurasi? Ditampilkan per tingkat kesulitan, karena penghematan besar di soal sulit bisa menutupi penurunan akurasi di soal sulit itu sendiri.</p></div></div>
+    <div class="dim"><div class="n">2</div><div><b>Struktur SQL</b> <span class="pill rm">RM 2</span> <span class="pill">ESM × EX</span><p>Membaca ESM dan EX berpasangan: struktur benar dan hasil benar, struktur beda tapi hasil benar, dan seterusnya (4 kombinasi).</p></div></div>
+    <div class="dim"><div class="n">3</div><div><b>Komponen SQL</b> <span class="pill rm">RM 2</span> <span class="pill">CM</span><p>Klausa mana yang paling banyak turun saat skema dipangkas.</p></div></div>
+    <div class="dim"><div class="n">4</div><div><b>Robustness</b> <span class="pill rm">RM 2</span> <span class="pill">QVT</span><p>Apakah metode tetap konsisten terhadap parafrase. Selisih QVT di dalam ±2% dianggap setara.</p></div></div>
+    <div class="dim"><div class="n">5</div><div><b>Bottleneck</b> <span class="pill">Pendukung</span> <span class="pill">SLA × EX</span><p>Kalau SQL salah, salahnya di retrieval (kolom tidak terkirim) atau di generasi (kolom ada, LLM tetap salah)? Dibaca lewat grid diagnostik 2×2.</p></div></div>
+    <div class="dim"><div class="n">6</div><div><b>Ablation few-shot</b> <span class="pill">Pendukung</span> <span class="pill">EX per k</span><p>Bagaimana EX berubah dari k = 0 ke k = 1, 3, 5. Mencari titik di mana tambahan contoh tidak lagi sepadan dengan tambahan token.</p></div></div>
+  </div>
+</section>
+
+<!-- ================= HASIL ================= -->
+<section id="hasil">
+  <div class="eyebrow">Hasil eksperimen</div>
+  <h2>Ringkasan hasil (1.034 pertanyaan dev)</h2>
+  <p>Bagian ini menunjukkan bagaimana metrik di atas dipakai. Angka diambil dari hasil TEP penelitian (EX dalam %, T rata-rata per pertanyaan).</p>
+  <div class="btnrow" id="cmpBtns"></div>
+  <div class="grid2">
+    <div class="chart"><div class="chart-title">Execution Accuracy (EX, %)</div><div class="chart-sub">Lebih tinggi lebih baik</div><div class="ckey" id="resKey1"></div><div id="resEx"></div></div>
+    <div class="chart"><div class="chart-title">Token Consumption (T)</div><div class="chart-sub">Lebih rendah lebih hemat</div><div class="ckey" id="resKey2"></div><div id="resT"></div></div>
+  </div>
+  <div class="tbl-wrap" id="tepTable"></div>
+  <div class="callout" id="resNote"></div>
+</section>
+
+<!-- ================= DEMO ================= -->
+<section id="demo">
+  <div class="eyebrow">Untuk responden</div>
+  <h2>Web demo yang Anda coba</h2>
+  <div class="demo-banner">
+    <p style="margin-top:0">Web demo menjalankan <b>GraphRAG 1-Stage</b>. Setelah Anda mengetik pertanyaan (dalam bahasa Inggris), sistem memilih tabel yang relevan, menelusuri jalur FK, menyusun prompt, meminta LLM menulis SQL, lalu menjalankan SQL itu secara read-only di database SQLite. Di bawah setiap jawaban ada <i>retrieval trace</i>, dan ERD menandai tabel yang dipilih GraphRAG.</p>
+    <div class="tbl-wrap" style="background:var(--surface)">
+    <table>
+      <tr><th>Komponen</th><th>Eksperimen skripsi</th><th>Web demo</th></tr>
+      <tr><td>Metode</td><td>DAIL-SQL, 1-Stage, 2-Stage</td><td>GraphRAG 1-Stage</td></tr>
+      <tr><td>Retrieval</td><td colspan="2">Sama: BGE-M3, n-gram 1–2 stopword edge, threshold tabel 0,65, FK shortest path, DDL penuh tabel terpilih</td></tr>
+      <tr><td>Few-shot</td><td>k = 0 (utama) dan k = 9</td><td>k = 0</td></tr>
+      <tr><td>LLM</td><td>Qwen2.5-Coder 3B/7B/14B, lokal, 4-bit NF4</td><td>Qwen2.5-Coder-<b>32B</b>-Instruct via Cloudflare Workers AI</td></tr>
+      <tr><td>Mode pemanggilan</td><td>Prompt mentah (completion)</td><td>Chat endpoint, stop di ```</td></tr>
+      <tr><td>Database</td><td>20 database dev Spider</td><td>6 database Spider: car_1, concert_singer, dog_kennels, orchestra, real_estate_properties, student_transcripts_tracking</td></tr>
+      <tr><td>Template prompt &amp; SQL cleaner</td><td colspan="2">Sama</td></tr>
+    </table>
+    </div>
+    <p class="small" style="margin-bottom:0">Model 32B dipakai di web demo karena penyedia serverless untuk varian 7B sudah tidak tersedia. Pada eksperimen, 1-Stage memberi EX tertinggi di antara dua varian GraphRAG pada ketiga ukuran model.</p>
+  </div>
+</section>
+
+<!-- ================= ISTILAH ================= -->
+<section id="istilah">
+  <div class="eyebrow">Rujukan cepat</div>
+  <h2>Istilah</h2>
+  <div class="card" style="padding:6px 22px">
+    <details class="g"><summary>Text-to-SQL</summary><p>Tugas mengubah pertanyaan bahasa alami menjadi query SQL yang bisa dieksekusi di database.</p></details>
+    <details class="g"><summary>RAG (Retrieval-Augmented Generation)</summary><p>LLM tidak diberi semua informasi, tetapi hanya potongan yang relevan hasil pencarian (retrieval). Di sini yang dicari adalah bagian skema database dan contoh few-shot.</p></details>
+    <details class="g"><summary>GraphRAG</summary><p>RAG yang memanfaatkan struktur graf. Di penelitian ini, graf relasi tabel/kolom (primary key dan foreign key) dipakai supaya tabel/kolom penghubung untuk JOIN ikut terambil.</p></details>
+    <details class="g"><summary>Schema linking</summary><p>Mencocokkan kata di pertanyaan dengan tabel/kolom/nilai di database. Hasilnya menentukan skema apa yang dikirim ke LLM.</p></details>
+    <details class="g"><summary>DDL (CREATE TABLE)</summary><p>Cara menuliskan skema sebagai perintah SQL pembuat tabel. Format ini dipakai untuk menyajikan skema ke LLM.</p></details>
+    <details class="g"><summary>Primary key (PK) / Foreign key (FK)</summary><p>PK adalah kolom identitas unik tiap baris. FK adalah kolom yang merujuk ke PK tabel lain, dan menjadi dasar JOIN.</p></details>
+    <details class="g"><summary>Embedding &amp; cosine similarity</summary><p>Teks diubah menjadi vektor angka. Dua teks yang maknanya mirip punya vektor yang arahnya mirip; kemiripan arah diukur dengan cosine (−1 sampai 1).</p></details>
+    <details class="g"><summary>n-gram</summary><p>Potongan kata berurutan. Dari "number of singers": unigram "number", "singers"; bigram "number of", "of singers".</p></details>
+    <details class="g"><summary>Threshold</summary><p>Batas skor minimum. Tabel/kolom dengan skor cosine di bawah threshold tidak dikirim ke LLM.</p></details>
+    <details class="g"><summary>Few-shot / zero-shot</summary><p>Few-shot: prompt berisi k contoh. Zero-shot (k = 0): tanpa contoh.</p></details>
+    <details class="g"><summary>Token</summary><p>Satuan teks yang diproses LLM (kira-kira potongan kata). Biaya dan waktu inferensi sebanding dengan jumlah token.</p></details>
+    <details class="g"><summary>Kuantisasi 4-bit NF4</summary><p>Bobot model disimpan dalam 4 bit (NormalFloat4) alih-alih 16 bit, sehingga memori turun sekitar 4× dengan penurunan kualitas kecil (Dettmers et al., 2023).</p></details>
+    <details class="g"><summary>Greedy decoding</summary><p>Di setiap langkah, LLM memilih token dengan probabilitas tertinggi. Hasilnya selalu sama untuk input yang sama.</p></details>
+    <details class="g"><summary>pp (percentage point)</summary><p>Selisih absolut dua persentase. Dari 70% ke 65% = turun 5 pp (bukan 5%).</p></details>
+  </div>
+
+  <h3>Referensi</h3>
+  <ol class="refs">
+    <li>Yu, T., et al. (2018). Spider: A Large-Scale Human-Labeled Dataset for Complex and Cross-Domain Semantic Parsing and Text-to-SQL Task. <i>EMNLP</i>.</li>
+    <li>Gao, D., et al. (2023). Text-to-SQL Empowered by Large Language Models: A Benchmark Evaluation (DAIL-SQL). arXiv:2308.15363. Kode: github.com/beachwang/DAIL-SQL.</li>
+    <li>Guo, C., et al. (2023). Prompting GPT-3.5 for Text-to-SQL with De-semanticization and Skeleton Retrieval. arXiv:2304.13301.</li>
+    <li>Chen, J., et al. (2024). BGE M3-Embedding: Multi-Lingual, Multi-Functionality, Multi-Granularity Text Embeddings. arXiv:2402.03216.</li>
+    <li>Hui, B., et al. (2024). Qwen2.5-Coder Technical Report. arXiv:2409.12186.</li>
+    <li>Dettmers, T., et al. (2023). QLoRA: Efficient Finetuning of Quantized LLMs (NF4). <i>NeurIPS</i>.</li>
+    <li>Wang, B., et al. (2020). RAT-SQL: Relation-Aware Schema Encoding and Linking for Text-to-SQL Parsers. <i>ACL</i>.</li>
+  </ol>
+  <footer>Halaman ini merangkum metodologi skripsi GraphRAG Text-to-SQL. Semua angka hasil berasal dari run pada 1.034 pertanyaan dev Spider.</footer>
+</section>
+</main>
+</div>
+
+<script>
+(function(){
+"use strict";
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const NS="http://www.w3.org/2000/svg";
+const el=(tag,attrs={},parent)=>{const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;};
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const fmt=(x,d=1)=>x.toLocaleString("id-ID",{minimumFractionDigits:d,maximumFractionDigits:d});
+
+/* ---------- theme ---------- */
+const root=document.documentElement;
+try{const t=localStorage.getItem("mg-theme");if(t)root.setAttribute("data-theme",t);}catch(e){}
+$("#themeBtn").addEventListener("click",()=>{
+  const dark=root.getAttribute("data-theme")?root.getAttribute("data-theme")==="dark":matchMedia("(prefers-color-scheme: dark)").matches;
+  const next=dark?"light":"dark";root.setAttribute("data-theme",next);
+  try{localStorage.setItem("mg-theme",next);}catch(e){}
+  drawAll();
+});
+
+/* ---------- progress + scrollspy ---------- */
+const links=$$("nav.side a");const secs=links.map(a=>$(a.getAttribute("href")));
+function onScroll(){
+  const h=document.documentElement;const p=h.scrollTop/(h.scrollHeight-h.clientHeight||1);
+  $("#progress").style.width=(p*100)+"%";
+  let idx=0;secs.forEach((s,i)=>{if(s&&s.getBoundingClientRect().top<140)idx=i;});
+  links.forEach((a,i)=>a.classList.toggle("active",i===idx));
+}
+addEventListener("scroll",onScroll,{passive:true});onScroll();
+
+/* ---------- tabs ---------- */
+$$(".tabs").forEach(group=>{
+  const tabs=$$(".tab",group);
+  tabs.forEach(t=>t.addEventListener("click",()=>{
+    tabs.forEach(o=>{o.setAttribute("aria-selected",o===t?"true":"false");const p=$("#"+o.dataset.target);if(p)p.hidden=o!==t;});
+  }));
+});
+
+/* ---------- tooltip ---------- */
+const tip=$("#tip");
+function showTip(e,html){tip.innerHTML=html;tip.style.opacity=1;tip.style.left=Math.min(e.clientX+12,innerWidth-270)+"px";tip.style.top=(e.clientY+12)+"px";}
+function hideTip(){tip.style.opacity=0;}
+
+/* ---------- flowchart details ---------- */
+const FLOW={
+  tables:["tables.json","Skema semua database Spider: nama tabel dan kolom (asli dan versi natural, mis. <code class='i'>StuID</code> → \"student id\"), tipe kolom, primary key, dan foreign key. Dari file ini dibangun graf skema, embedding tabel/kolom, dan DDL di prompt.","#graf"],
+  train:["train_spider.json","7.000 pasangan pertanyaan–SQL dari 140 database. Hanya dipakai sebagai <b>pool contoh few-shot</b>, tidak pernah untuk evaluasi. Database-nya tidak beririsan dengan dev, jadi tidak ada kebocoran. DAIL-SQL menambah train_others (1.659) sesuai arsitektur aslinya.","#fewshot"],
+  dev:["dev.json + dev_gold.sql","1.034 pertanyaan uji dari 20 database, lengkap dengan gold SQL dan label kesulitan. Semua metode diuji pada pertanyaan yang sama persis, dengan ID yang sama, sehingga bisa dibandingkan per pertanyaan.","#data"],
+  sqlite:["Database SQLite","File <code class='i'>.sqlite</code> berisi data sungguhan. Dipakai untuk mengeksekusi SQL prediksi dan gold (Execution Accuracy), dan oleh value linking 2-Stage untuk mencari nilai sel yang disebut di pertanyaan.","#data"],
+  graph:["Graf skema + indeks embedding","NetworkX membangun graf kolom (2-Stage) dan graf tabel (1-Stage). Nama natural tabel dan kolom di-embed sekali per database dengan BGE-M3 dan disimpan di memori.","#graf"],
+  skeleton:["Indeks few-shot (skeleton)","Kata domain di 7.000 pertanyaan train di-mask menjadi [MASK] dengan spaCy (dijalankan lokal sekali), lalu skeleton-nya di-embed dengan BGE-M3. Contoh dipilih berdasarkan kemiripan skeleton, sehingga yang terpilih adalah contoh dengan struktur SQL serupa, bukan topik serupa.","#fewshot"],
+  dailprep:["Preprocessing DAIL-SQL","Fungsi asli DAIL: schema linking ala RAT-SQL dengan Stanford CoreNLP untuk dev dan train (8.659), lalu indeks all-mpnet-base-v2 untuk seleksi contoh. Dijalankan otomatis sekali per sesi Kaggle.","#metode"],
+  values:["Indeks nilai sel","Untuk 2-Stage: nilai teks yang berbeda per kolom (maks. 2.000 per kolom, panjang 3–50 karakter, bukan PK/FK) diindeks sekali per database. Jika n-gram pertanyaan persis sama dengan sebuah nilai (mis. \"France\"), kolomnya ditambahkan sebagai anchor.","#metode"],
+  m_dail:["DAIL-SQL (baseline)","Mengirim <b>seluruh skema</b>. Pertanyaan di-mask, 9 contoh dipilih (pass 1), LLM membuat SQL awal, lalu contoh dipilih ulang berdasarkan kemiripan skeleton SQL (pass 2) dan LLM membuat SQL final. Dua panggilan LLM per pertanyaan.","#metode"],
+  m_one:["GraphRAG 1-Stage","Memilih <b>tabel</b> dengan skor cosine n-gram ≥ 0,65, menambahkan tabel penghubung lewat shortest path di graf tabel, lalu mengirim semua kolom tabel terpilih. Satu panggilan LLM.","#metode"],
+  m_two:["GraphRAG 2-Stage","Memilih tabel (≥ 0,60), lalu <b>kolom</b> di dalamnya (≥ 0,70), ditambah value linking. Kolom terpilih menjadi anchor di graf kolom; traversal shortest path menambahkan kolom JOIN (fk_only). Skema paling ringkas.","#graf"],
+  prompt:["Prompt builder","Menyusun: tugas, skema (DDL), contoh few-shot (jika k &gt; 0), pertanyaan, instruksi, lalu <code class='i'>```sql</code>. Template sama untuk 1-Stage dan 2-Stage. DAIL memakai format promptnya sendiri.","#prompt"],
+  llm:["LLM Qwen2.5-Coder","Tiga ukuran: 3B, 7B, 14B, dikuantisasi 4-bit NF4. Greedy decoding (temperature 0), maks. 256 token, berhenti di penutup blok SQL. Di web demo dipakai varian 32B lewat Cloudflare Workers AI.","#model"],
+  cleaner:["SQL cleaner","Membuang markdown dan penjelasan, mengambil SELECT pertama, menghapus sintaks non-SQLite, dan merapikan alias untuk query satu tabel. Token output tetap dihitung dari output mentah.","#prompt"],
+  metrics:["Eksekusi &amp; 7 metrik","Setiap pertanyaan dinilai dengan SLA, ESM, EX, CM, dan token consumption; QVT dari grup parafrase; TEP dari agregat per metode. ESM/EX/CM memakai evaluator resmi Spider.","#metrik"],
+  dims:["6 dimensi analisis","Efisiensi, struktur SQL, komponen SQL, robustness, bottleneck, dan ablation few-shot. Setiap dimensi menggabungkan beberapa metrik untuk menjawab satu pertanyaan analisis.","#dimensi"],
+  concl:["Kesimpulan trade-off","TEP dihitung per model (3B/7B/14B) dan per pasangan k (K0 vs K9, K0 vs K0, K9 vs K9), dengan DAIL-SQL sebagai pembanding. Jawabannya: berapa akurasi yang dikorbankan per persen token yang dihemat.","#hasil"]
+};
+$$(".fnode").forEach(g=>{
+  g.setAttribute("tabindex","0");g.setAttribute("role","button");
+  const act=()=>{$$(".fnode").forEach(o=>o.classList.remove("sel"));g.classList.add("sel");
+    const d=FLOW[g.dataset.k];$("#flowDetail").innerHTML=`<h4>${d[0]}</h4><p style="margin-bottom:8px">${d[1]}</p><a href="${d[2]}" class="small">Baca lebih rinci →</a>`;};
+  g.addEventListener("click",act);g.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();act();}});
+});
+
+/* ---------- difficulty chart ---------- */
+function drawDiff(){
+  const data=[["easy",248],["medium",446],["hard",174],["extra",166]];const tot=1034;
+  const box=$("#diffChart");box.innerHTML="";
+  const svg=el("svg",{viewBox:"0 0 420 170"},box);
+  const max=446;const cols=[css("--two"),css("--one"),css("--dail"),css("--warn")];
+  data.forEach(([k,v],i)=>{
+    const y=12+i*38, w=v/max*270;
+    el("text",{x:0,y:y+17,class:"lbl",style:`font:600 12.5px Inter,sans-serif;fill:${css("--ink")}`},svg).textContent=k;
+    const r=el("rect",{x:70,y:y,width:w,height:26,rx:5,fill:cols[i]},svg);
+    r.addEventListener("mousemove",e=>showTip(e,`${k}: ${v} pertanyaan (${fmt(v/tot*100)}%)`));r.addEventListener("mouseleave",hideTip);
+    el("text",{x:76+w,y:y+17,style:`font:600 12px Inter,sans-serif;fill:${css("--ink-2")}`},svg).textContent=`${v} · ${fmt(v/tot*100)}%`;
+  });
+}
+
+/* ---------- schema graph ---------- */
+const T={stadium:"stadium",singer:"singer",concert:"concert",sic:"singer_in_concert"};
+const N=[ // id, table, col, type, pk, x, y
+ ["st.Stadium_ID","stadium","Stadium_ID","number",1,170,150],["st.Location","stadium","Location","text",0,72,108],["st.Name","stadium","Name","text",0,118,58],["st.Capacity","stadium","Capacity","number",0,222,58],["st.Highest","stadium","Highest","number",0,268,108],["st.Lowest","stadium","Lowest","number",0,262,198],["st.Average","stadium","Average","number",0,78,198],
+ ["si.Singer_ID","singer","Singer_ID","number",1,720,190],["si.Name","singer","Name","text",0,628,118],["si.Country","singer","Country","text",0,722,82],["si.Song_Name","singer","Song_Name","text",0,818,118],["si.Song_release_year","singer","Song_release_year","text",0,830,212],["si.Age","singer","Age","number",0,800,290],["si.Is_male","singer","Is_male","others",0,618,215],
+ ["co.concert_ID","concert","concert_ID","number",1,250,415],["co.Stadium_ID","concert","Stadium_ID","text",0,205,318],["co.concert_Name","concert","concert_Name","text",0,135,370],["co.Theme","concert","Theme","text",0,130,460],["co.Year","concert","Year","text",0,235,505],
+ ["sc.concert_ID","singer_in_concert","concert_ID","number",1,480,415],["sc.Singer_ID","singer_in_concert","Singer_ID","text",0,585,345]
+];
+const nodeById=Object.fromEntries(N.map(n=>[n[0],n]));
+const E=[];
+const pkOf={};N.forEach(n=>{if(n[4])pkOf[n[1]]=n[0];});
+N.forEach(n=>{if(!n[4])E.push([n[0],pkOf[n[1]],"pk"]);});
+E.push(["co.Stadium_ID","st.Stadium_ID","fk"],["sc.Singer_ID","si.Singer_ID","fk"],["sc.concert_ID","co.concert_ID","fk"]);
+const TL={stadium:[170,22],singer:[720,50],concert:[90,330],singer_in_concert:[505,325]};
+const PATH=["si.Name","si.Singer_ID","sc.Singer_ID","sc.concert_ID","co.concert_ID","co.Year"];
+const ANCH=["si.Name","co.Year"];
+const KEPT=["si.Name","co.Year","si.Singer_ID","sc.Singer_ID","sc.concert_ID","co.concert_ID"];
+let gMode="col", gStep=0;
+function edgeKey(a,b){return [a,b].sort().join("|");}
+const pathEdges=new Set();for(let i=0;i<PATH.length-1;i++)pathEdges.add(edgeKey(PATH[i],PATH[i+1]));
+function drawGraph(){
+  const svg=$("#graphSvg");svg.innerHTML="";
+  if(gMode==="tbl"){
+    const pos={stadium:[170,150],concert:[250,415],singer_in_concert:[480,415],singer:[720,190]};
+    const sel=gStep>=1?["singer","concert","singer_in_concert"]:[];
+    [["stadium","concert"],["concert","singer_in_concert"],["singer_in_concert","singer"]].forEach(([a,b])=>{
+      const l=el("line",{x1:pos[a][0],y1:pos[a][1],x2:pos[b][0],y2:pos[b][1],class:"tedge"},svg);
+      if(gStep>=2&&a!=="stadium"){l.setAttribute("stroke-width","4");}
+    });
+    Object.entries(pos).forEach(([t,[x,y]])=>{
+      const g=el("g",{class:"tnode"+(sel.includes(t)?" sel":""),transform:`translate(${x},${y})`},svg);
+      const w=t.length*8.2+30;el("rect",{x:-w/2,y:-22,width:w,height:44,rx:12},g);
+      el("text",{x:0,y:5,"text-anchor":"middle"},g).textContent=t;
+      const cols=N.filter(n=>n[1]===t).length;
+      el("text",{x:0,y:40,"text-anchor":"middle",style:`font:500 11px Inter,sans-serif;fill:${css("--muted")}`},g).textContent=cols+" kolom";
+    });
+    return;
+  }
+  Object.entries(TL).forEach(([t,[x,y]])=>{el("text",{x,y,class:"tlabel","text-anchor":"middle"},svg).textContent=t;});
+  E.forEach(([a,b,r])=>{
+    const A=nodeById[a],B=nodeById[b];
+    const on=gStep>=2&&pathEdges.has(edgeKey(a,b));
+    const cls="ge"+(r==="fk"?" fk":"")+(on?" on":"");
+    const l=el("line",{x1:A[5],y1:A[6],x2:B[5],y2:B[6],class:cls},svg);
+    if(gStep===3&&on&&r!=="fk")l.setAttribute("stroke-dasharray","3 5");
+  });
+  N.forEach(n=>{
+    let c="gn"+(n[4]?" pk":"");
+    if(gStep===1){if(ANCH.includes(n[0]))c+=" anchor";else c+=" dim";}
+    if(gStep===2){if(ANCH.includes(n[0]))c+=" anchor";else if(PATH.includes(n[0]))c+=" path";else c+=" dim";}
+    if(gStep===3){if(KEPT.includes(n[0]))c+=" kept";else c+=" dim";}
+    const g=el("g",{class:c,transform:`translate(${n[5]},${n[6]})`},svg);
+    el("circle",{r:n[4]?10:7.5},g);
+    el("text",{x:0,y:n[4]?24:20,"text-anchor":"middle"},g).textContent=n[2];
+    g.addEventListener("mousemove",e=>showTip(e,`<b>${n[1]}.${n[2]}</b><br>tipe: ${n[3]}${n[4]?"<br>primary key":""}`));g.addEventListener("mouseleave",hideTip);
+  });
+}
+const G_EXPL=[
+ "Tekan langkah ① sampai ③.",
+ "<b>① Anchor.</b> Stage 1 memilih tabel kandidat, Stage 2 memilih kolom di dalamnya. Di sini anchor-nya <code class='i'>singer.Name</code> (\"names of the singers\") dan <code class='i'>concert.Year</code> (\"in 2014\"). Keduanya ada di tabel berbeda yang tidak terhubung langsung.",
+ "<b>② Shortest path.</b> NetworkX mencari jalur terpendek antar anchor: Name → Singer_ID (PK) → singer_in_concert.Singer_ID (FK) → singer_in_concert.concert_ID → concert.concert_ID (FK) → Year. Tabel penghubung <code class='i'>singer_in_concert</code> ditemukan otomatis.",
+ "<b>③ fk_only.</b> Dari jalur itu hanya kedua ujung edge <code class='i'>foreign_key</code> (kolom JOIN) yang ditambahkan ke anchor. Hasilnya <b>6 kolom</b> dari 21: cukup untuk menulis 2 JOIN dan filter tahun, tanpa kolom lain."
+];
+const G_EXPL_T=[
+ "Mode graf tabel: node = tabel, edge = foreign key. Tekan langkah ① sampai ③.",
+ "<b>① Pilih tabel.</b> n-gram pertanyaan (\"singers\", \"concert\", …) dibandingkan dengan nama tabel. Misalkan <code class='i'>singer</code> dan <code class='i'>concert</code> lolos threshold 0,65.",
+ "<b>② Table path tracing.</b> Shortest path singer → concert di graf tabel melewati <code class='i'>singer_in_concert</code>, jadi tabel itu ikut.",
+ "<b>③ DDL.</b> Ketiga tabel dikirim <b>utuh</b>: 7 + 5 + 2 = <b>14 kolom</b>. Tabel stadium tidak dikirim."
+];
+function setGStep(s){gStep=s;$("#gExplain").innerHTML=(gMode==="col"?G_EXPL:G_EXPL_T)[s];drawGraph();}
+$$("[data-gstep]").forEach(b=>b.addEventListener("click",()=>setGStep(+b.dataset.gstep)));
+function setGMode(m){gMode=m;$("#gModeCol").setAttribute("aria-pressed",m==="col");$("#gModeTbl").setAttribute("aria-pressed",m==="tbl");setGStep(0);}
+$("#gModeCol").addEventListener("click",()=>setGMode("col"));$("#gModeTbl").addEventListener("click",()=>setGMode("tbl"));
+
+/* DDL */
+const FKS={"co.Stadium_ID":"stadium(Stadium_ID)","sc.Singer_ID":"singer(Singer_ID)","sc.concert_ID":"concert(concert_ID)"};
+function ddl(tables,filter){
+  return tables.map(t=>{
+    const cols=N.filter(n=>n[1]===t&&(!filter||filter.includes(n[0])));
+    const lines=cols.map(n=>`    ${n[2]} ${n[3]}${n[4]?" PRIMARY KEY":""}`);
+    cols.forEach(n=>{if(FKS[n[0]])lines.push(`    FOREIGN KEY (${n[2]}) REFERENCES ${FKS[n[0]]}`);});
+    return `CREATE TABLE ${t} (\n${lines.join(",\n")}\n);`;
+  }).join("\n");
+}
+$("#ddlDail").textContent=ddl(["stadium","singer","concert","singer_in_concert"]);
+$("#ddlOne").textContent=ddl(["singer","singer_in_concert","concert"]);
+$("#ddlTwo").textContent=ddl(["singer","singer_in_concert","concert"],KEPT);
+
+/* ---------- skeleton examples (real dev.json) ---------- */
+const SK=[
+ ["Which year has most number of concerts?","Which [MASK] has most number of [MASK]?","SELECT YEAR FROM concert GROUP BY YEAR ORDER BY count(*) DESC LIMIT 1"],
+ ["Find the number of shops in each location.","Find the number of [MASK] in each [MASK].","SELECT count(*) , LOCATION FROM shop GROUP BY LOCATION"],
+ ["What is the car model with the highest mpg ?","What is the [MASK] [MASK] with the highest [MASK] ?","select t1.model from car_names as t1 join cars_data as t2 on t1.makeid = t2.id order by t2.mpg desc limit 1;"],
+ ["What is the language that is used by the largest number of Asian nations?","What is the [MASK] that is used by the largest number of [MASK] nations?","SELECT T2.Language FROM country AS T1 JOIN countrylanguage AS T2 ON T1.Code = T2.CountryCode WHERE T1.Continent = \"Asia\" GROUP BY T2.Language ORDER BY COUNT (*) DESC LIMIT 1"],
+ ["List the last name of the owner owning the youngest dog.","List the [MASK] [MASK] of the [MASK] owning the youngest [MASK].","SELECT T1.last_name FROM Owners AS T1 JOIN Dogs AS T2 ON T1.owner_id = T2.owner_id WHERE T2.age = ( SELECT max(age) FROM Dogs )"]
+];
+function esc(s){return s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]));}
+function drawSk(){
+  const on=$("#skToggle").checked;
+  $("#skList").innerHTML=SK.map(([q,s,sql])=>`<div class="sk"><div class="q">${on?esc(s).replace(/\[MASK\]/g,"<mark>[MASK]</mark>"):esc(q)}</div><div class="sql">${esc(sql)}</div></div>`).join("");
+}
+$("#skToggle").addEventListener("change",drawSk);
+
+/* ---------- small line chart ---------- */
+function lineChart(box,series,{yFmt=v=>v,yMin,yMax,xs,xLabel}){
+  const W=360,H=210,L=44,R=14,Tp=14,B=36;
+  const svg=el("svg",{viewBox:`0 0 ${W} ${H}`},box);
+  const x=i=>L+i*(W-L-R)/(xs.length-1), y=v=>Tp+(1-(v-yMin)/(yMax-yMin))*(H-Tp-B);
+  const ticks=5;for(let i=0;i<=ticks;i++){const v=yMin+(yMax-yMin)*i/ticks;
+    el("line",{x1:L,x2:W-R,y1:y(v),y2:y(v),stroke:css("--line")},svg);
+    el("text",{x:L-6,y:y(v)+4,"text-anchor":"end",style:`font:500 10.5px Inter,sans-serif;fill:${css("--muted")}`},svg).textContent=yFmt(v);}
+  xs.forEach((k,i)=>el("text",{x:x(i),y:H-B+18,"text-anchor":"middle",style:`font:500 11px Inter,sans-serif;fill:${css("--muted")}`},svg).textContent=k);
+  el("text",{x:(L+W-R)/2,y:H-2,"text-anchor":"middle",style:`font:600 11px Inter,sans-serif;fill:${css("--muted")}`},svg).textContent=xLabel;
+  series.forEach(s=>{
+    el("path",{d:s.v.map((v,i)=>(i?"L":"M")+x(i)+","+y(v)).join(""),fill:"none",stroke:s.c,"stroke-width":2.5},svg);
+    s.v.forEach((v,i)=>{const c=el("circle",{cx:x(i),cy:y(v),r:4.5,fill:s.c,stroke:css("--surface"),"stroke-width":2},svg);
+      c.addEventListener("mousemove",e=>showTip(e,`${s.n}, k = ${xs[i]}: <b>${yFmt(v)}</b>`));c.addEventListener("mouseleave",hideTip);});
+  });
+}
+function drawAbl(){
+  const box=$("#ablSvgs");box.innerHTML="";
+  const a=document.createElement("div"),b=document.createElement("div");box.append(a,b);
+  const xs=[0,1,3,5];
+  lineChart(a,[{n:"1-Stage",c:css("--one"),v:[70.5,69.05,69.63,70.7]},{n:"2-Stage",c:css("--two"),v:[67.31,66.54,67.41,67.79]}],{xs,yMin:64,yMax:74,yFmt:v=>fmt(v,1),xLabel:"k (jumlah contoh)"});
+  lineChart(b,[{n:"1-Stage",c:css("--one"),v:[419.1,469.1,571.5,674.1]},{n:"2-Stage",c:css("--two"),v:[371.7,421.7,523.0,625.7]}],{xs,yMin:200,yMax:700,yFmt:v=>fmt(v,0),xLabel:"k (jumlah contoh)"});
+}
+
+/* ---------- results ---------- */
+const R={ // model -> comparison -> {dail:[EX,T], one:[EX,T], two:[EX,T], tep1, tep2}
+ "K0 vs K9":{label:"GraphRAG K0 vs DAIL-SQL K9 (best vs best)",gk:0,dk:9,d:{
+  "3B":{dail:[66.05,1800.7],one:[59.77,427.9],two:[55.03,382.3],t1:0.1248,t2:0.2119},
+  "7B":{dail:[75.63,1796.0],one:[70.50,419.1],two:[65.86,370.2],t1:0.0884,t2:0.1627},
+  "14B":{dail:[80.66,1802.3],one:[74.66,430.0],two:[71.57,383.2],t1:0.0976,t2:0.1431}}},
+ "K0 vs K0":{label:"GraphRAG K0 vs DAIL-SQL K0 (sama-sama zero-shot)",gk:0,dk:0,d:{
+  "3B":{dail:[60.64,448.2],one:[59.77,427.9],two:[55.03,382.3],t1:0.3156,t2:0.6287},
+  "7B":{dail:[73.11,438.3],one:[70.50,419.1],two:[65.86,370.2],t1:0.8152,t2:0.6388},
+  "14B":{dail:[79.50,438.4],one:[74.66,430.0],two:[71.57,383.2],t1:3.1451,t2:0.7916}}},
+ "K9 vs K9":{label:"GraphRAG K9 vs DAIL-SQL K9 (sama-sama 9 contoh)",gk:9,dk:9,d:{
+  "3B":{dail:[66.05,1800.7],one:[59.48,884.5],two:[58.61,835.9],t1:0.1957,t2:0.2104},
+  "7B":{dail:[75.63,1796.0],one:[71.28,873.2],two:[66.34,824.4],t1:0.1120,t2:0.2269},
+  "14B":{dail:[80.66,1802.3],one:[75.53,875.1],two:[72.73,828.1],t1:0.1235,t2:0.1819}}}
+};
+let cmp="K0 vs K9";
+function barChart(box,idx,yMax,yFmt){
+  box.innerHTML="";const W=400,H=230,L=40,Rr=8,Tp=16,B=30;
+  const svg=el("svg",{viewBox:`0 0 ${W} ${H}`},box);
+  const models=["3B","7B","14B"],keys=[["dail","DAIL-SQL",css("--dail")],["one","1-Stage",css("--one")],["two","2-Stage",css("--two")]];
+  const y=v=>Tp+(1-v/yMax)*(H-Tp-B);
+  for(let i=0;i<=4;i++){const v=yMax*i/4;el("line",{x1:L,x2:W-Rr,y1:y(v),y2:y(v),stroke:css("--line")},svg);
+    el("text",{x:L-6,y:y(v)+4,"text-anchor":"end",style:`font:500 10.5px Inter,sans-serif;fill:${css("--muted")}`},svg).textContent=yFmt(v);}
+  const gw=(W-L-Rr)/3,bw=gw/4.4;
+  models.forEach((m,mi)=>{
+    const gx=L+mi*gw+gw/2;
+    el("text",{x:gx,y:H-10,"text-anchor":"middle",style:`font:600 12px Inter,sans-serif;fill:${css("--ink")}`},svg).textContent=m;
+    keys.forEach(([k,n,c],ki)=>{
+      const v=R[cmp].d[m][k][idx];const x=gx+(ki-1.5)*bw+bw*0.08;
+      const r=el("rect",{x,y:y(v),width:bw*0.84,height:y(0)-y(v),rx:3,fill:c},svg);
+      r.addEventListener("mousemove",e=>showTip(e,`${m} · ${n}: <b>${yFmt(v)}</b>`));r.addEventListener("mouseleave",hideTip);
+    });
+  });
+}
+function drawRes(){
+  const dk=R[cmp].dk,gk=R[cmp].gk;
+  const key=`<span><i style="background:${css("--dail")}"></i>DAIL-SQL (k=${dk})</span><span><i style="background:${css("--one")}"></i>1-Stage (k=${gk})</span><span><i style="background:${css("--two")}"></i>2-Stage (k=${gk})</span>`;
+  $("#resKey1").innerHTML=key;$("#resKey2").innerHTML=key;
+  barChart($("#resEx"),0,100,v=>fmt(v,v%1?2:0));
+  barChart($("#resT"),1,2000,v=>fmt(v,0));
+  const rows=["3B","7B","14B"].map(m=>{const d=R[cmp].d[m];
+    const red=k=>fmt((1-d[k][1]/d.dail[1])*100,1)+"%";
+    return `<tr><td>${m}</td><td class="num">${fmt(d.dail[0],2)}</td><td class="num">${fmt(d.one[0],2)}</td><td class="num">${fmt(d.two[0],2)}</td><td class="num">${red("one")}</td><td class="num">${red("two")}</td><td class="num"><b>${d.t1.toFixed(3).replace(".",",")}</b></td><td class="num"><b>${d.t2.toFixed(3).replace(".",",")}</b></td></tr>`;}).join("");
+  $("#tepTable").innerHTML=`<table><tr><th>Model</th><th class="num">EX DAIL</th><th class="num">EX 1-Stage</th><th class="num">EX 2-Stage</th><th class="num">Hemat T 1-Stage</th><th class="num">Hemat T 2-Stage</th><th class="num">TEP 1-Stage</th><th class="num">TEP 2-Stage</th></tr>${rows}</table>`;
+  const notes={
+   "K0 vs K9":"<b>Cara membaca:</b> dibanding DAIL-SQL (k = 9), GraphRAG zero-shot memakai sekitar 76–79% lebih sedikit token, dengan EX lebih rendah 5–11 pp. TEP positif dan kecil (0,09–0,21): setiap 1% token yang dihemat dibayar dengan penurunan EX relatif sekitar 0,1–0,2%. Penghematan besar di sini terutama berasal dari 9 contoh dan dua panggilan LLM DAIL.",
+   "K0 vs K0":"<b>Cara membaca:</b> tanpa contoh di kedua sisi, selisih token hanya berasal dari skema (DAIL mengirim seluruh skema). Penghematannya jauh lebih kecil (2–16%), sehingga TEP membesar: penurunan EX relatif lebih besar daripada penghematan tokennya. Ini menunjukkan seberapa besar kontribusi pemangkasan skema saja.",
+   "K9 vs K9":"<b>Cara membaca:</b> dengan jumlah contoh yang sama (9), GraphRAG tetap menghemat sekitar 51–54% token karena skema lebih ringkas dan hanya satu panggilan LLM. EX lebih rendah 4–9 pp, TEP 0,11–0,23."
+  };
+  $("#resNote").innerHTML=notes[cmp];
+  $$("#cmpBtns .btn").forEach(b=>b.setAttribute("aria-pressed",b.dataset.c===cmp));
+}
+$("#cmpBtns").innerHTML=Object.keys(R).map(k=>`<button class="btn" type="button" data-c="${k}">${R[k].label}</button>`).join("");
+$$("#cmpBtns .btn").forEach(b=>b.addEventListener("click",()=>{cmp=b.dataset.c;drawRes();}));
+
+/* ---------- SLA calc ---------- */
+const SLA_ITEMS=[["singer.Name",1],["singer.Singer_ID",1],["singer_in_concert.Singer_ID",1],["singer_in_concert.concert_ID",1],["concert.concert_ID",1],["concert.Year",1],["singer.Country",0],["singer.Age",0],["stadium.Name",0],["concert.Theme",0]];
+const slaPre=new Set(["singer.Name","singer.Singer_ID","singer_in_concert.Singer_ID","singer_in_concert.concert_ID","concert.concert_ID","concert.Year","singer.Age"]);
+$("#slaChk").innerHTML=SLA_ITEMS.map(([c,g],i)=>`<label class="${g?"gold":""}"><input type="checkbox" data-i="${i}" ${slaPre.has(c)?"checked":""}>${c}</label>`).join("");
+function calcSla(){
+  const sel=$$("#slaChk input").filter(x=>x.checked).map(x=>SLA_ITEMS[+x.dataset.i]);
+  const gold=SLA_ITEMS.filter(x=>x[1]).length,tp=sel.filter(x=>x[1]).length,pred=sel.length;
+  const P=pred?tp/pred:0,Rc=gold?tp/gold:0,F=P+Rc?2*P*Rc/(P+Rc):0;
+  $("#slaBig").textContent="F1 = "+F.toFixed(3).replace(".",",");
+  $("#slaSteps").textContent=`TP = ${tp}, |prediksi| = ${pred}, |gold| = ${gold}\nPrecision = ${tp}/${pred||0} = ${P.toFixed(3)}\nRecall    = ${tp}/${gold} = ${Rc.toFixed(3)}\nF1        = 2·P·R/(P+R) = ${F.toFixed(3)}`;
+}
+$("#slaChk").addEventListener("change",calcSla);
+
+/* ---------- TEP calc ---------- */
+const presets=[];Object.entries(R).forEach(([ck,c])=>["3B","7B","14B"].forEach(m=>[["one","1-Stage"],["two","2-Stage"]].forEach(([k,n])=>presets.push({lab:`${m} · ${n} · ${ck}`,exB:c.d[m].dail[0],exG:c.d[m][k][0],tB:c.d[m].dail[1],tG:c.d[m][k][1]}))));
+presets.push({lab:"Contoh panduan (TEP negatif)",exB:60,exG:68,tB:2000,tG:1400});
+$("#tepPreset").innerHTML=presets.map((p,i)=>`<option value="${i}">${p.lab}</option>`).join("");
+function loadPreset(i){const p=presets[i];$("#exB").value=p.exB;$("#exG").value=p.exG;$("#tB").value=p.tB;$("#tG").value=p.tG;calcTep();}
+function calcTep(){
+  const exB=+$("#exB").value,exG=+$("#exG").value,tB=+$("#tB").value,tG=+$("#tG").value;
+  if(!exB||!tB||tG===tB){$("#tepBig").textContent="tidak terdefinisi";$("#tepSteps").textContent="EX_B dan T_B harus > 0, dan T_G ≠ T_B (pembagian nol).";return;}
+  const dEx=exG-exB,dT=tG-tB,rEx=dEx/exB,rT=dT/tB,tep=rEx/rT;
+  let verdict=Math.abs(tep)<=0.05?"≈ 0 → netral":tep<0?"< 0 → ideal":"> 0 → ada trade-off";
+  $("#tepBig").textContent="TEP = "+tep.toFixed(4).replace(".",",");
+  $("#tepSteps").textContent=`ΔEX = ${exG} − ${exB} = ${dEx.toFixed(2)}  → ΔEX/EX_B = ${rEx.toFixed(4)}\nΔT  = ${tG} − ${tB} = ${dT.toFixed(1)}  → ΔT/T_B = ${rT.toFixed(4)}\nTEP = ${rEx.toFixed(4)} / ${rT.toFixed(4)} = ${tep.toFixed(4)}  (${verdict})`;
+}
+$("#tepPreset").addEventListener("change",e=>loadPreset(+e.target.value));
+["exB","exG","tB","tG"].forEach(id=>$("#"+id).addEventListener("input",calcTep));
+
+/* ---------- init ---------- */
+function drawAll(){drawDiff();drawGraph();drawAbl();drawRes();}
+drawSk();calcSla();loadPreset(2);setGStep(0);drawAll();
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change",drawAll);
+})();
+</script>
+</body>
+</html>
