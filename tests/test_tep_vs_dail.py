@@ -75,13 +75,19 @@ def _dail_zip(root: Path, size: str, logs=DAIL, k=9) -> None:
 
 
 def _excel(path: Path, tables: list) -> None:
-    """Excel dengan Sheet yang sama dengan export_excel.py; sheet Per Query diawali tabel lain."""
+    """Excel dengan Sheet yang sama dengan export_excel.py (tabel terakhir = Per Query). Tabel sebelumnya
+    ditulis sebagai baris biasa di atasnya, meniru Excel lama yang menumpuk tabel (sebelum poin 52)."""
     wb = Workbook()
     wb.remove(wb.active)
     sheet = Sheet(wb, "Per Query")
-    for table in tables:
-        sheet.table(table)
+    sheet.table(tables[-1])
     sheet.finish()
+    for filler in reversed(tables[:-1]):
+        sheet.ws.insert_rows(1, amount=len(filler) + 2)
+        for j, col in enumerate(filler.columns, 1):
+            sheet.ws.cell(1, j, col)
+            for i, v in enumerate(filler[col], 2):
+                sheet.ws.cell(i, j, v)
     path.parent.mkdir(parents=True, exist_ok=True)
     wb.save(path)
 
@@ -123,7 +129,7 @@ def test_three_comparisons_from_excel():
     with tempfile.TemporaryDirectory() as d:
         tables = Path(d)
         _excel(tables / "hasil_skripsi_7B.xlsx", [rt.per_query(ONE, TWO, ALPHA)])            # k = 0 (default)
-        _excel(tables / "hasil_skripsi_7B_K9.xlsx", [rt.per_query(ONE_K9, TWO_K9, ALPHA)])
+        _excel(tables / "eval_pipeline_7b_k9.xlsx", [rt.per_query(ONE_K9, TWO_K9, ALPHA)])   # nama baru (poin 52)
         _excel(tables / "hasil_dail_7B.xlsx", [_dail_per_query(DAIL)])                       # k = 9 (default)
         _excel(tables / "hasil_dail_7B_k0.xlsx", [_dail_per_query(DAIL_K0)])
         runs, notes = ts.find_runs([tables], DEFAULT_K)
@@ -220,12 +226,13 @@ def test_save_results():
         assert data["alpha"] == ALPHA and len(data["rows"]) == 2 * 3 * 2
         assert [c["label"] for c in data["comparisons"]] == [ts.comparison_label(*c) for c in COMPARISONS]
         wb = load_workbook(xlsx_path)
-        assert wb.sheetnames == ["TEP", "Sources"]
+        assert wb.sheetnames == ["TEP", "Sources", "Notes"]
         header = [c.value for c in wb["TEP"][1]]
         assert header == ts.COLUMNS
         wb.close()
     assert ts.model_size("Qwen/Qwen2.5-Coder-14B-Instruct") == "14B"
     assert ts.model_size("hasil_dail_7B_k5") == "7B" and ts.model_size("hasil_skripsi_7B_K9") == "7B"
+    assert ts.model_size("eval_pipeline_7b_k0") == "7B" and ts.model_size("eval_pipeline_14b_k9") == "14B"
     assert ts.model_size("hasil_skripsi") is None
 
 

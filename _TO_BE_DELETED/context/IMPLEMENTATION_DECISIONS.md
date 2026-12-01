@@ -1019,6 +1019,29 @@ Untuk sekarang `run_all_dimensions.py` menerima angkanya manual (`--ex-per-k` / 
 
 **Belum diubah:** pemanggil lama (`metrics_summary.py`, `result_tables.py`, `dim5_bottleneck.py`, `sweep.py`, `trial_steps.py`) masih menurunkan tabel gold dari `gold_schema`, jadi sheet SLA di Excel lama tetap berisi angka lama.
 
+## 52. Prompt baru (branch `changeprompt`): run ulang semua, hasil Excel saja, satu sheet satu tabel (2026-12-01)
+
+**Konteks:** prompt di `src/generation/generation.py` dipendekkan (commit `f8f8301`, instruksi 6 butir jadi 4). Prompt ini dipakai trial preprocessing, trial threshold, ablation few-shot, dan `eval_pipeline` (1-Stage dan 2-Stage), jadi semuanya di-run ulang. DAIL-SQL memakai prompt DAIL sendiri (`src/retrieval/dail.py`), jadi hasilnya tidak berubah.
+
+**Keputusan peneliti:**
+- Semua notebook yang meng-clone repo memakai `REPO_BRANCH = "changeprompt"`.
+- **Hasil berupa Excel, tidak ada CSV:** `trial_*_recap`, `trial_thresholds_vs_1stage`, `ablation_results`, `spider_official_eval`, `sla_recomputed`, `fewshot_difficulty_k9`, `train_difficulty` sekarang `.xlsx`. `export_excel._read_csv()` membaca `.xlsx` dulu, lalu `.csv` run lama kalau `.xlsx` belum ada. CSV di repo dikonversi ke `.xlsx` (isi diperiksa sama). Masih CSV: `model_comparison.csv`, `baseline_results.csv`, `sweep_results.csv` dari CLI `pipeline.py` / `sweep.py` yang tidak dipakai notebook.
+- **Satu sheet = satu tabel:** `Sheet` di `export_excel.py` membuka sheet baru `<nama> 2`, `<nama> 3`, ... untuk tabel berikutnya, alih-alih menumpuknya. Berlaku untuk semua Excel (hasil_skripsi, hasil_dail, hasil_tep, hasil_gabungan, trial, ablation). Sheet pertama tiap grup tetap tabel yang sama, jadi pembaca lama (`Summary`, `Per Query`, `Token Reduction` di `rangkuman_insight.ipynb`, `tep_steps.py`) tidak berubah.
+- **Nama unduhan eval_pipeline dari konfigurasi:** `eval_pipeline_<model>_k<k>.xlsx` dan `.zip` (mis. `eval_pipeline_7b_k0`), dari `MODEL` dan `few_shot_k` di metadata run (`notebook_steps.download_name()`), menggantikan `hasil_skripsi_<MODEL>.xlsx` / `hasil_<MODEL>.zip`. `eval_tep` (`tep_steps.py`) membaca nama baru dan lama; `rangkuman_insight.ipynb` membaca `result_ourmethod/k<k>/eval_pipeline_<model>_k<k>.xlsx`. Ablation menyalin angka mentah ke `ablation_results_<seleksi>.xlsx`; `rangkuman_insight` membaca `ablation_results_question.xlsx` dan `ablation_results_skeleton.xlsx` (file lama `ablation_results.xlsx` diganti nama jadi `_question`).
+- **Excel notebook hanya berisi hasil run itu:** `export_excel.py --sheets` membatasi grup sheet. Trial preprocessing hanya `Trial Preprocessing`, trial threshold hanya `Trial Thresholds`, ablation hanya `Ablation`, supaya file lama di `outputs/tables/` repo tidak ikut masuk.
+
+## 53. SLA cara baru (poin 51) langsung di pipeline (2026-12-01)
+
+**Keputusan peneliti:** karena semua di-run ulang (poin 52), SLA level tabel di pipeline langsung memakai tabel gold baru, tidak lagi lewat hitung ulang terpisah.
+- raw_logs mendapat field `gold_tables` = `extract_ground_truth_tables()` (tabel di `FROM` + tabel kolom gold), ditulis `notebook_steps.py` (eval_pipeline), `dail_steps.py` (eval_dail), dan `pipeline.py`.
+- `sla.gold_for_level()` memilih gold per level: tabel = `gold_tables`, kolom = `gold_schema`. Dipakai `metrics_summary.py` (sheet M1 SLA, Summary), `result_tables.py` (sheet Retrieval, Mean gold items), dan `dim5_bottleneck.py` (Dimensi 5). raw_logs lama tanpa `gold_tables` tetap memakai cara lama.
+- `trial_steps.py` (kedua notebook trial) menghitung F1 tabel dengan tabel gold baru.
+- Level kolom sudah dua populasi di pipeline (`All queries` dan `Non-empty gold schema`), tidak berubah.
+- **Pengecekan:** raw_logs 7B k0 diberi `gold_tables`, lalu `retrieval_metrics()` dibandingkan dengan `sla_recomputed.xlsx`: kesembilan baris (1-stage, 2-stage, DAIL x tabel, kolom semua, kolom tanpa 42) sama (selisih maks 1e-14). Dimensi 5 2-stage F1 tabel: 68.90 (lama) -> 71.84.
+- Tidak diubah: `sweep.py` (ablation tahap 1, tidak dipakai sejak poin 30/32).
+- **`rangkuman_insight.ipynb` bagian 8:** SLA 1-stage dan 2-stage dibaca dari sheet `Retrieval` Excel `eval_pipeline_7b_k0.xlsx`. SLA DAIL-SQL dihitung di notebook dari `tables.json` (schema yang dikirim DAIL, sama dengan `predicted_schema` log DAIL) dan `gold_tables`/`gold_schema` raw_logs run 7B k0; Excel DAIL tidak dipakai karena dibuat sebelum poin ini (level tabel cara lama). Keputusan peneliti: tanpa run ulang DAIL. Dicek dengan simulasi: kesembilan baris sama persis dengan `sla_recomputed.xlsx`.
+- `src/experiments/recompute_sla_tables.py` dan `outputs/tables/sla_recomputed.xlsx` dihapus (digantikan di atas).
+
 ### F. Baseline DAIL-SQL belum diimplementasikan
 
 🟡 **Sebagian.** Pembanding TEP diputuskan 2026-11-20 (poin 45): B = DAIL-SQL untuk 1-Stage dan 2-Stage, di `eval_tep.ipynb`. Yang masih terbuka: Dimensi 2-6 dengan DAIL dan satu Excel gabungan tiga kondisi. Status 2026-11-11 (poin 43): DAIL-SQL sudah bisa dijalankan dan dievaluasi lewat `notebooks/eval_dail.ipynb`; penggabungan tiga kondisi (Excel, dimensi, `combine_models.py`) belum. Teks asli di bawah dipertahankan sebagai catatan historis.

@@ -176,11 +176,11 @@ def _tables_of(schema: list) -> set:
 
 
 def _sla(entries: list, level: str):
-    from src.metrics.sla import aggregate_sla, compute_sla
+    from src.metrics.sla import aggregate_sla, compute_sla, gold_for_level
 
     if not entries:
         return None
-    return aggregate_sla([compute_sla(set(e["gold_schema"]), set(e["predicted_schema"]), level=level)
+    return aggregate_sla([compute_sla(gold_for_level(e, level), set(e["predicted_schema"]), level=level)
                           for e in entries])
 
 
@@ -295,7 +295,7 @@ def retrieval_metrics(baseline_logs: list, graphrag_logs: list) -> pd.DataFrame:
                     continue
                 if level == "table":
                     sent = sum(len(_tables_of(e["predicted_schema"])) for e in entries) / len(entries)
-                    gold = sum(len(_tables_of(e["gold_schema"])) for e in entries) / len(entries)
+                    gold = sum(len(_tables_of(e.get("gold_tables", e["gold_schema"]))) for e in entries) / len(entries)
                 else:
                     sent = sum(len(e["predicted_schema"]) for e in entries) / len(entries)
                     gold = sum(len(e["gold_schema"]) for e in entries) / len(entries)

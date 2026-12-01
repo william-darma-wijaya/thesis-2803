@@ -75,7 +75,7 @@ from src.generation.generation import build_prompt, generate_sql_with_token_coun
 # Evaluator ESM, EX, dan CM per query
 from src.metrics import esm_ex_cm
 # Fungsi menghitung SLA dan mengambil kolom gold
-from src.metrics.sla import compute_sla, extract_ground_truth_schema
+from src.metrics.sla import compute_sla, extract_ground_truth_schema, extract_ground_truth_tables
 # Fungsi retrieval 1-Stage
 from src.retrieval.baseline import (
     # Wadah hasil 1-Stage
@@ -225,6 +225,11 @@ class SqlEvaluator:
     def gold_columns(self, gold_sql: str, db_id: str) -> list:
         # Urutkan supaya hasilnya selalu sama
         return sorted(extract_ground_truth_schema(gold_sql, db_id, self.db_schema))
+
+    # Mengambil tabel gold untuk SLA level tabel: tabel di FROM + tabel kolom gold (poin 51, 53)
+    def gold_tables(self, gold_sql: str, db_id: str) -> list:
+        # Urutkan supaya hasilnya selalu sama
+        return sorted(extract_ground_truth_tables(gold_sql, db_id, self.db_schema))
 
 
 # ---------------------------------------------------------------------------
@@ -596,6 +601,8 @@ def _log_entry(query_id: str, item: dict, gold_schema: list, predicted_schema: l
         "gold_sql": item["query"], "predicted_sql": side["pred"],
         # Kolom gold
         "gold_schema": gold_schema,
+        # Tabel gold untuk SLA level tabel (poin 53)
+        "gold_tables": side["gold_tables"],
         # Kolom yang dikirim ke LLM
         "predicted_schema": predicted_schema,
         # Token schema dan jumlah kolom, untuk reduksi kolom dan token
@@ -619,6 +626,8 @@ def _evaluate_and_log(tools: Tools, item: dict, i: int, two: dict, one: dict, ta
         db_id, gold_sql = item["db_id"], item["query"]
         # Ambil kolom yang dipakai gold SQL
         gold_schema = tools.evaluator.gold_columns(gold_sql, db_id)
+        # Ambil tabel gold (FROM + kolom gold), dicatat di kedua sisi
+        two["gold_tables"] = one["gold_tables"] = tools.evaluator.gold_tables(gold_sql, db_id)
         # Evaluasi prediksi 2-Stage, dan catat waktunya
         with timing.collect() as time_2, timing.step("evaluation"):
             eval_2 = tools.evaluator.evaluate(two["pred"], gold_sql, db_id)
@@ -960,22 +969,27 @@ def _save_spider_scores(spider_scores: dict, tables_dir: Path) -> None:
     combined = pd.concat(frames, ignore_index=True)
     # Pindahkan kolom Pipeline ke paling depan
     combined = combined[["Pipeline"] + [c for c in combined.columns if c != "Pipeline"]]
-    # Simpan ke CSV
-    combined.to_csv(tables_dir / "spider_official_eval.csv", index=False)
+    # Simpan ke Excel (poin 52)
+    combined.to_excel(tables_dir / "spider_official_eval.xlsx", index=False)
+
+
+# Nama file unduhan dari konfigurasi run, sama dengan nama notebook: eval_pipeline_7b_k0
+def download_name(model: str, few_shot_k: int) -> str:
+    return f"eval_pipeline_{model.lower()}_k{few_shot_k}"
 
 
 # Membuat zip berisi seluruh hasil model untuk diunduh dari Kaggle
-def _make_kaggle_download(model: str, xlsx: Path, artifact_dir: Path) -> None:
+def _make_kaggle_download(name: str, xlsx: Path, artifact_dir: Path) -> None:
     # Di luar Kaggle, langkah ini dilewati
     if not Path("/kaggle/working").exists():
         # Keluar dari fungsi
         return
     # Salin Excel supaya mudah diunduh
-    shutil.copy(xlsx, f"/kaggle/working/hasil_skripsi_{model}.xlsx")
+    shutil.copy(xlsx, f"/kaggle/working/{name}.xlsx")
     # Buat zip berisi seluruh hasil model ini
-    zip_path = shutil.make_archive(f"/kaggle/working/hasil_{model}", "zip", root_dir=artifact_dir.parent, base_dir=artifact_dir.name)
+    zip_path = shutil.make_archive(f"/kaggle/working/{name}", "zip", root_dir=artifact_dir.parent, base_dir=artifact_dir.name)
     # Tampilkan file yang bisa diunduh
-    print(f"Unduh dari /kaggle/working: hasil_skripsi_{model}.xlsx dan {Path(zip_path).name}")
+    print(f"Unduh dari /kaggle/working: {name}.xlsx dan {Path(zip_path).name}")
 
 
 # Menyimpan semua hasil ke JSON dan Excel, setelah semuanya ditampilkan
@@ -1014,8 +1028,8 @@ def save_all_results(model: str, results: RunResults, metrics_results: dict, spi
     if raw_logs_dir != raw_copy:
         # Salin raw_logs supaya ikut masuk zip
         shutil.copytree(raw_logs_dir, raw_copy, dirs_exist_ok=True)
-    # Siapkan file unduhan kalau berjalan di Kaggle
-    _make_kaggle_download(model, xlsx, artifact_dir)
+    # Siapkan file unduhan kalau berjalan di Kaggle; k few-shot dari metadata run
+    _make_kaggle_download(download_name(model, metrics_results["meta"]["few_shot_k"]), xlsx, artifact_dir)
     # Tampilkan waktu menulis Excel dan zip
     print(f"Waktu menulis Excel dan zip: {time.perf_counter() - start:.1f} detik")
     # Kembalikan lokasi Excel

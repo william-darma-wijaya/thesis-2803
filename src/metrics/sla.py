@@ -263,6 +263,20 @@ def extract_ground_truth_tables(gold_sql: str, db_id: str, db_schema: Dict[str, 
     return tables & valid_tables
 
 
+def gold_for_level(entry: dict, level: str) -> Set[str]:
+    """
+    Gold set untuk compute_sla() dari satu entry raw_logs (poin 53).
+
+    Level tabel: entry["gold_tables"] = extract_ground_truth_tables() (tabel di FROM + tabel kolom
+    gold), ditulis pipeline sejak poin 53. raw_logs lama tanpa field itu jatuh ke gold_schema,
+    yang di compute_sla(level="table") diturunkan jadi tabel (cara lama, poin 50).
+    Level kolom: entry["gold_schema"].
+    """
+    if level == "table" and "gold_tables" in entry:
+        return set(entry["gold_tables"])
+    return set(entry["gold_schema"])
+
+
 def compute_sla(
     ground_truth: Set[str],
     predicted: Set[str],

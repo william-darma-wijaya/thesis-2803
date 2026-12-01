@@ -272,6 +272,8 @@ def _evaluate_and_log(tools: DailTools, item: dict, i: int, out: dict, results: 
         db_id, gold_sql = item["db_id"], item["query"]
         # Kolom yang dipakai gold SQL
         gold_schema = tools.evaluator.gold_columns(gold_sql, db_id)
+        # Tabel gold untuk SLA level tabel (poin 53)
+        out["gold_tables"] = tools.evaluator.gold_tables(gold_sql, db_id)
         # Evaluasi, dan catat waktunya
         with timing.collect() as eval_time, timing.step("evaluation"):
             evaluation = tools.evaluator.evaluate(out["pred"], gold_sql, db_id)
@@ -849,7 +851,7 @@ def save_all_results(cfg, model: str, results: dict, logs_by_cond: dict, spider_
     frames = [df.assign(Pipeline=label) for label, df in (spider_scores or {}).items() if not df.empty]
     # Simpan kalau ada
     if frames:
-        pd.concat(frames, ignore_index=True).to_csv(tables_dir / "spider_official_eval.csv", index=False)
+        pd.concat(frames, ignore_index=True).to_excel(tables_dir / "spider_official_eval.xlsx", index=False)
     # Simpan waktu sekali-jalan, GPU, dan VRAM (latency_run.json di folder DAIL)
     run_path = timing.save_run(tables_dir)
     # Mulai mengukur waktu Excel dan zip

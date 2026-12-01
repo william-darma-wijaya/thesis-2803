@@ -5,7 +5,6 @@ A bag-of-words fake replaces BGE-M3; needs data/spider_data/ (gitignored, local 
     USE_TF=0 python tests/test_few_shot_selection.py      (or: python -m pytest tests/)
 """
 
-import csv
 import json
 import os
 import sys
@@ -14,6 +13,8 @@ import zlib
 from dataclasses import replace
 from functools import lru_cache
 from pathlib import Path
+
+import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 os.environ.setdefault("USE_TF", "0")  # local transformers otherwise trips over TensorFlow
@@ -93,20 +94,20 @@ def test_ablation_runs_per_selection_do_not_overwrite():
     s_cfg = replace(q_cfg, few_shot_selection="skeleton")
 
     def result(ex):
-        return ablation.AblationResult(3, "graphrag", ex, 0, 0, 0, 0, 0, 0, 10, Path("p"), Path("q"))
+        return ablation.AblationResult(3, "graphrag", ex, 0, 0, 0, 0, 0, 0, 0, 0, 10, Path("p"), Path("q"))
 
-    original = ablation.RESULTS_CSV
+    original = ablation.RESULTS_XLSX
     with tempfile.TemporaryDirectory() as tmp:
-        ablation.RESULTS_CSV = Path(tmp) / "ablation_results.csv"
+        ablation.RESULTS_XLSX = Path(tmp) / "ablation_results.xlsx"
         try:
             ablation._save_results([result(50.0)], q_cfg, "graphrag")
             ablation._save_results([result(60.0)], s_cfg, "graphrag")
             ablation._save_results([result(55.0)], q_cfg, "graphrag")  # rerun replaces only its own rows
-            with open(ablation.RESULTS_CSV, newline="", encoding="utf-8") as f:
-                rows = {r["few_shot_selection"]: float(r["avg_ex"]) for r in csv.DictReader(f)}
+            table = pd.read_excel(ablation.RESULTS_XLSX)
+            rows = {r["few_shot_selection"]: float(r["avg_ex"]) for r in table.to_dict("records")}
             ex_files = {p.name for p in Path(tmp).glob("ablation_ex_per_k_*.json")}
         finally:
-            ablation.RESULTS_CSV = original
+            ablation.RESULTS_XLSX = original
     assert rows == {"question": 55.0, "skeleton": 60.0}, rows
     assert ex_files == {"ablation_ex_per_k_graphrag.json", "ablation_ex_per_k_graphrag_skeleton.json"}, ex_files
     assert ablation._run_tag("baseline", q_cfg) == "baseline"

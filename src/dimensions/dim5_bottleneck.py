@@ -23,7 +23,7 @@ Threshold WAJIB (jangan diubah, sama untuk kedua level):
 from typing import List, Optional
 
 from src.metrics.esm_ex_cm import QueryEvalResult, aggregate_ex
-from src.metrics.sla import SLAResult, compute_sla, aggregate_sla
+from src.metrics.sla import SLAResult, compute_sla, aggregate_sla, gold_for_level
 
 F1_THRESHOLD = 0.80
 EX_THRESHOLD = 0.65
@@ -72,7 +72,7 @@ def run_dimension_5(logs: List[dict], condition_label: str = "GraphRAG 2-Stage")
         )
 
     sla_table = aggregate_sla([
-        compute_sla(set(e["gold_schema"]), set(e["predicted_schema"]), level="table")
+        compute_sla(gold_for_level(e, "table"), set(e["predicted_schema"]), level="table")
         for e in logs
     ])
     sla_column = aggregate_sla([

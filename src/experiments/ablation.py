@@ -10,7 +10,7 @@ raw_logs), so EX per k is stored as a number instead of only being printed
 by the Spider CLI (closes open item D, IMPLEMENTATION_DECISIONS.md poin 28).
 
 GraphRAG 1-Stage and GraphRAG 2-Stage get the SAME k (the baseline is no longer zero-shot).
-Best k = highest EX; once ablation_results.csv holds both modes, the shared
+Best k = highest EX; once ablation_results.xlsx holds both modes, the shared
 recommendation is the k with the highest mean EX of the two (ties -> smaller k).
 Run the two modes as separate processes (Kaggle time/memory):
 
@@ -22,13 +22,12 @@ Usage:
 Outputs:
     outputs/predictions/ablation_{mode}_predictions_k{k}.txt   — SQL predictions
     outputs/predictions/ablation_{mode}_prompts_k{k}.jsonl     — per sample: prompt, tokens, esm, ex
-    outputs/tables/ablation_results.csv                        — one row per mode x k (other mode's rows kept)
+    outputs/tables/ablation_results.xlsx                       — one row per mode x k (other mode's rows kept)
     outputs/tables/ablation_ex_per_k_{mode}.json               — {k: EX 0-100}, feeds
                                         run_all_dimensions.py --ex-per-k-file (Dimension 6)
 """
 
 import argparse
-import csv
 import json
 import logging
 import re
@@ -37,6 +36,7 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 
 import numpy as np
+import pandas as pd
 from sentence_transformers import SentenceTransformer
 from tqdm import tqdm
 
@@ -73,8 +73,8 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
-RESULTS_CSV = Path("outputs/tables/ablation_results.csv")
-CSV_FIELDS = [
+RESULTS_XLSX = Path("outputs/tables/ablation_results.xlsx")   # Excel, bukan CSV (poin 52)
+RESULT_FIELDS = [
     "mode", "k", "avg_ex", "avg_esm", "avg_recall", "avg_precision",
     "avg_prompt_tokens", "avg_output_tokens", "avg_token_consumption",
     "avg_columns", "avg_schema_tokens",
@@ -281,7 +281,7 @@ def _run_k(
 
 def recommend_k(rows: list[dict]) -> dict:
     """
-    Best k by EX (ties -> smaller k, fewer tokens) from ablation_results.csv rows.
+    Best k by EX (ties -> smaller k, fewer tokens) from ablation_results.xlsx rows.
     Returns {"graphrag": k, "baseline": k, "shared": k}; a key is missing when
     its data is not there yet. "shared" needs both modes for the same k values
     and maximises their mean EX, since both arms must use one k.
@@ -383,15 +383,16 @@ def _run_ablation_evals(results: list[AblationResult], cfg: PipelineConfig) -> N
 
 def _save_results(results: list[AblationResult], cfg: PipelineConfig, mode: str) -> list[dict]:
     """
-    Merge this run into ablation_results.csv (rows of the OTHER mode or few-shot
+    Merge this run into ablation_results.xlsx (rows of the OTHER mode or few-shot
     selection are kept, so separate Kaggle runs end up in one file) and write
-    the Dimension 6 EX-per-k JSON. Returns all rows now in the CSV.
+    the Dimension 6 EX-per-k JSON. Returns all rows now in the file.
     """
     rows = []
-    if RESULTS_CSV.exists():
-        with open(RESULTS_CSV, newline="", encoding="utf-8") as f:
-            rows = [row for row in csv.DictReader(f)
-                    if (row.get("mode"), _selection(row)) != (mode, cfg.few_shot_selection)]
+    if RESULTS_XLSX.exists():
+        # dtype=str + "" for empty cells: same row values as the old CSV reader
+        old = pd.read_excel(RESULTS_XLSX, dtype=str, keep_default_na=False)
+        rows = [row for row in old.to_dict("records")
+                if (row.get("mode"), _selection(row)) != (mode, cfg.few_shot_selection)]
 
     for r in sorted(results, key=lambda x: x.k):
         rows.append({
@@ -417,14 +418,17 @@ def _save_results(results: list[AblationResult], cfg: PipelineConfig, mode: str)
             "prompts_file":          str(r.prompts_file),
         })
 
-    RESULTS_CSV.parent.mkdir(parents=True, exist_ok=True)
-    with open(RESULTS_CSV, "w", newline="", encoding="utf-8") as f:
-        writer = csv.DictWriter(f, fieldnames=CSV_FIELDS, restval="", extrasaction="ignore")
-        writer.writeheader()
-        writer.writerows(rows)
-    logger.info("CSV saved to %s", RESULTS_CSV)
+    RESULTS_XLSX.parent.mkdir(parents=True, exist_ok=True)
+    table = pd.DataFrame(rows).reindex(columns=RESULT_FIELDS).replace("", None)
+    for col in table.columns:          # rows read back are text; store numbers as numbers
+        try:
+            table[col] = pd.to_numeric(table[col])
+        except (ValueError, TypeError):
+            pass
+    table.to_excel(RESULTS_XLSX, index=False)
+    logger.info("Results saved to %s", RESULTS_XLSX)
 
-    ex_path = RESULTS_CSV.parent / f"ablation_ex_per_k_{_run_tag(mode, cfg)}.json"
+    ex_path = RESULTS_XLSX.parent / f"ablation_ex_per_k_{_run_tag(mode, cfg)}.json"
     ex_path.write_text(
         json.dumps({str(r.k): round(r.avg_ex, 2) for r in sorted(results, key=lambda x: x.k)}, indent=2),
         encoding="utf-8",
@@ -529,7 +533,7 @@ def main(
         print("-> Put it in config.py few_shot_k (or pass --few-shot-k) before stage 3 (pipeline.py --models).")
     else:
         other = "baseline" if mode == "graphrag" else "graphrag"
-        print(f"Run --mode {other} too; the shared k needs both modes in {RESULTS_CSV}.")
+        print(f"Run --mode {other} too; the shared k needs both modes in {RESULTS_XLSX}.")
 
     if run_eval:
         logger.info("Cross-checking with the official Spider evaluator …")

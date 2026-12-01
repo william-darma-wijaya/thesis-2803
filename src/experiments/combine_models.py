@@ -145,6 +145,8 @@ def write_outputs(runs: dict, warnings: list, out_dir: Path, shared_tables_dir: 
     notes = list(warnings) + ([D6_NOTE] if any(r["dimensions"] for r in runs.values()) else [])
     checks = Sheet(wb, "Warnings")
     checks.table(pd.DataFrame({"Warning": notes or ["None"]}))
+    checks.finish()
+    checks = Sheet(wb, "Runs")
     checks.table(pd.DataFrame([{"Model": s, "Full run": "Yes" if r["metrics"]["meta"].get("is_full_run") else "No",
                                 "Commit": r["metrics"]["meta"].get("commit"), "Source": str(r["path"])}
                                for s, r in runs.items()]))
@@ -191,7 +193,7 @@ def write_outputs(runs: dict, warnings: list, out_dir: Path, shared_tables_dir: 
             sheet.table(table)
         sheet.finish()
 
-    ablation = rt.ablation_tables(_read_csv(Path(shared_tables_dir) / "ablation_results.csv"))
+    ablation = rt.ablation_tables(_read_csv(Path(shared_tables_dir) / "ablation_results.xlsx"))
     if ablation:
         sheet = Sheet(wb, "Ablation")
         for table in ablation:
@@ -206,7 +208,7 @@ def main() -> int:
     ap = argparse.ArgumentParser(description="Gabungkan hasil beberapa model jadi satu file.")
     ap.add_argument("--input-dir", default="outputs/models")
     ap.add_argument("--out-dir", default="outputs/tables")
-    ap.add_argument("--shared-tables-dir", default="outputs/tables", help="Lokasi ablation_results.csv.")
+    ap.add_argument("--shared-tables-dir", default="outputs/tables", help="Lokasi ablation_results.xlsx.")
     args = ap.parse_args()
 
     runs = load_runs(Path(args.input_dir))

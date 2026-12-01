@@ -21,12 +21,12 @@ from typing import Optional
 import numpy as np
 import pandas as pd
 
-from src.metrics.sla import aggregate_sla, compute_sla, extract_ground_truth_schema
+from src.metrics.sla import aggregate_sla, compute_sla, extract_ground_truth_schema, extract_ground_truth_tables
 from src.metrics.token_reduction import MEDIAN_COLUMNS, full_db_summary, median_summary
 
 EX_CACHE = Path("outputs") / "tables" / "sla_trial_ex_cache.jsonl"
-PREPROCESSING_RECAP = "trial_preprocessing_recap.csv"
-THRESHOLDS_RECAP = "trial_thresholds_recap.csv"
+PREPROCESSING_RECAP = "trial_preprocessing_recap.xlsx"
+THRESHOLDS_RECAP = "trial_thresholds_recap.xlsx"
 
 # Nilai tiap langkah preprocessing -> field PipelineConfig. Nilai pertama tiap langkah = acuan "mati" untuk efek utama.
 STEPS = {
@@ -162,6 +162,17 @@ def find_data_path(cfg, repo_root: Path) -> Path:
     raise FileNotFoundError("tables.json tidak ketemu. Set SPIDER_DATA_PATH atau taruh dataset di data/spider_data/")
 
 
+_GOLD_TABLES: dict = {}
+
+
+def _gold_tables(item: dict, db_schema: dict) -> set:
+    """Tabel gold untuk SLA level tabel: tabel di FROM + tabel kolom gold (poin 51, 53). Di-cache per pertanyaan."""
+    key = (item["db_id"], item["query"])
+    if key not in _GOLD_TABLES:
+        _GOLD_TABLES[key] = extract_ground_truth_tables(item["query"], item["db_id"], db_schema)
+    return _GOLD_TABLES[key]
+
+
 def prepare_samples(dev_data: list, indices: list, db_schema: dict, exclude_empty_gold: bool = False) -> tuple:
     """(samples, n_failed, n_empty): gold schema per pertanyaan dari parser resmi Spider (sla.py)."""
     samples, n_failed, n_empty = [], 0, 0
@@ -263,7 +274,7 @@ def query_row(data: TrialData, qid, item: dict, gold: set, pred, ddl: str) -> di
     tables = {s.split(".", 1)[0] for s in pred}
     db = item["db_id"]
     prompt = build_prompt(item["question"], ddl, {}, "")
-    t, c = compute_sla(gold, pred, "table"), compute_sla(gold, pred, "column")
+    t, c = compute_sla(_gold_tables(item, data.db_schema), pred, "table"), compute_sla(gold, pred, "column")
     return {
         "qid": qid, "db_id": db, "question": item["question"], "gold": sorted(gold), "pred": sorted(pred),
         "tbl_F1": t.f1, "col_P": c.precision, "col_R": c.recall, "col_F1": c.f1,
@@ -367,7 +378,7 @@ def save_recap(recap: pd.DataFrame, tables_dir: Path, filename: str) -> Path:
     tables_dir = Path(tables_dir)
     tables_dir.mkdir(parents=True, exist_ok=True)
     path = tables_dir / filename
-    recap.to_csv(path, float_format="%.4f")
+    recap.to_excel(path, float_format="%.4f")      # Excel, bukan CSV (poin 52)
     return path
 
 
