@@ -203,7 +203,7 @@ Semua parameter ada di `PipelineConfig` dataclass. **Jangan hardcode nilai di fi
 | `top_k_frame` | `[0.4, 0.5, 0.6, 0.8]` | Final | Grid tahap 1: GraphRAG tabel×kolom (16), Baseline tabel (4) |
 | `semantic_similarity_threshold` | `0.70` | Tuning | **Pilihan GraphRAG (bersama threshold tabel), poin 30.** Skor minimum (max cosine lintas n-gram) agar kolom dipertahankan; dituning dengan SLA di `trial_thresholds.ipynb`. Tetap di nilai config saat sweep kecuali `sweep.py --thresholds` (poin 27, 28) |
 | `table_similarity_threshold` | `0.60` | Tuning | **Pilihan GraphRAG, poin 30.** Stage 1: skor minimum (max cosine lintas n-gram) agar TABEL jadi kandidat; `0.0` = nonaktif. Dituning terpisah dari threshold kolom, lewat notebook `trial_thresholds.ipynb` (`sweep.py` belum menyapunya) |
-| `baseline_table_similarity_threshold` | `0.65` | Tuning | **Threshold tabel GraphRAG 1-Stage, poin 46.** Dipilih terpisah dari Stage 1 2-Stage (0.60) di `trial_thresholds.ipynb`; dibaca lewat `cfg.baseline_table_threshold()`. `None` = sama dengan `table_similarity_threshold` (dipakai grid trial). CLI: `--baseline-table-threshold` |
+| `baseline_table_similarity_threshold` | `0.60` | Tuning | **Threshold tabel GraphRAG 1-Stage, poin 46.** Dipilih terpisah dari Stage 1 2-Stage (0.60) di `trial_thresholds.ipynb`; dibaca lewat `cfg.baseline_table_threshold()`. `None` = sama dengan `table_similarity_threshold` (dipakai grid trial). CLI: `--baseline-table-threshold` |
 | `query_stopword_mode` | `none` | Preprocessing | GraphRAG saja (Baseline meng-embed seluruh pertanyaan): `none` / `remove` (buang stopword lalu n-gram) / `edge` (buang n-gram yang diawali/diakhiri stopword). Daftar kata di `query_stopwords` (kustom, bukan NLTK). Diuji di `trial_preprocessing.ipynb` |
 | `traversal_mode` | `fk_only` | Preprocessing | GraphRAG saja: node mana dari jalur traversal yang masuk prompt. `full` = semua node di jalur terpendek (jalur lewat PK via `belongs_to_pk`, jadi dua anchor di SATU tabel ikut menarik PK-nya); `fk_only` = jalur sama, tapi hanya kedua ujung edge `foreign_key` (kolom JOIN) yang ditambahkan. Graph di `schema.py` tidak berubah. Diuji di `trial_preprocessing.ipynb` (termasuk oracle: traversal dari kolom gold) |
 | `connect_no_pk_tables` | `True` | Preprocessing | GraphRAG saja: tabel tanpa PK (tabel penghubung, mis. `pets_1.Has_Pet`) tidak punya edge di dalam tabel sehingga graph terputus di situ. `True` = kolom-kolomnya disambung (edge `same_table`) di salinan graph yang dipakai traversal (`traversal_graph()` di `retrieval.py`); graph `schema.py` dan DDL tidak berubah. Diuji di `trial_preprocessing.ipynb` |
@@ -403,7 +403,7 @@ python src/experiments/sweep.py --rank-by col_recall --thresholds 0.0 0.3 0.35 0
 
 # Ablation tahap 2 — few-shot k (default few_shot_frame), EX in-process, dua mode terpisah
 python src/experiments/ablation.py --mode baseline --sample 0.2
-python src/experiments/ablation.py --mode graphrag --sample 0.2   # threshold dari config.py: 1-Stage T0.65, 2-Stage T0.60/K0.70 (poin 46)
+python src/experiments/ablation.py --mode graphrag --sample 0.2   # threshold dari config.py: 1-Stage T0.60, 2-Stage T0.60/K0.70 (rerun trial_thresholds)
 
 # A/B seleksi few-shot (poin 29): sama k, question vs skeleton, lalu bandingkan
 python src/experiments/ablation.py --mode graphrag --sample 1.0 --k-values 3 --few-shot-selection skeleton

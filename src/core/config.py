@@ -74,7 +74,8 @@ class PipelineConfig:
     # GraphRAG 1-Stage (baseline) table threshold, chosen separately in the threshold
     # trial (poin 46). None = same as table_similarity_threshold (the trial grid uses
     # this so 1-Stage follows each T). Read through baseline_table_threshold().
-    baseline_table_similarity_threshold: float | None = 0.65
+    # 0.60 since the rerun of trial_thresholds on the changeprompt branch (was 0.65).
+    baseline_table_similarity_threshold: float | None = 0.60
     # Longest n-gram of the question (unigram + bigram). Shared by GraphRAG Stage 1/2,
     # value linking (cell values longer than this many words can no longer match) and
     # the Baseline table linking.

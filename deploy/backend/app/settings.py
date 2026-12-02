@@ -54,7 +54,7 @@ DATA_DIR = Path(os.getenv("DATA_DIR", str(BASE_DIR / "data")))
 # Fixed few-shot k (default 0, matching the final thesis run; set 1 / 3 / 5 / 9 to enable).
 DEFAULT_FEW_SHOT_K: int = 0
 # GraphRAG 1-Stage table similarity threshold (thesis config.py poin 46).
-DEFAULT_TABLE_THRESHOLD: float = 0.65
+DEFAULT_TABLE_THRESHOLD: float = 0.60
 # Default LLM model: Qwen2.5-Coder-32B-Instruct on Cloudflare Workers AI.
 DEFAULT_LLM_MODEL: str = "@cf/qwen/qwen2.5-coder-32b-instruct"
 

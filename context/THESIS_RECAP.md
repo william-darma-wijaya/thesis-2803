@@ -106,7 +106,7 @@ harus dikutip dari run ulang `max_ngram=2`): threshold saja P 37.7 / R 84.6 → 
 ### 3.2 GraphRAG 1-Stage (`src/retrieval/baseline.py`)
 
 1. **Pilih tabel** dengan cara yang sama persis dengan Stage 1 2-Stage (n-gram, nama tabel saja, max cosine),
-   threshold sendiri **T = 0.65** (`baseline_table_similarity_threshold`, poin 39, 46).
+   threshold sendiri **T = 0.60** (`baseline_table_similarity_threshold`, poin 39, 46; 0.65 sebelum rerun trial_thresholds di branch changeprompt).
 2. **Table path tracing:** shortest path antar tabel terpilih lewat edge FK di graph level tabel.
 3. **DDL:** semua kolom tabel terpilih (termasuk tabel jalur FK), tanpa pruning.
 4. Few-shot, prompt, LLM, cleaner: identik dengan 2-Stage.
@@ -165,7 +165,7 @@ DDL dari `.sqlite` (bukan `tables.json`), dua pass, dan konfigurasi DAIL yang di
 | # | Tahap | Data | Yang dipilih / dihasilkan | Kriteria | Notebook / script |
 |---|---|---|---|---|---|
 | 0 | Trial preprocessing | dev 20% stratified | Riwayat kontribusi 5+ langkah preprocessing (tidak memilih) | SLA, error analysis, oracle | `trial_preprocessing.ipynb` |
-| 1 | Ablation threshold | dev 20% stratified (207 query), 7B, zero-shot | 1-Stage T = 0.65; 2-Stage T = 0.60, K = 0.70 | SLA + EX zero-shot + reduksi token, **dipilih manual** | `trial_thresholds.ipynb` |
+| 1 | Ablation threshold | dev 20% stratified (207 query), 7B, zero-shot | 1-Stage T = 0.60; 2-Stage T = 0.60, K = 0.70 | SLA + EX zero-shot + reduksi token, **dipilih manual** | `trial_thresholds.ipynb` |
 | 2 | Ablation few-shot k | dev, 7B, k ∈ {0,1,3,5} | k = 0 (zero-shot) | EX rata-rata kedua pipeline | `ablation.py`, `ablation_fewshot.ipynb` |
 | 3 | Run utama 1-Stage vs 2-Stage | dev penuh, 3B/7B/14B, k = 0 (+ run k = 9) | raw_logs, 6 metrik, 6 dimensi, Excel per model | – | `eval_pipeline.ipynb` |
 | 4 | DAIL-SQL | dev penuh, 3B/7B/14B, k = 9 (+ k = 0) | raw_logs, metrik, Excel | – | `eval_dail.ipynb` |

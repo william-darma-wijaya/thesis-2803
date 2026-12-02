@@ -53,7 +53,7 @@ Open `deploy/backend/app/settings.py`:
 
 ```python
 DEFAULT_FEW_SHOT_K: int = 0          # default 0 (final thesis run); change to 1, 3, 5, or 9 if needed
-DEFAULT_TABLE_THRESHOLD: float = 0.65
+DEFAULT_TABLE_THRESHOLD: float = 0.60
 DEFAULT_LLM_MODEL: str = "@cf/qwen/qwen2.5-coder-32b-instruct"
 ```
 
