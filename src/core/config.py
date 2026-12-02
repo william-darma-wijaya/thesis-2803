@@ -89,7 +89,8 @@ class PipelineConfig:
     #              "number of singers" survives, "of singers" does not)
     # Deliberately NOT the NLTK list: it contains words that are meaningful in
     # Spider column names (from, to, no, not, all, before, after, between ...).
-    query_stopword_mode: str = "edge"            # preprocessing (fixed)
+    # "none" since the rerun of trial_preprocessing (changeprompt branch): no stopword filtering.
+    query_stopword_mode: str = "none"            # preprocessing (fixed)
     query_stopwords: list[str] = field(default_factory=lambda: [
         "what", "which", "who", "whom", "whose", "how", "when", "where",
         "show", "list", "give", "find", "tell", "return", "display", "me",

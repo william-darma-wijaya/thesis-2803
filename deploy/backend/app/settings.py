@@ -84,7 +84,7 @@ class Settings:
         default_factory=lambda: _env_bool("BASELINE_EMBED_COLUMNS", False)
     )
     max_ngram: int = 2
-    query_stopword_mode: str = "edge"
+    query_stopword_mode: str = "none"
     query_stopwords: tuple[str, ...] = (
         "what", "which", "who", "whom", "whose", "how", "when", "where",
         "show", "list", "give", "find", "tell", "return", "display", "me",

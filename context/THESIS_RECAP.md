@@ -63,7 +63,7 @@ Dibangun dari `tables.json` Spider (`src/core/schema.py`):
 ```
 Pertanyaan
   │
-  ├─[1] Preprocessing pertanyaan: n-gram 1-2 kata, buang n-gram yang diawali/diakhiri stopword (mode "edge")
+  ├─[1] Preprocessing pertanyaan: n-gram 1-2 kata, tanpa filter stopword (mode "none")
   │
   ├─[2] Stage 1 — pilih TABEL
   │      embed n-gram & nama natural tabel (BGE-M3), skor tabel = max cosine lintas n-gram
@@ -92,7 +92,7 @@ SQL prediksi → evaluasi
 1. Normalisasi nama (`_`/camelCase → spasi, lowercase).
 2. Teks embed = nama natural Spider. SQL, DDL, node id tetap nama asli.
 3. Teks kolom = nama kolom saja, tanpa prefix tabel.
-4. n-gram 1-2 (`max_ngram=2`, poin 32) dengan filter stopword `edge`.
+4. n-gram 1-2 (`max_ngram=2`, poin 32) tanpa filter stopword (`none`; hasil rerun trial_preprocessing: EX zero-shot rata-rata 69.8 vs 68.2 untuk `edge`).
 5. Tanpa batas top-k%, hanya threshold yang menyaring.
 6. Value linking teks (exact match). Angka **mati** di run final (poin 46).
 7. Tabel tanpa PK disambung (`same_table`).
