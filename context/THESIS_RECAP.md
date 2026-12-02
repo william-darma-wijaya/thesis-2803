@@ -74,7 +74,7 @@ Pertanyaan
   │      lolos jika skor ≥ K = 0.70  (fallback: 1 kolom terbaik)
   │
   ├─[4] Value linking (value_linking.py): n-gram yang PERSIS sama dengan nilai sel teks di DB
-  │      → kolomnya ditambahkan sebagai anchor (bukan PK/FK/kolom *id; angka dimatikan)
+  │      → kolomnya ditambahkan sebagai anchor (bukan PK/FK/kolom *id; angka ikut)
   │
   ├─[5] Graph traversal: shortest path antar anchor di schema graph
   │      mode fk_only → hanya kedua ujung edge foreign_key (kolom JOIN) yang ditambahkan
@@ -94,7 +94,7 @@ SQL prediksi → evaluasi
 3. Teks kolom = nama kolom saja, tanpa prefix tabel.
 4. n-gram 1-2 (`max_ngram=2`, poin 32) tanpa filter stopword (`none`; hasil rerun trial_preprocessing: EX zero-shot rata-rata 69.8 vs 68.2 untuk `edge`).
 5. Tanpa batas top-k%, hanya threshold yang menyaring.
-6. Value linking teks (exact match). Angka **mati** di run final (poin 46).
+6. Value linking teks + angka (exact match). Angka **nyala** sejak rerun trial_preprocessing (`text + numbers` EX zero-shot tertinggi, 74.4%); run lama (7B) teks saja.
 7. Tabel tanpa PK disambung (`same_table`).
 8. Dari jalur traversal hanya kolom JOIN yang masuk (`fk_only`).
 

@@ -132,11 +132,10 @@ class PipelineConfig:
     value_max_numeric_ratio: float = 0.5     # column skipped if more values than this are pure numbers
     value_max_columns_per_value: int = 3     # value in more columns than this = too common, ignored
     value_max_linked_columns: int = 5        # max columns added per question
-    # Numbers ("played in 2013" -> matches.year). Off (fixed): in the SLA trial they
-    # added more false positives than recall (SLA trial, G4; see notebooks/experiments/trial/trial_preprocessing.ipynb).
-    # The threshold trial that picked T/K ran with text + numbers, but the 7B eval_pipeline run
-    # used text only; kept off so 3B/7B/14B stay comparable (researcher, 2026-11-23, poin 46).
-    value_link_numbers: bool = False
+    # Numbers ("played in 2013" -> matches.year). On (fixed): decided after the rerun of
+    # trial_preprocessing on the changeprompt branch (text + numbers gave the best zero-shot EX;
+    # see notebooks/experiments/trial/trial_preprocessing.ipynb). Earlier runs (7B eval_pipeline) used text only.
+    value_link_numbers: bool = True
     value_max_columns_per_number: int = 2    # stricter than text: small numbers sit in many columns
     value_number_skip_after: list[str] = field(default_factory=lambda: [
         "top", "first", "last", "limit",       # "top 3" is a LIMIT, not a cell value
