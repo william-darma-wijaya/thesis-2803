@@ -1,5 +1,5 @@
 """
-Ablation stage 2 — few-shot k, ranked by EX.
+Ablation stage 2 — few-shot k, EX per k.
 
 Runs the FULL pipeline (LLM inference included) for every k in --k-values
 (default: config.py's few_shot_frame) for ONE mode, with the stage-1 top-k
@@ -10,8 +10,8 @@ raw_logs), so EX per k is stored as a number instead of only being printed
 by the Spider CLI (closes open item D, IMPLEMENTATION_DECISIONS.md poin 28).
 
 GraphRAG 1-Stage and GraphRAG 2-Stage get the SAME k (the baseline is no longer zero-shot).
-Best k = highest EX; once ablation_results.xlsx holds both modes, the shared
-recommendation is the k with the highest mean EX of the two (ties -> smaller k).
+This script only runs the grid and records EX per k; the researcher picks k
+(rangkuman_insight.ipynb). Nothing is selected here.
 Run the two modes as separate processes (Kaggle time/memory):
 
 Usage:
@@ -276,32 +276,6 @@ def _run_k(
 
 
 # ---------------------------------------------------------------------------
-# Best k
-# ---------------------------------------------------------------------------
-
-def recommend_k(rows: list[dict]) -> dict:
-    """
-    Best k by EX (ties -> smaller k, fewer tokens) from ablation_results.xlsx rows.
-    Returns {"graphrag": k, "baseline": k, "shared": k}; a key is missing when
-    its data is not there yet. "shared" needs both modes for the same k values
-    and maximises their mean EX, since both arms must use one k.
-    """
-    ex: dict[str, dict[int, float]] = {}
-    for row in rows:
-        if row.get("avg_ex") not in (None, ""):
-            ex.setdefault(row["mode"], {})[int(row["k"])] = float(row["avg_ex"])
-
-    def best(scores: dict[int, float]) -> int:
-        return max(scores, key=lambda k: (round(scores[k], 6), -k))
-
-    out = {mode: best(scores) for mode, scores in ex.items() if scores}
-    common = set(ex.get("graphrag", {})) & set(ex.get("baseline", {}))
-    if common:
-        out["shared"] = best({k: (ex["graphrag"][k] + ex["baseline"][k]) / 2 for k in common})
-    return out
-
-
-# ---------------------------------------------------------------------------
 # Reporting
 # ---------------------------------------------------------------------------
 
@@ -522,18 +496,7 @@ def main(
                     mode, k, result.avg_ex, result.avg_esm, result.avg_token_consumption)
 
     _print_table(results, cfg)
-    rows = _save_results(results, cfg, mode)
-
-    # k is chosen within one few-shot selection method, never across them.
-    best = recommend_k([row for row in rows if _selection(row) == cfg.few_shot_selection])
-    print(f"\nBest k by EX for {mode}: {best[mode]}")
-    if "shared" in best:
-        print(f"Shared few_shot_k for BOTH modes (highest mean EX): {best['shared']}"
-              f"  (graphrag alone: {best['graphrag']}, baseline alone: {best['baseline']})")
-        print("-> Put it in config.py few_shot_k (or pass --few-shot-k) before stage 3 (pipeline.py --models).")
-    else:
-        other = "baseline" if mode == "graphrag" else "graphrag"
-        print(f"Run --mode {other} too; the shared k needs both modes in {RESULTS_XLSX}.")
+    _save_results(results, cfg, mode)
 
     if run_eval:
         logger.info("Cross-checking with the official Spider evaluator …")
@@ -541,7 +504,7 @@ def main(
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Ablation stage 2: few-shot k, ranked by EX")
+    parser = argparse.ArgumentParser(description="Ablation stage 2: few-shot k, EX per k")
     parser.add_argument(
         "--mode", choices=["graphrag", "baseline"], default="graphrag",
         help="Retrieval mode to ablate (default: graphrag).",
