@@ -200,6 +200,7 @@ def _evaluate_single_query_inner(
     db_path: str,
     schema: Schema,
     kmap: dict,
+    difficulty: str,
 ) -> QueryEvalResult:
     evaluator = Evaluator()  # instance baru per query -- eval_exact_match() menyimpan
                               # state (self.partial_scores) sebagai side effect, jadi
@@ -214,7 +215,8 @@ def _evaluate_single_query_inner(
     # hasil eksekusi, execution_safe_only=False di sini aman justru KARENA
     # hasil normalisasi ini tidak pernah dieksekusi).
     g_sql = get_sql(schema, normalize_join_keywords_for_parsing(gold_sql))
-    difficulty = evaluator.eval_hardness(g_sql)
+    # difficulty TIDAK dihitung di sini: sudah dihitung dari gold SQL oleh gold_difficulty()
+    # di evaluate_single_query(), sebelum prediksi disentuh (lihat fungsi itu).
 
     try:
         p_sql = get_sql(schema, normalize_join_keywords_for_parsing(predicted_sql))
@@ -320,9 +322,15 @@ def evaluate_single_query(
     caller sebelum dipanggil, mis. `kmap = kmaps[db_id]`).
 
     Referensi guide 1.2 poin (c), 1.3 poin (c), 1.4 poin (c).
+
+    Difficulty selalu dari GOLD SQL (gold_difficulty()), dihitung SEKALI di sini sebelum
+    prediksi dievaluasi, lalu dipakai apa adanya di jalur normal maupun fallback di bawah.
+    Prediksi tidak pernah memengaruhinya, dan tidak ada label "unknown": kalau gold SQL
+    tidak bisa di-parse, gold_difficulty() melempar error (data/skema rusak, bukan prediksi jelek).
     """
+    difficulty = gold_difficulty(gold_sql, schema)   # di luar try: tidak ikut ditangkap fallback
     try:
-        return _evaluate_single_query_inner(predicted_sql, gold_sql, db_path, schema, kmap)
+        return _evaluate_single_query_inner(predicted_sql, gold_sql, db_path, schema, kmap, difficulty)
     except Exception:
         # Official evaluator punya beberapa edge case yang tidak dia tangani
         # sendiri dengan aman (mis. eval_exact_match men-sort table_units yang
@@ -349,8 +357,28 @@ def evaluate_single_query(
             # soal union_all), keputusan didokumentasikan di
             # context/IMPLEMENTATION_DECISIONS.md poin 13.
             cm_per_clause={clause: (None if clause == "union_all" else 0) for clause in CLAUSES},
-            difficulty="unknown",
+            # Difficulty gold yang sudah dihitung di atas, sama dengan jalur normal
+            difficulty=difficulty,
         )
+
+
+def gold_difficulty(gold_sql: str, schema: Schema) -> str:
+    """
+    Difficulty resmi SPIDER (Evaluator.eval_hardness) dari GOLD SQL saja: "easy" / "medium" /
+    "hard" / "extra". Tetap per pertanyaan, tidak bergantung pada model, pipeline, atau prediksi.
+
+    Tidak pernah mengembalikan "unknown": kalau skema DB tidak ada atau gold SQL tidak bisa
+    di-parse, fungsi ini melempar ValueError supaya masalah datanya kelihatan, bukan
+    tersembunyi sebagai label palsu. Seluruh 1034 gold SQL dev set Spider ter-parse tanpa
+    error (IMPLEMENTATION_DECISIONS.md poin 16).
+    """
+    if schema is None:
+        raise ValueError(f"Skema DB tidak ada, difficulty gold tidak bisa dihitung: {gold_sql!r}")
+    try:
+        g_sql = get_sql(schema, normalize_join_keywords_for_parsing(gold_sql))
+    except Exception as e:
+        raise ValueError(f"Gold SQL tidak bisa di-parse, difficulty tidak bisa dihitung: {gold_sql!r}") from e
+    return Evaluator().eval_hardness(g_sql)
 
 
 def aggregate_esm(results: List[QueryEvalResult]) -> float:

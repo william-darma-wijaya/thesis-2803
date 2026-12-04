@@ -126,8 +126,9 @@ def _make_evaluator(cfg: PipelineConfig):
             try:
                 schema_cache[db_id] = esm_ex_cm.build_schema_for_db(db_path)
             except Exception:
-                # evaluate_single_query() turns a None schema into its logged
-                # all-zero fallback, so one broken DB cannot kill an hours-long run.
+                # A None schema makes evaluate_single_query() raise (gold difficulty
+                # cannot be computed, and is never written as "unknown"), so a broken
+                # DB stops the run with a clear error instead of hiding as misses.
                 logger.exception("Cannot open %s — its queries are scored as misses", db_path)
                 schema_cache[db_id] = None
         return esm_ex_cm.evaluate_single_query(

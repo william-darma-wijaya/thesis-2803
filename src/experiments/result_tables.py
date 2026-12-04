@@ -714,7 +714,7 @@ def latency_per_query(baseline_logs: list, graphrag_logs: list) -> Optional[pd.D
     for (_, label), logs in zip(_STAGES, (baseline_logs, graphrag_logs)):
         for e in logs:
             if e.get("latency"):
-                rows.append({"Query ID": e["query_id"], "DB": e["db_id"], "Variant": label, "Difficulty": DIFF_LABEL[e["difficulty"]],
+                rows.append({"Query ID": e["query_id"], "DB": e["db_id"], "Variant": label, "Difficulty": DIFF_LABEL.get(e["difficulty"], e["difficulty"]),
                              **{name: e["latency"].get(key) for key, name in LATENCY_STEPS.items()}})
     if not rows:
         return None
