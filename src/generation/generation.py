@@ -86,7 +86,7 @@ def build_prompt(
 
     return (
         "### Task\n"
-        "Write a SQLite query that answers the question.\n"
+        "Write a SQLite query that answers the following question.\n"
         "### Database Schema\n"
         f"{schema_context}\n"
         f"{few_shot_block}"
@@ -94,10 +94,10 @@ def build_prompt(
         f"{question}\n"
         "### Instructions\n"
         "1. Use only the tables and columns in the schema.\n"
-        "2. With JOINs, alias tables AS T1, T2, ... and use the same aliases in every clause "
-        "(SELECT T2.name FROM a AS T1 JOIN b AS T2 ...); with one table, use no alias.\n"
-        "3. Use COUNT(*), not COUNT(column).\n"
-        "4. Use INTERSECT for items matching two criteria and EXCEPT for exclusions.\n"
+        "2. When using JOIN, alias each table with AS.\n"
+        "3. When using JOIN, prefix every column with its alias.\n"
+        "4. Use COUNT(*), not COUNT(column).\n"
+        "5. Use INTERSECT for items matching two criteria and EXCEPT for exclusions.\n"
         "### Answer\n"
         "```sql\n"
     )
