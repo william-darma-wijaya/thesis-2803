@@ -60,7 +60,7 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--raw-logs", required=True, help="folder raw_logs satu run GraphRAG (baseline_log.json, graphrag_log.json)")
     parser.add_argument("--tables", default="data/spider_data/tables.json", help="tables.json Spider")
-    parser.add_argument("--out", default="outputs/tables/sla_recomputed.csv")
+    parser.add_argument("--out", default="outputs/tables/sla_recomputed.xlsx")
     args = parser.parse_args()
 
     # Tokenizer parser SPIDER butuh data punkt_tab dari NLTK
@@ -81,7 +81,7 @@ def main() -> None:
 
     table = pd.DataFrame(rows)
     Path(args.out).parent.mkdir(parents=True, exist_ok=True)
-    table.to_csv(args.out, index=False)
+    table.to_excel(args.out, index=False)
     print(table.round(2).to_string(index=False))
     print(f"-> {args.out}")
 

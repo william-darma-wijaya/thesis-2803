@@ -11,10 +11,11 @@ Perbandingan ditentukan peneliti sebagai daftar pasangan (k few-shot GraphRAG, k
 GraphRAG dengan k pertama dan run DAIL-SQL dengan k kedua.
 
 Sumber per model, kondisi, dan k (urutan prioritas):
-1. Hasil zip yang diekstrak (`hasil_<MODEL>.zip`, `hasil_dail_<MODEL>.zip`): metadata dari
+1. Hasil zip yang diekstrak (`eval_pipeline_<model>_k<k>.zip`, `hasil_dail_<MODEL>.zip`): metadata dari
    `tables/metrics_results.json` atau `tables/dail/dail_metrics_results.json`, raw_logs dari folder
    `raw_logs/` di sebelahnya. Model, sampel, dan k few-shot dibaca dari metadata.
-2. Excel unduhan (`hasil_skripsi_<MODEL>[_K<k>].xlsx`, `hasil_dail_<MODEL>[_K<k>].xlsx`): sheet
+2. Excel unduhan (`eval_pipeline_<model>_k<k>.xlsx`, `hasil_skripsi_<MODEL>[_K<k>].xlsx` lama,
+   `hasil_dail_<MODEL>[_K<k>].xlsx`): sheet
    `Per Query` (EX, T_in, T_out per pertanyaan). Metadata tidak ada, jadi k dibaca dari akhiran nama
    file `_K<k>` (huruf besar/kecil sama saja). Tanpa akhiran, k = `excel_default_k` dari notebook.
 
@@ -63,7 +64,7 @@ DEFAULT_INPUT_DIRS = (Path("outputs/models"), Path("outputs/tables/result_ourmet
 EXCEL_SUFFIX = {"baseline": " 1-stage", "graphrag": " 2-stage", "dail": ""}
 # Label tingkat kesulitan Excel -> kunci raw_logs
 DIFF_KEY = {v: k for k, v in rt.DIFF_LABEL.items()}
-# Akhiran k di nama file Excel: hasil_skripsi_7B_K9, hasil_dail_7B_k0
+# Akhiran k di nama file Excel: eval_pipeline_7b_k9, hasil_skripsi_7B_K9, hasil_dail_7B_k0
 K_SUFFIX = re.compile(r"_k(\d+)$", re.IGNORECASE)
 
 
@@ -99,7 +100,7 @@ class Run:
 # Ukuran model dari nama apa pun ("Qwen/Qwen2.5-Coder-7B-Instruct", "hasil_dail_7B" -> "7B")
 def model_size(name: str) -> Optional[str]:
     # Cari angka diikuti B, mis. 7B, 14B, 1.5B
-    found = re.search(r"(?<![\d.])(\d+(?:\.\d+)?)B\b", str(name).replace("_", " "))
+    found = re.search(r"(?<![\d.])(\d+(?:\.\d+)?)B\b", str(name).replace("_", " "), re.IGNORECASE)
     # None kalau tidak ada
     return f"{found.group(1)}B" if found else None
 
@@ -170,8 +171,10 @@ def _excel_k(path: Path, cond: str, default_k: dict) -> tuple:
 # Excel unduhan: sheet Per Query
 def _excel_runs(root: Path, default_k: dict) -> list:
     runs = []
-    # hasil_skripsi_<MODEL>[_K<k>].xlsx berisi 1-Stage dan 2-Stage; hasil_dail_<MODEL>[_K<k>].xlsx berisi DAIL
-    for pattern, conds in (("hasil_skripsi_*.xlsx", PIPELINES), ("hasil_dail_*.xlsx", ("dail",))):
+    # eval_pipeline_<model>_k<k>.xlsx (dan nama lama hasil_skripsi_<MODEL>[_K<k>].xlsx) berisi 1-Stage dan 2-Stage;
+    # hasil_dail_<MODEL>[_K<k>].xlsx berisi DAIL
+    for pattern, conds in (("eval_pipeline_*.xlsx", PIPELINES), ("hasil_skripsi_*.xlsx", PIPELINES),
+                           ("hasil_dail_*.xlsx", ("dail",))):
         for path in sorted(root.rglob(pattern)):
             rows = _per_query_rows(path)
             for cond in conds:
@@ -408,6 +411,8 @@ def save_results(rows: list, runs: dict, notes: list, alpha: float, comparisons:
     sheet.finish()
     sheet = Sheet(wb, "Sources")
     sheet.table(sources_table(runs))
+    sheet.finish()
+    sheet = Sheet(wb, "Notes")          # satu sheet = satu tabel (poin 52)
     sheet.table(pd.DataFrame({"Note": notes or ["None"]}))
     sheet.finish()
     wb.save(xlsx_path)

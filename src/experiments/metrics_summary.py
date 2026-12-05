@@ -33,7 +33,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from src.experiments.result_tables import CLAUSES, DIFFICULTIES, _t, condition_stats  # noqa: E402
 from src.metrics.qvt import aggregate_qvt, compute_qvt_per_query  # noqa: E402
-from src.metrics.sla import aggregate_sla, compute_sla  # noqa: E402
+from src.metrics.sla import aggregate_sla, compute_sla, gold_for_level  # noqa: E402
 from src.metrics.tep import compute_tep  # noqa: E402
 from src.utils import timing  # noqa: E402
 
@@ -56,7 +56,7 @@ def _by_difficulty(logs: list, value) -> dict:
 def _sla_block(logs: list, level: str) -> Optional[dict]:
     if not logs:
         return None
-    return asdict(aggregate_sla([compute_sla(set(e["gold_schema"]), set(e["predicted_schema"]), level=level)
+    return asdict(aggregate_sla([compute_sla(gold_for_level(e, level), set(e["predicted_schema"]), level=level)
                                  for e in logs]))
 
 

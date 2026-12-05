@@ -176,11 +176,11 @@ def _tables_of(schema: list) -> set:
 
 
 def _sla(entries: list, level: str):
-    from src.metrics.sla import aggregate_sla, compute_sla
+    from src.metrics.sla import aggregate_sla, compute_sla, gold_for_level
 
     if not entries:
         return None
-    return aggregate_sla([compute_sla(set(e["gold_schema"]), set(e["predicted_schema"]), level=level)
+    return aggregate_sla([compute_sla(gold_for_level(e, level), set(e["predicted_schema"]), level=level)
                           for e in entries])
 
 
@@ -295,7 +295,7 @@ def retrieval_metrics(baseline_logs: list, graphrag_logs: list) -> pd.DataFrame:
                     continue
                 if level == "table":
                     sent = sum(len(_tables_of(e["predicted_schema"])) for e in entries) / len(entries)
-                    gold = sum(len(_tables_of(e["gold_schema"])) for e in entries) / len(entries)
+                    gold = sum(len(_tables_of(e.get("gold_tables", e["gold_schema"]))) for e in entries) / len(entries)
                 else:
                     sent = sum(len(e["predicted_schema"]) for e in entries) / len(entries)
                     gold = sum(len(e["gold_schema"]) for e in entries) / len(entries)
@@ -714,7 +714,7 @@ def latency_per_query(baseline_logs: list, graphrag_logs: list) -> Optional[pd.D
     for (_, label), logs in zip(_STAGES, (baseline_logs, graphrag_logs)):
         for e in logs:
             if e.get("latency"):
-                rows.append({"Query ID": e["query_id"], "DB": e["db_id"], "Variant": label, "Difficulty": DIFF_LABEL[e["difficulty"]],
+                rows.append({"Query ID": e["query_id"], "DB": e["db_id"], "Variant": label, "Difficulty": DIFF_LABEL.get(e["difficulty"], e["difficulty"]),
                              **{name: e["latency"].get(key) for key, name in LATENCY_STEPS.items()}})
     if not rows:
         return None

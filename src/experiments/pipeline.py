@@ -74,7 +74,7 @@ from src.retrieval.retrieval import (
 from src.core.schema import build_schema_graph, load_spider_schema
 from src.metrics import esm_ex_cm
 from src.utils.sql_normalize import normalize_sql_file_for_parsing
-from src.metrics.sla import extract_ground_truth_schema
+from src.metrics.sla import extract_ground_truth_schema, extract_ground_truth_tables
 from src.utils.prompt_stats import columns_per_table, prompt_stats
 from src.utils.sampling import stratified_sample
 from src.retrieval.value_linking import get_value_index
@@ -925,6 +925,7 @@ def run_comparison(
                 kmap = kmaps[db_id]
 
                 gold_schema = sorted(extract_ground_truth_schema(gold_sql, db_id, db_schema))
+                gold_tables = sorted(extract_ground_truth_tables(gold_sql, db_id, db_schema))   # poin 53
 
                 with timing.collect() as g_eval_time, timing.step("evaluation"):
                     g_eval = esm_ex_cm.evaluate_single_query(g_pred, gold_sql, db_id, db_path, spider_schema, kmap)
@@ -948,7 +949,7 @@ def run_comparison(
                 graphrag_raw_logs.append({
                     "query_id": query_id, "db_id": db_id, "difficulty": difficulty,
                     "gold_sql": gold_sql, "predicted_sql": g_pred,
-                    "gold_schema": gold_schema,
+                    "gold_schema": gold_schema, "gold_tables": gold_tables,
                     "predicted_schema": g_schema_list,
                     "token_input": g_n_in, "token_output": g_n_out,
                     "latency": {**timing.finish_query(g_steps), **g_eval_time} if g_n_in else None,
@@ -959,7 +960,7 @@ def run_comparison(
                 baseline_raw_logs.append({
                     "query_id": query_id, "db_id": db_id, "difficulty": difficulty,
                     "gold_sql": gold_sql, "predicted_sql": b_pred,
-                    "gold_schema": gold_schema,
+                    "gold_schema": gold_schema, "gold_tables": gold_tables,
                     "predicted_schema": b_schema_list,
                     "token_input": b_n_in, "token_output": b_n_out,
                     "latency": {**timing.finish_query(b_steps), **b_eval_time} if b_n_in else None,

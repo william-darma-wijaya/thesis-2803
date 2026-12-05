@@ -1,5 +1,5 @@
 """
-Ablation stage 2 — few-shot k, ranked by EX.
+Ablation stage 2 — few-shot k, EX per k.
 
 Runs the FULL pipeline (LLM inference included) for every k in --k-values
 (default: config.py's few_shot_frame) for ONE mode, with the stage-1 top-k
@@ -10,8 +10,8 @@ raw_logs), so EX per k is stored as a number instead of only being printed
 by the Spider CLI (closes open item D, IMPLEMENTATION_DECISIONS.md poin 28).
 
 GraphRAG 1-Stage and GraphRAG 2-Stage get the SAME k (the baseline is no longer zero-shot).
-Best k = highest EX; once ablation_results.csv holds both modes, the shared
-recommendation is the k with the highest mean EX of the two (ties -> smaller k).
+This script only runs the grid and records EX per k; the researcher picks k
+(rangkuman_insight.ipynb). Nothing is selected here.
 Run the two modes as separate processes (Kaggle time/memory):
 
 Usage:
@@ -22,13 +22,12 @@ Usage:
 Outputs:
     outputs/predictions/ablation_{mode}_predictions_k{k}.txt   — SQL predictions
     outputs/predictions/ablation_{mode}_prompts_k{k}.jsonl     — per sample: prompt, tokens, esm, ex
-    outputs/tables/ablation_results.csv                        — one row per mode x k (other mode's rows kept)
+    outputs/tables/ablation_results.xlsx                       — one row per mode x k (other mode's rows kept)
     outputs/tables/ablation_ex_per_k_{mode}.json               — {k: EX 0-100}, feeds
                                         run_all_dimensions.py --ex-per-k-file (Dimension 6)
 """
 
 import argparse
-import csv
 import json
 import logging
 import re
@@ -37,6 +36,7 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 
 import numpy as np
+import pandas as pd
 from sentence_transformers import SentenceTransformer
 from tqdm import tqdm
 
@@ -73,8 +73,8 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
-RESULTS_CSV = Path("outputs/tables/ablation_results.csv")
-CSV_FIELDS = [
+RESULTS_XLSX = Path("outputs/tables/ablation_results.xlsx")   # Excel, bukan CSV (poin 52)
+RESULT_FIELDS = [
     "mode", "k", "avg_ex", "avg_esm", "avg_recall", "avg_precision",
     "avg_prompt_tokens", "avg_output_tokens", "avg_token_consumption",
     "avg_columns", "avg_schema_tokens",
@@ -126,8 +126,9 @@ def _make_evaluator(cfg: PipelineConfig):
             try:
                 schema_cache[db_id] = esm_ex_cm.build_schema_for_db(db_path)
             except Exception:
-                # evaluate_single_query() turns a None schema into its logged
-                # all-zero fallback, so one broken DB cannot kill an hours-long run.
+                # A None schema makes evaluate_single_query() raise (gold difficulty
+                # cannot be computed, and is never written as "unknown"), so a broken
+                # DB stops the run with a clear error instead of hiding as misses.
                 logger.exception("Cannot open %s — its queries are scored as misses", db_path)
                 schema_cache[db_id] = None
         return esm_ex_cm.evaluate_single_query(
@@ -276,32 +277,6 @@ def _run_k(
 
 
 # ---------------------------------------------------------------------------
-# Best k
-# ---------------------------------------------------------------------------
-
-def recommend_k(rows: list[dict]) -> dict:
-    """
-    Best k by EX (ties -> smaller k, fewer tokens) from ablation_results.csv rows.
-    Returns {"graphrag": k, "baseline": k, "shared": k}; a key is missing when
-    its data is not there yet. "shared" needs both modes for the same k values
-    and maximises their mean EX, since both arms must use one k.
-    """
-    ex: dict[str, dict[int, float]] = {}
-    for row in rows:
-        if row.get("avg_ex") not in (None, ""):
-            ex.setdefault(row["mode"], {})[int(row["k"])] = float(row["avg_ex"])
-
-    def best(scores: dict[int, float]) -> int:
-        return max(scores, key=lambda k: (round(scores[k], 6), -k))
-
-    out = {mode: best(scores) for mode, scores in ex.items() if scores}
-    common = set(ex.get("graphrag", {})) & set(ex.get("baseline", {}))
-    if common:
-        out["shared"] = best({k: (ex["graphrag"][k] + ex["baseline"][k]) / 2 for k in common})
-    return out
-
-
-# ---------------------------------------------------------------------------
 # Reporting
 # ---------------------------------------------------------------------------
 
@@ -383,15 +358,16 @@ def _run_ablation_evals(results: list[AblationResult], cfg: PipelineConfig) -> N
 
 def _save_results(results: list[AblationResult], cfg: PipelineConfig, mode: str) -> list[dict]:
     """
-    Merge this run into ablation_results.csv (rows of the OTHER mode or few-shot
+    Merge this run into ablation_results.xlsx (rows of the OTHER mode or few-shot
     selection are kept, so separate Kaggle runs end up in one file) and write
-    the Dimension 6 EX-per-k JSON. Returns all rows now in the CSV.
+    the Dimension 6 EX-per-k JSON. Returns all rows now in the file.
     """
     rows = []
-    if RESULTS_CSV.exists():
-        with open(RESULTS_CSV, newline="", encoding="utf-8") as f:
-            rows = [row for row in csv.DictReader(f)
-                    if (row.get("mode"), _selection(row)) != (mode, cfg.few_shot_selection)]
+    if RESULTS_XLSX.exists():
+        # dtype=str + "" for empty cells: same row values as the old CSV reader
+        old = pd.read_excel(RESULTS_XLSX, dtype=str, keep_default_na=False)
+        rows = [row for row in old.to_dict("records")
+                if (row.get("mode"), _selection(row)) != (mode, cfg.few_shot_selection)]
 
     for r in sorted(results, key=lambda x: x.k):
         rows.append({
@@ -417,14 +393,17 @@ def _save_results(results: list[AblationResult], cfg: PipelineConfig, mode: str)
             "prompts_file":          str(r.prompts_file),
         })
 
-    RESULTS_CSV.parent.mkdir(parents=True, exist_ok=True)
-    with open(RESULTS_CSV, "w", newline="", encoding="utf-8") as f:
-        writer = csv.DictWriter(f, fieldnames=CSV_FIELDS, restval="", extrasaction="ignore")
-        writer.writeheader()
-        writer.writerows(rows)
-    logger.info("CSV saved to %s", RESULTS_CSV)
+    RESULTS_XLSX.parent.mkdir(parents=True, exist_ok=True)
+    table = pd.DataFrame(rows).reindex(columns=RESULT_FIELDS).replace("", None)
+    for col in table.columns:          # rows read back are text; store numbers as numbers
+        try:
+            table[col] = pd.to_numeric(table[col])
+        except (ValueError, TypeError):
+            pass
+    table.to_excel(RESULTS_XLSX, index=False)
+    logger.info("Results saved to %s", RESULTS_XLSX)
 
-    ex_path = RESULTS_CSV.parent / f"ablation_ex_per_k_{_run_tag(mode, cfg)}.json"
+    ex_path = RESULTS_XLSX.parent / f"ablation_ex_per_k_{_run_tag(mode, cfg)}.json"
     ex_path.write_text(
         json.dumps({str(r.k): round(r.avg_ex, 2) for r in sorted(results, key=lambda x: x.k)}, indent=2),
         encoding="utf-8",
@@ -518,18 +497,7 @@ def main(
                     mode, k, result.avg_ex, result.avg_esm, result.avg_token_consumption)
 
     _print_table(results, cfg)
-    rows = _save_results(results, cfg, mode)
-
-    # k is chosen within one few-shot selection method, never across them.
-    best = recommend_k([row for row in rows if _selection(row) == cfg.few_shot_selection])
-    print(f"\nBest k by EX for {mode}: {best[mode]}")
-    if "shared" in best:
-        print(f"Shared few_shot_k for BOTH modes (highest mean EX): {best['shared']}"
-              f"  (graphrag alone: {best['graphrag']}, baseline alone: {best['baseline']})")
-        print("-> Put it in config.py few_shot_k (or pass --few-shot-k) before stage 3 (pipeline.py --models).")
-    else:
-        other = "baseline" if mode == "graphrag" else "graphrag"
-        print(f"Run --mode {other} too; the shared k needs both modes in {RESULTS_CSV}.")
+    _save_results(results, cfg, mode)
 
     if run_eval:
         logger.info("Cross-checking with the official Spider evaluator …")
@@ -537,7 +505,7 @@ def main(
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Ablation stage 2: few-shot k, ranked by EX")
+    parser = argparse.ArgumentParser(description="Ablation stage 2: few-shot k, EX per k")
     parser.add_argument(
         "--mode", choices=["graphrag", "baseline"], default="graphrag",
         help="Retrieval mode to ablate (default: graphrag).",

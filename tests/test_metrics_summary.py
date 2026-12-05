@@ -5,6 +5,7 @@ Tes lokal alur metrik -> Excel -> gabungan dengan raw_logs sintetis (tanpa GPU/t
 """
 
 import json
+import re
 import sys
 import tempfile
 from pathlib import Path
@@ -108,7 +109,10 @@ def test_excel_has_metric_sheets_in_order():
         out = build_workbook(run / "raw_logs", run / "tables", run / "tables" / "hasil.xlsx")
         wb = load_workbook(out)
         names = wb.sheetnames
-        assert names[:7] == ["Summary", "M1 SLA", "M2 ESM", "M3 EX", "M4 CM", "M5 Token", "M6 QVT"]   # tanpa Info
+        groups = [n for n in names if not re.search(r" \d+$", n)]     # "M1 SLA 2" = tabel ke-2 grup M1 SLA
+        assert groups[:7] == ["Summary", "M1 SLA", "M2 ESM", "M3 EX", "M4 CM", "M5 Token", "M6 QVT"]   # tanpa Info
+        assert "M1 SLA 2" in names                                        # satu sheet = satu tabel (poin 52)
+        assert all(len(wb[n].tables) <= 1 for n in names)
         assert all(any(t.ref.startswith("A1:") for t in wb[n].tables.values()) for n in names if wb[n].tables)
         assert names.index("M6 QVT") < names.index("Dimensions") < names.index("Overall")
         # TEP 2-Stage vs 1-Stage tidak ada lagi di Excel eval_pipeline (poin 45)
@@ -187,7 +191,8 @@ def test_combine_three_models():
         json_path, xlsx_path = cm.write_outputs(runs, warnings, Path(d) / "out", Path(d) / "none")
         assert set(json.loads(json_path.read_text(encoding="utf-8"))["models"]) == set(runs)
         wb = load_workbook(xlsx_path)
-        assert wb.sheetnames[:4] == ["Warnings", "Summary", "All Metrics", "M1 SLA"]
+        groups = [n for n in wb.sheetnames if not re.search(r" \d+$", n)]
+        assert groups[:5] == ["Warnings", "Runs", "Summary", "All Metrics", "M1 SLA"]
         assert "Token Reduction" in wb.sheetnames
         wb.close()
 
