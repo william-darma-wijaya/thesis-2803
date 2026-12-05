@@ -46,6 +46,16 @@ nav.side li a{display:flex;gap:10px;align-items:baseline;padding:6px 10px;border
 nav.side li a::before{counter-increment:n;content:counter(n,decimal-leading-zero);font:500 11px "JetBrains Mono",monospace;color:var(--muted)}
 nav.side li a:hover{background:var(--surface-2)}
 nav.side li a.active{background:var(--accent-soft);color:var(--accent);font-weight:600}
+nav.side .row{display:flex;align-items:center;gap:2px}
+nav.side .row a{flex:1;min-width:0}
+nav.side .tog{flex:none;width:26px;height:26px;border:0;border-radius:6px;background:none;color:var(--ink-2);cursor:pointer;font-size:15px;transition:transform .15s}
+nav.side .tog:hover{background:var(--surface-2);color:var(--ink)}
+nav.side li.open>.row .tog{transform:rotate(90deg)}
+nav.side ol.subnav{display:none;margin:2px 0 6px 22px;padding-left:8px;border-left:1px solid var(--line-2)}
+nav.side li.open>ol.subnav{display:block}
+nav.side ol.subnav a{font-size:13px;padding:4px 8px;color:var(--muted)}
+nav.side ol.subnav a::before{display:none}
+nav.side ol.subnav a.active{background:none;color:var(--accent);font-weight:600}
 .theme-btn{margin-top:20px;border:1px solid var(--line-2);background:var(--surface);color:var(--ink-2);border-radius:8px;padding:7px 10px;font:500 13px Inter,sans-serif;cursor:pointer;width:100%}
 
 main{padding:0 40px 80px;min-width:0}
@@ -223,6 +233,10 @@ details.g summary{cursor:pointer;font-weight:650;list-style:none;display:flex;ju
 details.g summary::after{content:"+";color:var(--muted);font-weight:500}
 details.g[open] summary::after{content:"−"}
 details.g p{margin:8px 0 2px;font-size:14.5px}
+details.g{scroll-margin-top:100px}
+details.g.hit{background:var(--accent-soft);border-radius:8px;padding-left:10px;padding-right:10px}
+a.term{color:inherit;text-decoration:underline dotted var(--accent);text-decoration-thickness:1.5px;text-underline-offset:3px}
+a.term:hover{color:var(--accent)}
 
 .demo-banner{background:linear-gradient(135deg,var(--accent-soft),var(--two-soft));border:1px solid var(--line);border-radius:18px;padding:24px 26px}
 .refs li{margin:6px 0;font-size:14px;color:var(--ink-2)}
@@ -235,6 +249,7 @@ footer{padding:36px 0 0;color:var(--muted);font-size:13px}
   nav.side ol{display:flex;gap:4px;overflow-x:auto;flex:1;scrollbar-width:none}
   nav.side li a{white-space:nowrap;padding:6px 10px;font-size:13px}
   nav.side li a::before{display:none}
+  nav.side .tog,nav.side ol.subnav,nav.side li.open>ol.subnav{display:none}
   .theme-btn{margin:0;width:auto;flex:none}
   main{padding:0 16px 60px}
   .graph-box{grid-template-columns:1fr}
@@ -259,18 +274,20 @@ footer{padding:36px 0 0;color:var(--muted);font-size:13px}
     <li><a href="#ringkasan">Ringkasan</a></li>
     <li><a href="#alur">Alur besar</a></li>
     <li><a href="#data">Data &amp; database</a></li>
-    <li><a href="#graf">Graf skema</a></li>
     <li><a href="#metode">Tiga metode</a></li>
+    <li><a href="#graf">Graf skema</a></li>
     <li><a href="#fewshot">Few-shot</a></li>
     <li><a href="#prompt">Prompt</a></li>
-    <li><a href="#model">Model &amp; konfigurasi</a></li>
-    <li><a href="#protokol">Protokol eksperimen</a></li>
+    <li><a href="#model">Model</a></li>
     <li><a href="#metrik">Metrik</a></li>
-    <li><a href="#dimensi">6 dimensi analisis</a></li>
+    <li><a href="#protokol">Protokol eksperimen</a></li>
+    <li><a href="#ablation">Ablation study</a></li>
+    <li><a href="#dimensi">Dimensi analisis</a></li>
     <li><a href="#hasil">Hasil ringkas</a></li>
     <li><a href="#demo">Web demo</a></li>
     <li><a href="#istilah">Istilah &amp; referensi</a></li>
   </ol>
+  <a class="other" href="hasil_eksperimen.html" style="display:block;margin-top:18px;font-size:13px">Halaman hasil eksperimen →</a>
   <button class="theme-btn" id="themeBtn" type="button">Ganti tema</button>
 </nav>
 
@@ -280,7 +297,7 @@ footer{padding:36px 0 0;color:var(--muted);font-size:13px}
   <div class="eyebrow">Skripsi · Text-to-SQL · Spider</div>
   <h1>Graph-Based Retrieval-Augmented Generation untuk Text-to-SQL</h1>
   <p class="lead">Text-to-SQL mengubah pertanyaan bahasa alami seperti <em>"Berapa penyanyi yang berasal dari Prancis?"</em> menjadi query SQL yang bisa dijalankan di database. Model bahasa (LLM) butuh tahu struktur database (tabel, kolom, relasi) untuk melakukannya. Masalahnya, mengirim <b>seluruh</b> skema ke LLM itu mahal dalam token, sementara mengirim terlalu sedikit membuat SQL salah.</p>
-  <p class="lead">Penelitian ini menguji apakah <b>GraphRAG</b>, yaitu retrieval skema yang memanfaatkan graf relasi antar tabel/kolom, bisa memangkas token yang dikirim ke LLM tanpa banyak mengorbankan akurasi. GraphRAG dibandingkan dengan <b>DAIL-SQL</b>, metode state of the art yang selalu mengirim seluruh skema.</p>
+  <p class="lead">Penelitian ini menguji apakah <b>GraphRAG</b>, yaitu cara memilih bagian skema yang relevan dengan bantuan graf hubungan antar tabel dan kolom, bisa memangkas token yang dikirim ke LLM tanpa banyak mengorbankan akurasi. GraphRAG dibandingkan dengan <b>DAIL-SQL</b>, metode state of the art yang selalu mengirim seluruh skema.</p>
   <div class="hero-tags">
     <span class="tag"><span class="dot" style="background:var(--dail)"></span>DAIL-SQL · baseline (seluruh skema)</span>
     <span class="tag"><span class="dot" style="background:var(--one)"></span>GraphRAG 1-Stage · pilih tabel</span>
@@ -289,10 +306,10 @@ footer{padding:36px 0 0;color:var(--muted);font-size:13px}
   <div class="stats">
     <div class="stat"><b>1.034</b><span>pertanyaan uji (Spider dev)</span></div>
     <div class="stat"><b>20</b><span>database uji, semua SQLite</span></div>
-    <div class="stat"><b>7.000</b><span>kandidat contoh few-shot (yang dipakai per soal: k = 0 atau 9)</span></div>
+    <div class="stat"><b>7.000</b><span>contoh soal yang bisa dipilih sebagai few-shot (per soal dipakai 0 atau 9 contoh)</span></div>
     <div class="stat"><b>3</b><span>metode dibandingkan</span></div>
     <div class="stat"><b>3B · 7B · 14B</b><span>ukuran LLM Qwen2.5-Coder</span></div>
-    <div class="stat"><b>7</b><span>metrik + 6 dimensi analisis</span></div>
+    <div class="stat"><b>7</b><span>metrik + 7 dimensi analisis</span></div>
   </div>
   <h3>Rumusan masalah</h3>
   <div class="grid2">
@@ -313,7 +330,7 @@ footer{padding:36px 0 0;color:var(--muted);font-size:13px}
 <section id="alur">
   <div class="eyebrow">Gambaran menyeluruh</div>
   <h2>Alur besar penelitian</h2>
-  <p>Diagram di bawah memuat seluruh alur, dari data mentah sampai kesimpulan. <b>Klik kotak mana pun</b> untuk melihat penjelasannya. Tiga kotak berwarna di baris ketiga adalah tiga metode yang dibandingkan; sisanya dipakai bersama oleh ketiganya supaya perbandingannya adil (<i>apple-to-apple</i>).</p>
+  <p>Diagram di bawah memuat seluruh alur, dari data awal sampai kesimpulan. <b>Klik kotak mana pun</b> untuk melihat penjelasannya. Tiga kotak berwarna di baris ketiga adalah tiga metode yang dibandingkan; sisanya dipakai bersama oleh ketiganya supaya perbandingannya adil (<i>apple-to-apple</i>).</p>
   <div class="flow-wrap">
   <svg viewBox="0 0 1000 690" role="img" aria-label="Diagram alur penelitian" id="flowSvg">
     <defs>
@@ -355,25 +372,25 @@ footer{padding:36px 0 0;color:var(--muted);font-size:13px}
     <text x="410" y="425" class="lane-label" style="font-size:10px;fill:var(--dail)">DAIL: pass 1 → skeleton SQL → pass 2</text>
 
     <g class="fnode" data-k="tables" transform="translate(140,50)"><rect width="180" height="55" rx="10"/><text x="14" y="24">tables.json</text><text class="s" x="14" y="42">skema semua database</text></g>
-    <g class="fnode" data-k="train" transform="translate(350,50)"><rect width="180" height="55" rx="10"/><text x="14" y="24">train_spider.json</text><text class="s" x="14" y="42">7.000 pasangan tanya–SQL</text></g>
-    <g class="fnode" data-k="dev" transform="translate(560,50)"><rect width="180" height="55" rx="10"/><text x="14" y="24">dev.json</text><text class="s" x="14" y="42">1.034 pertanyaan uji + gold SQL</text></g>
-    <g class="fnode" data-k="sqlite" transform="translate(770,50)"><rect width="180" height="55" rx="10"/><text x="14" y="24">Database SQLite</text><text class="s" x="14" y="42">file .sqlite per db_id</text></g>
+    <g class="fnode" data-k="train" transform="translate(350,50)"><rect width="180" height="55" rx="10"/><text x="14" y="24">train_spider.json</text><text class="s" x="14" y="42">7.000 contoh soal + SQL</text></g>
+    <g class="fnode" data-k="dev" transform="translate(560,50)"><rect width="180" height="55" rx="10"/><text x="14" y="24">dev.json</text><text class="s" x="14" y="42">1.034 soal uji + SQL jawaban</text></g>
+    <g class="fnode" data-k="sqlite" transform="translate(770,50)"><rect width="180" height="55" rx="10"/><text x="14" y="24">Database SQLite</text><text class="s" x="14" y="42">satu file per database</text></g>
 
-    <g class="fnode" data-k="graph" transform="translate(140,150)"><rect width="180" height="70" rx="10"/><text x="14" y="26">Graf skema + indeks</text><text class="s" x="14" y="44">NetworkX · embedding</text><text class="s" x="14" y="59">BGE-M3 nama tabel/kolom</text></g>
-    <g class="fnode" data-k="skeleton" transform="translate(350,150)"><rect width="180" height="70" rx="10"/><text x="14" y="26">Indeks few-shot</text><text class="s" x="14" y="44">masking skeleton (spaCy)</text><text class="s" x="14" y="59">→ embedding BGE-M3</text></g>
-    <g class="fnode" data-k="dailprep" transform="translate(560,150)"><rect width="180" height="70" rx="10"/><text x="14" y="26">Preprocessing DAIL</text><text class="s" x="14" y="44">schema linking CoreNLP</text><text class="s" x="14" y="59">+ indeks mpnet</text></g>
-    <g class="fnode" data-k="values" transform="translate(770,150)"><rect width="180" height="70" rx="10"/><text x="14" y="26">Indeks nilai sel</text><text class="s" x="14" y="44">untuk value linking</text><text class="s" x="14" y="59">(2-Stage saja)</text></g>
+    <g class="fnode" data-k="graph" transform="translate(140,150)"><rect width="180" height="70" rx="10"/><text x="14" y="26">Graf skema + indeks</text><text class="s" x="14" y="44">graf NetworkX</text><text class="s" x="14" y="59">+ embedding nama tabel/kolom</text></g>
+    <g class="fnode" data-k="skeleton" transform="translate(350,150)"><rect width="180" height="70" rx="10"/><text x="14" y="26">Indeks few-shot</text><text class="s" x="14" y="44">kata topik → [MASK] (spaCy)</text><text class="s" x="14" y="59">→ embedding BGE-M3</text></g>
+    <g class="fnode" data-k="dailprep" transform="translate(560,150)"><rect width="180" height="70" rx="10"/><text x="14" y="26">Preprocessing DAIL</text><text class="s" x="14" y="44">tandai nama tabel/kolom</text><text class="s" x="14" y="59">+ embedding mpnet</text></g>
+    <g class="fnode" data-k="values" transform="translate(770,150)"><rect width="180" height="70" rx="10"/><text x="14" y="26">Indeks isi kolom teks</text><text class="s" x="14" y="44">untuk value linking</text><text class="s" x="14" y="59">(2-Stage saja)</text></g>
 
-    <g class="fnode dail" data-k="m_dail" transform="translate(140,300)"><rect width="250" height="85" rx="12"/><text x="16" y="28">DAIL-SQL</text><text class="s" x="16" y="48">seluruh skema DB · tanpa retrieval</text><text class="s" x="16" y="65">few-shot 2 pass · k = 9 · mpnet</text></g>
+    <g class="fnode dail" data-k="m_dail" transform="translate(140,300)"><rect width="250" height="85" rx="12"/><text x="16" y="28">DAIL-SQL</text><text class="s" x="16" y="48">kirim seluruh skema database</text><text class="s" x="16" y="65">9 contoh · LLM dipanggil 2 kali</text></g>
     <g class="fnode one" data-k="m_one" transform="translate(420,300)"><rect width="250" height="85" rx="12"/><text x="16" y="28">GraphRAG 1-Stage</text><text class="s" x="16" y="48">pilih TABEL (T ≥ 0,65)</text><text class="s" x="16" y="65">+ table path tracing via FK</text></g>
     <g class="fnode two" data-k="m_two" transform="translate(700,300)"><rect width="250" height="85" rx="12"/><text x="16" y="28">GraphRAG 2-Stage</text><text class="s" x="16" y="48">pilih tabel (0,60) → KOLOM (0,70)</text><text class="s" x="16" y="65">+ value linking + graph traversal</text></g>
 
     <g class="fnode" data-k="prompt" transform="translate(140,440)"><rect width="250" height="70" rx="10"/><text x="16" y="28">Prompt builder</text><text class="s" x="16" y="47">skema (DDL) + contoh + pertanyaan</text></g>
     <g class="fnode" data-k="llm" transform="translate(420,440)"><rect width="250" height="70" rx="10"/><text x="16" y="28">LLM Qwen2.5-Coder</text><text class="s" x="16" y="47">3B / 7B / 14B · 4-bit NF4 · greedy</text></g>
-    <g class="fnode" data-k="cleaner" transform="translate(700,440)"><rect width="250" height="70" rx="10"/><text x="16" y="28">SQL cleaner</text><text class="s" x="16" y="47">rapikan output → SQL SQLite</text></g>
+    <g class="fnode" data-k="cleaner" transform="translate(700,440)"><rect width="250" height="70" rx="10"/><text x="16" y="28">SQL cleaner</text><text class="s" x="16" y="47">rapikan jawaban LLM jadi SQL</text></g>
 
     <g class="fnode" data-k="metrics" transform="translate(140,580)"><rect width="250" height="70" rx="10"/><text x="16" y="28">Eksekusi &amp; 7 metrik</text><text class="s" x="16" y="47">SLA · ESM · EX · CM · T · TEP · QVT</text></g>
-    <g class="fnode" data-k="dims" transform="translate(420,580)"><rect width="250" height="70" rx="10"/><text x="16" y="28">6 dimensi analisis</text><text class="s" x="16" y="47">efisiensi → … → ablation</text></g>
+    <g class="fnode" data-k="dims" transform="translate(420,580)"><rect width="250" height="70" rx="10"/><text x="16" y="28">7 dimensi analisis</text><text class="s" x="16" y="47">efisiensi → … → latensi</text></g>
     <g class="fnode" data-k="concl" transform="translate(700,580)"><rect width="250" height="70" rx="10"/><text x="16" y="28">Kesimpulan trade-off</text><text class="s" x="16" y="47">token vs akurasi, per model &amp; k</text></g>
   </svg>
   </div>
@@ -396,11 +413,11 @@ footer{padding:36px 0 0;color:var(--muted);font-size:13px}
       <table>
         <tr><th>File</th><th>Isi</th><th>Dipakai untuk</th></tr>
         <tr><td class="mono">tables.json</td><td>Nama tabel/kolom (asli dan versi natural), tipe, primary key, foreign key</td><td>Graf skema, embedding, DDL</td></tr>
-        <tr><td class="mono">train_spider.json</td><td>7.000 pertanyaan + SQL, 140 database</td><td>Pool contoh few-shot GraphRAG</td></tr>
-        <tr><td class="mono">train_others.json</td><td>1.659 pertanyaan dari 6 database lain</td><td>Pool tambahan DAIL-SQL (total 8.659)</td></tr>
+        <tr><td class="mono">train_spider.json</td><td>7.000 pertanyaan + SQL, 140 database</td><td>Bank contoh few-shot GraphRAG</td></tr>
+        <tr><td class="mono">train_others.json</td><td>1.659 pertanyaan dari 6 database lain</td><td>Contoh tambahan khusus DAIL-SQL (total 8.659)</td></tr>
         <tr><td class="mono">dev.json</td><td>1.034 pertanyaan, 20 database</td><td>Set uji semua metode</td></tr>
-        <tr><td class="mono">dev_gold.sql</td><td>Gold SQL per pertanyaan dev</td><td>ESM, EX, CM, SLA</td></tr>
-        <tr><td class="mono">database/*.sqlite</td><td>Isi tabel sungguhan</td><td>Eksekusi SQL (EX), value linking</td></tr>
+        <tr><td class="mono">dev_gold.sql</td><td>SQL jawaban yang benar (gold SQL) untuk tiap pertanyaan dev</td><td>ESM, EX, CM, SLA</td></tr>
+        <tr><td class="mono">database/*.sqlite</td><td>Isi tabel yang sebenarnya</td><td>Eksekusi SQL (EX), value linking</td></tr>
       </table>
       </div>
     </div>
@@ -412,15 +429,129 @@ footer{padding:36px 0 0;color:var(--muted);font-size:13px}
   </div>
 
   <h3>Jenis SQL: SQLite</h3>
-  <p>Semua database Spider berbentuk file <b>SQLite</b>, jadi dialek SQL yang dipakai di seluruh penelitian adalah SQLite. Prompt meminta LLM menulis <em>"a valid SQLite query"</em>, SQL dieksekusi dengan SQLite untuk menghitung Execution Accuracy, dan SQL cleaner membuang sintaks dialek lain yang kadang ditulis LLM (<code class="i">NULLS LAST</code>, <code class="i">ILIKE</code>, cast <code class="i">::text</code> ala PostgreSQL). Eksekusi bersifat read-only.</p>
+  <p>Semua database Spider berbentuk file <b>SQLite</b>, jadi dialek SQL yang dipakai di seluruh penelitian adalah SQLite. Prompt meminta LLM menulis <em>"a valid SQLite query"</em>, SQL dieksekusi dengan SQLite untuk menghitung Execution Accuracy, dan SQL cleaner membuang sintaks dialek lain yang kadang ditulis LLM (<code class="i">NULLS LAST</code>, <code class="i">ILIKE</code>, cast <code class="i">::text</code> ala PostgreSQL). SQL hanya membaca data (read-only); isi database tidak pernah diubah.</p>
 
   <h3>Cara pengambilan data uji</h3>
   <ul class="clean">
     <li><b>Run final:</b> seluruh 1.034 pertanyaan dev dipakai, untuk ketiga metode dan ketiga model. Setiap pertanyaan punya ID tetap (<code class="i">dev_0001</code>, …), jadi hasil ketiga metode bisa dibandingkan per pertanyaan.</li>
-    <li><b>Trial threshold:</b> sampel 20% (207 pertanyaan) yang diambil <i>stratified</i> per tingkat kesulitan dengan seed tetap 42, supaya proporsi easy/medium/hard/extra sama dengan dev penuh. Satu sampler dipakai oleh semua script dan notebook.</li>
-    <li><b>Tidak ada kebocoran:</b> contoh few-shot hanya diambil dari train. Database train dan dev di Spider sengaja tidak beririsan (0 <code class="i">db_id</code> yang sama), jadi model tidak pernah melihat database uji di contohnya.</li>
+    <li><b>Trial preprocessing, trial threshold, dan ablation few-shot:</b> sampel <b>51% (527 pertanyaan)</b>, diambil <i>stratified</i> per tingkat kesulitan dengan seed tetap 42, supaya proporsi easy/medium/hard/extra sama dengan dev penuh. Ketiganya memakai 527 pertanyaan yang sama, karena satu sampler dipakai oleh semua script dan notebook. Alasan dan cara menghitung 51% dijelaskan di <a href="#ablation">Ablation study</a>.</li>
+    <li><b>Tidak ada kebocoran:</b> contoh few-shot hanya diambil dari train. Database train dan dev di Spider sengaja dibuat berbeda (tidak ada satu pun database yang sama), jadi model tidak pernah melihat database uji di contohnya.</li>
     <li><b>Test set Spider tidak dipakai.</b> Evaluasi memakai dev set, seperti umumnya penelitian yang memakai evaluator resmi Spider secara lokal.</li>
   </ul>
+
+</section>
+
+<!-- ================= METODE ================= -->
+<section id="metode">
+  <div class="eyebrow">Inti perbandingan</div>
+  <h2>Tiga metode: DAIL-SQL, GraphRAG 1-Stage, GraphRAG 2-Stage</h2>
+  <p>Ketiganya memakai LLM yang sama, decoding yang sama, set uji yang sama, dan fungsi evaluasi yang sama. Yang berbeda hanya <b>apa yang dikirim ke LLM</b>: seberapa banyak skema, dan contoh few-shot yang mana.</p>
+  <div class="tabs" role="tablist" data-group="method">
+    <button class="tab" role="tab" aria-selected="true" data-target="mt-dail" type="button"><span class="dot" style="background:var(--dail)"></span>DAIL-SQL</button>
+    <button class="tab" role="tab" aria-selected="false" data-target="mt-one" type="button"><span class="dot" style="background:var(--one)"></span>GraphRAG 1-Stage</button>
+    <button class="tab" role="tab" aria-selected="false" data-target="mt-two" type="button"><span class="dot" style="background:var(--two)"></span>GraphRAG 2-Stage</button>
+    <button class="tab" role="tab" aria-selected="false" data-target="mt-cmp" type="button">Tabel perbandingan</button>
+  </div>
+
+  <div class="tabpanel" id="mt-dail">
+    <div class="grid2">
+      <div class="card">
+        <div class="method-head"><span class="pill dail">Baseline skripsi</span><span class="pill">Gao et al., 2023</span></div>
+        <p class="small">DAIL-SQL adalah metode prompt engineering state of the art di Spider. Metode ini <b>tidak memangkas skema</b>: seluruh database selalu dikirim. Kekuatannya ada pada cara memilih contoh few-shot (<i>DAIL Selection</i>) dan menyusunnya di prompt (<i>DAIL Organization</i>). Kode asli DAIL dari GitHub dipakai tanpa diubah; yang diganti hanya LLM-nya (GPT-4 → Qwen) supaya sebanding.</p>
+        <dl class="kv">
+          <dt>Skema</dt><dd>Seluruh DB (CREATE TABLE dari sqlite_master)</dd>
+          <dt>Panggilan LLM</dt><dd>2 per pertanyaan (pass 1 + pass 2)</dd>
+          <dt>Few-shot</dt><dd>k = 9 (konfigurasi asli); juga dijalankan k = 0</dd>
+          <dt>Embedding pemilih contoh</dt><dd>all-mpnet-base-v2, jarak Euclidean</dd>
+          <dt>Bank contoh</dt><dd>train_spider + train_others (8.659)</dd>
+        </dl>
+      </div>
+      <div class="card">
+        <ol class="steps m-dail">
+          <li data-n="0"><b>Preprocessing (sekali)</b><span>Kata di pertanyaan yang cocok dengan nama tabel/kolom atau dengan isi database ditandai (schema linking ala RAT-SQL, memakai Stanford CoreNLP).</span></li>
+          <li data-n="1"><b>Question masking</b><span>"How many singers are from France?" → "How many &lt;mask&gt; are from &lt;unk&gt;?"</span></li>
+          <li data-n="2"><b>Pass 1: pilih 9 contoh</b><span>Pertanyaan yang sudah di-mask diubah jadi embedding mpnet, lalu diambil 9 contoh train yang paling mirip.</span></li>
+          <li data-n="3"><b>LLM → SQL awal</b><span>Prompt pass 1 dikirim ke Qwen, menghasilkan SQL sementara.</span></li>
+          <li data-n="4"><b>Skeleton SQL awal</b><span>Mis. <code class="i">select count ( _ ) from _ where _</code>.</span></li>
+          <li data-n="5"><b>Pass 2: DAIL Selection</b><span>Contoh diurutkan lagi menurut kemiripan pertanyaan, tetapi contoh yang pola SQL-nya (skeleton SQL) mirip dengan SQL awal didahulukan (Jaccard ≥ 0,85).</span></li>
+          <li data-n="6"><b>LLM → SQL final</b><span>Prompt pass 2 (9 contoh + seluruh skema) → Qwen → cleaner DAIL.</span></li>
+        </ol>
+      </div>
+    </div>
+  </div>
+
+  <div class="tabpanel" id="mt-one" hidden>
+    <div class="grid2">
+      <div class="card">
+        <div class="method-head"><span class="pill one">Metode peneliti</span><span class="pill">table-level retrieval</span></div>
+        <p class="small">GraphRAG 1-Stage memilih <b>tabel</b> yang relevan, lalu mengirim <b>semua kolom</b> dari tabel terpilih. Graf tabel dipakai untuk menambahkan tabel penghubung yang dibutuhkan untuk JOIN. Cara ini lebih hati-hati daripada 2-Stage: kecil kemungkinan ada kolom penting yang tertinggal, tetapi token yang dihemat juga lebih sedikit.</p>
+        <dl class="kv">
+          <dt>Skema</dt><dd>Tabel terpilih, semua kolomnya</dd>
+          <dt>Threshold tabel</dt><dd>T = 0,65 (cosine)</dd>
+          <dt>Panggilan LLM</dt><dd>1 per pertanyaan</dd>
+          <dt>Few-shot</dt><dd>k = 0 (run utama), juga k = 9</dd>
+          <dt>Embedding</dt><dd>BAAI/bge-m3</dd>
+        </dl>
+      </div>
+      <div class="card">
+        <ol class="steps m-one">
+          <li data-n="1"><b>Pecah pertanyaan jadi potongan kata (n-gram)</b><span>Potongan 1 kata dan 2 kata (max_ngram = 2). Potongan yang diawali atau diakhiri kata umum seperti "of" dan "the" (stopword) dibuang, disebut mode <code class="i">edge</code>: "number of singers" tetap, "of singers" dibuang.</span></li>
+          <li data-n="2"><b>Skor tiap tabel</b><span>Setiap potongan kata dibandingkan dengan nama tabel (versi yang mudah dibaca, mis. "singer in concert") lewat embedding BGE-M3. Skor tabel = kemiripan (cosine) tertinggi dari semua potongan.</span></li>
+          <li data-n="3"><b>Pilih tabel ≥ 0,65</b><span>Tanpa batas jumlah tabel; hanya threshold yang menentukan.</span></li>
+          <li data-n="4"><b>Table path tracing</b><span>Dicari <i>shortest path</i> (jalur terpendek) antar tabel terpilih di graf tabel, dengan edge = FK. Tabel yang dilewati jalur itu ikut dikirim, karena dibutuhkan untuk JOIN.</span></li>
+          <li data-n="5"><b>Bangun DDL</b><span>CREATE TABLE lengkap, semua kolom tabel terpilih, dengan FOREIGN KEY.</span></li>
+          <li data-n="6"><b>Few-shot + prompt + LLM</b><span>Sama persis dengan 2-Stage (lihat bagian Few-shot dan Prompt).</span></li>
+        </ol>
+      </div>
+    </div>
+  </div>
+
+  <div class="tabpanel" id="mt-two" hidden>
+    <div class="grid2">
+      <div class="card">
+        <div class="method-head"><span class="pill two">Metode peneliti</span><span class="pill">column-level retrieval + graph traversal</span></div>
+        <p class="small">GraphRAG 2-Stage menyaring lebih halus: pertama tabel, lalu <b>kolom</b> di dalam tabel kandidat. Kolom terpilih menjadi <i>anchor</i> (titik awal) di graf kolom, lalu <i>graph traversal</i> mencari shortest path (jalur terpendek) antar anchor dan menambahkan kolom yang dibutuhkan untuk JOIN. Hasilnya skema paling ringkas di antara ketiga metode.</p>
+        <dl class="kv">
+          <dt>Skema</dt><dd>Kolom terpilih + kolom JOIN di jalur</dd>
+          <dt>Threshold</dt><dd>Tabel T = 0,60 · Kolom K = 0,70</dd>
+          <dt>Panggilan LLM</dt><dd>1 per pertanyaan</dd>
+          <dt>Few-shot</dt><dd>k = 0 (run utama), juga k = 9</dd>
+          <dt>Embedding</dt><dd>BAAI/bge-m3</dd>
+        </dl>
+      </div>
+      <div class="card">
+        <ol class="steps m-two">
+          <li data-n="1"><b>n-gram</b><span>Sama dengan 1-Stage (potongan 1–2 kata, stopword mode edge).</span></li>
+          <li data-n="2"><b>Stage 1: tabel kandidat</b><span>Skor = kemiripan tertinggi antara potongan kata dan nama tabel; ambil tabel dengan skor ≥ 0,60.</span></li>
+          <li data-n="3"><b>Stage 2: kolom</b><span>Hanya kolom di tabel kandidat. Yang dibandingkan hanya nama kolomnya (versi yang mudah dibaca, mis. "song release year"). Simpan kolom ≥ 0,70; kalau tidak ada yang lolos, ambil 1 kolom terbaik supaya skema tidak kosong.</span></li>
+          <li data-n="4"><b>Value linking</b><span>Kalau ada potongan kata yang <i>persis</i> sama dengan isi kolom teks di database (mis. "France" di <code class="i">singer.Country</code>), kolom itu ikut dipilih sebagai anchor. Maksimal 5 kolom; angka tidak dicocokkan.</span></li>
+          <li data-n="5"><b>Graph traversal</b><span>Menelusuri graf: dicari shortest path (jalur terpendek) untuk setiap pasangan anchor di graf kolom. Mode <code class="i">fk_only</code>: dari jalur itu, yang ditambahkan hanya kolom JOIN, yaitu kedua ujung edge <code class="i">foreign_key</code>.</span></li>
+          <li data-n="6"><b>Bangun DDL</b><span>CREATE TABLE hanya berisi kolom terpilih, plus anotasi FOREIGN KEY.</span></li>
+          <li data-n="7"><b>Few-shot + prompt + LLM</b><span>Sama dengan 1-Stage.</span></li>
+        </ol>
+      </div>
+    </div>
+  </div>
+
+  <div class="tabpanel" id="mt-cmp" hidden>
+    <div class="tbl-wrap">
+    <table>
+      <tr><th>Aspek</th><th style="color:var(--dail)">DAIL-SQL</th><th style="color:var(--one)">GraphRAG 1-Stage</th><th style="color:var(--two)">GraphRAG 2-Stage</th></tr>
+      <tr><td>Granularitas skema</td><td>Seluruh database</td><td>Tabel</td><td>Kolom</td></tr>
+      <tr><td>Seleksi skema</td><td>Tidak ada</td><td>n-gram × nama tabel, T ≥ 0,65</td><td>Tabel ≥ 0,60 → kolom ≥ 0,70, + value linking</td></tr>
+      <tr><td>Graf</td><td>Tidak dipakai</td><td>Graf tabel (node = tabel, edge = FK)</td><td>Graf kolom (belongs_to_pk, foreign_key)</td></tr>
+      <tr><td>Cara menjamin JOIN</td><td>Semua FK ada di DDL</td><td>Shortest path antar tabel</td><td>Shortest path antar kolom, fk_only</td></tr>
+      <tr><td>Embedding</td><td>all-mpnet-base-v2 (few-shot)</td><td>BGE-M3 (skema + few-shot)</td><td>BGE-M3 (skema + few-shot)</td></tr>
+      <tr><td>Seleksi few-shot</td><td>Pertanyaan yang di-mask + pola SQL awal (Jaccard ≥ 0,85), 2 pass</td><td>Skeleton pertanyaan (masking spaCy), cosine</td><td>Sama dengan 1-Stage</td></tr>
+      <tr><td>Bank contoh</td><td>8.659 (train_spider + train_others)</td><td>7.000 (train_spider)</td><td>7.000 (train_spider)</td></tr>
+      <tr><td>k few-shot</td><td>9 (asli); 0 sebagai pembanding</td><td>0 (utama); 9 sebagai pembanding</td><td>0 (utama); 9 sebagai pembanding</td></tr>
+      <tr><td>Format contoh</td><td><code class="i">/* Answer the following: … */</code> + SQL</td><td><code class="i">-- Q:</code> / <code class="i">-- A:</code></td><td>Sama dengan 1-Stage</td></tr>
+      <tr><td>Panggilan LLM</td><td>2 (token dua pass dijumlahkan)</td><td>1</td><td>1</td></tr>
+      <tr><td>Rata-rata kolom di prompt (7B)</td><td>Semua kolom DB</td><td>15,9</td><td>7,4</td></tr>
+    </table>
+    </div>
+    <div class="callout warn"><b>Perbedaan yang sengaja dibiarkan.</b> DAIL-SQL dipakai dengan konfigurasi terbaiknya sendiri (k = 9, mpnet, bank 8.659 contoh), sedangkan GraphRAG dengan konfigurasi terbaik dari trial dan ablation penelitian ini. Jadi yang dibandingkan adalah <i>best config vs best config</i>. Untuk menyamakan jumlah contoh, dibuat juga perbandingan K0 vs K0 dan K9 vs K9.</div>
+  </div>
 </section>
 
 <!-- ================= GRAF ================= -->
@@ -432,18 +563,18 @@ footer{padding:36px 0 0;color:var(--muted);font-size:13px}
     <div class="card">
       <h4 style="margin-top:0"><span class="pill two">2-Stage</span> Graf kolom</h4>
       <ul class="clean small" style="margin:0">
-        <li><b>Node</b> = satu kolom, ID unik <code class="i">database.tabel.kolom</code>. Atribut: database, tabel, kolom, tipe, apakah primary key.</li>
-        <li><b>Edge <code class="i">belongs_to_pk</code></b>: kolom non-PK → PK di tabel yang sama.</li>
-        <li><b>Edge <code class="i">foreign_key</code></b>: kolom FK → kolom PK di tabel lain (jalur JOIN).</li>
-        <li><b>Edge <code class="i">same_table</code></b>: hanya untuk tabel tanpa PK (tabel penghubung), supaya graf tidak terputus. Ditambahkan di salinan graf untuk traversal saja.</li>
+        <li><b>Node</b> (titik di graf) = satu kolom, ID unik <code class="i">database.tabel.kolom</code>. Atribut: database, tabel, kolom, tipe, apakah primary key.</li>
+        <li><b>Edge</b> (garis penghubung antar node) ada tiga jenis. <b><code class="i">belongs_to_pk</code></b>: kolom non-PK → PK di tabel yang sama.</li>
+        <li><b><code class="i">foreign_key</code></b>: kolom FK → kolom PK di tabel lain (jalur JOIN).</li>
+        <li><b><code class="i">same_table</code></b>: hanya untuk tabel tanpa PK (tabel penghubung), supaya graf tidak terputus. Ditambahkan di salinan graf untuk traversal saja.</li>
         <li>Total seluruh Spider: ±8.747 node kolom.</li>
       </ul>
     </div>
     <div class="card">
       <h4 style="margin-top:0"><span class="pill one">1-Stage</span> Graf tabel</h4>
       <ul class="clean small" style="margin:0">
-        <li><b>Node</b> = satu tabel.</li>
-        <li><b>Edge</b> = ada foreign key antara dua tabel.</li>
+        <li><b>Node</b> (titik) = satu tabel.</li>
+        <li><b>Edge</b> (garis) = ada foreign key antara dua tabel.</li>
         <li>Dipakai untuk <i>table path tracing</i>: kalau tabel A dan C terpilih tapi hanya terhubung lewat B, maka B ikut dikirim supaya JOIN bisa ditulis.</li>
         <li>DAIL-SQL tidak memakai graf. Seluruh tabel selalu dikirim, lengkap dengan FK-nya.</li>
       </ul>
@@ -488,137 +619,51 @@ footer{padding:36px 0 0;color:var(--muted);font-size:13px}
   <div class="tabpanel" id="ddl-two"><pre id="ddlTwo"></pre><p class="hint">Hanya anchor (<code class="i">Name</code>, <code class="i">Year</code>) dan kolom JOIN di jalur traversal yang dikirim, lengkap dengan anotasi FOREIGN KEY.</p></div>
 </section>
 
-<!-- ================= METODE ================= -->
-<section id="metode">
-  <div class="eyebrow">Inti perbandingan</div>
-  <h2>Tiga metode: DAIL-SQL, GraphRAG 1-Stage, GraphRAG 2-Stage</h2>
-  <p>Ketiganya memakai LLM yang sama, decoding yang sama, set uji yang sama, dan fungsi evaluasi yang sama. Yang berbeda hanya <b>apa yang dikirim ke LLM</b>: seberapa banyak skema, dan contoh few-shot yang mana.</p>
-  <div class="tabs" role="tablist" data-group="method">
-    <button class="tab" role="tab" aria-selected="true" data-target="mt-dail" type="button"><span class="dot" style="background:var(--dail)"></span>DAIL-SQL</button>
-    <button class="tab" role="tab" aria-selected="false" data-target="mt-one" type="button"><span class="dot" style="background:var(--one)"></span>GraphRAG 1-Stage</button>
-    <button class="tab" role="tab" aria-selected="false" data-target="mt-two" type="button"><span class="dot" style="background:var(--two)"></span>GraphRAG 2-Stage</button>
-    <button class="tab" role="tab" aria-selected="false" data-target="mt-cmp" type="button">Tabel perbandingan</button>
-  </div>
-
-  <div class="tabpanel" id="mt-dail">
-    <div class="grid2">
-      <div class="card">
-        <div class="method-head"><span class="pill dail">Baseline skripsi</span><span class="pill">Gao et al., 2023</span></div>
-        <p class="small">DAIL-SQL adalah metode prompt engineering state of the art di Spider. Metode ini <b>tidak memangkas skema</b>: seluruh database selalu dikirim. Kekuatannya ada pada cara memilih contoh few-shot (<i>DAIL Selection</i>) dan menyusunnya di prompt (<i>DAIL Organization</i>). Kode asli DAIL dari GitHub dipakai tanpa diubah; yang diganti hanya LLM-nya (GPT-4 → Qwen) supaya sebanding.</p>
-        <dl class="kv">
-          <dt>Skema</dt><dd>Seluruh DB (CREATE TABLE dari sqlite_master)</dd>
-          <dt>Panggilan LLM</dt><dd>2 per pertanyaan (pass 1 + pass 2)</dd>
-          <dt>Few-shot</dt><dd>k = 9 (konfigurasi asli); juga dijalankan k = 0</dd>
-          <dt>Embedding seleksi</dt><dd>all-mpnet-base-v2, jarak Euclidean</dd>
-          <dt>Pool contoh</dt><dd>train_spider + train_others (8.659)</dd>
-        </dl>
-      </div>
-      <div class="card">
-        <ol class="steps m-dail">
-          <li data-n="0"><b>Preprocessing (sekali)</b><span>Schema linking ala RAT-SQL dengan Stanford CoreNLP: token pertanyaan yang cocok dengan nama tabel/kolom atau nilai sel ditandai.</span></li>
-          <li data-n="1"><b>Question masking</b><span>"How many singers are from France?" → "How many &lt;mask&gt; are from &lt;unk&gt;?"</span></li>
-          <li data-n="2"><b>Pass 1: pilih 9 contoh</b><span>Embedding mpnet dari pertanyaan ter-mask, ambil 9 contoh train terdekat.</span></li>
-          <li data-n="3"><b>LLM → SQL awal</b><span>Prompt pass 1 dikirim ke Qwen, menghasilkan SQL sementara.</span></li>
-          <li data-n="4"><b>Skeleton SQL awal</b><span>Mis. <code class="i">select count ( _ ) from _ where _</code>.</span></li>
-          <li data-n="5"><b>Pass 2: DAIL Selection</b><span>Contoh diurutkan by kemiripan pertanyaan ter-mask, dan contoh yang skeleton SQL-nya mirip SQL awal (Jaccard ≥ 0,85) didahulukan.</span></li>
-          <li data-n="6"><b>LLM → SQL final</b><span>Prompt pass 2 (9 contoh + seluruh skema) → Qwen → cleaner DAIL.</span></li>
-        </ol>
-      </div>
-    </div>
-  </div>
-
-  <div class="tabpanel" id="mt-one" hidden>
-    <div class="grid2">
-      <div class="card">
-        <div class="method-head"><span class="pill one">Metode peneliti</span><span class="pill">table-level retrieval</span></div>
-        <p class="small">GraphRAG 1-Stage memilih <b>tabel</b> yang relevan, lalu mengirim <b>semua kolom</b> dari tabel terpilih. Graf tabel dipakai untuk menambahkan tabel penghubung yang dibutuhkan untuk JOIN. Pendekatannya lebih konservatif daripada 2-Stage: risiko kolom penting tertinggal kecil, tetapi token yang dihemat juga lebih sedikit.</p>
-        <dl class="kv">
-          <dt>Skema</dt><dd>Tabel terpilih, semua kolomnya</dd>
-          <dt>Threshold tabel</dt><dd>T = 0,65 (cosine)</dd>
-          <dt>Panggilan LLM</dt><dd>1 per pertanyaan</dd>
-          <dt>Few-shot</dt><dd>k = 0 (run utama), juga k = 9</dd>
-          <dt>Embedding</dt><dd>BAAI/bge-m3</dd>
-        </dl>
-      </div>
-      <div class="card">
-        <ol class="steps m-one">
-          <li data-n="1"><b>Pecah pertanyaan jadi n-gram</b><span>Unigram dan bigram (max_ngram = 2). Mode stopword <code class="i">edge</code>: n-gram yang diawali/diakhiri stopword dibuang ("number of singers" tetap, "of singers" dibuang).</span></li>
-          <li data-n="2"><b>Skor tiap tabel</b><span>Embedding BGE-M3 tiap n-gram dibandingkan dengan embedding nama tabel (nama natural Spider, mis. "singer in concert"). Skor tabel = cosine tertinggi dari semua n-gram.</span></li>
-          <li data-n="3"><b>Pilih tabel ≥ 0,65</b><span>Tanpa batas jumlah tabel; hanya threshold yang menentukan.</span></li>
-          <li data-n="4"><b>Table path tracing</b><span>Shortest path antar tabel terpilih di graf tabel (edge = FK). Tabel di jalur ikut dikirim.</span></li>
-          <li data-n="5"><b>Bangun DDL</b><span>CREATE TABLE lengkap, semua kolom tabel terpilih, dengan FOREIGN KEY.</span></li>
-          <li data-n="6"><b>Few-shot + prompt + LLM</b><span>Sama persis dengan 2-Stage (lihat bagian Few-shot dan Prompt).</span></li>
-        </ol>
-      </div>
-    </div>
-  </div>
-
-  <div class="tabpanel" id="mt-two" hidden>
-    <div class="grid2">
-      <div class="card">
-        <div class="method-head"><span class="pill two">Metode peneliti</span><span class="pill">column-level retrieval + graph traversal</span></div>
-        <p class="small">GraphRAG 2-Stage menyaring lebih halus: pertama tabel, lalu <b>kolom</b> di dalam tabel kandidat. Kolom terpilih menjadi <i>anchor</i> di graf kolom, dan traversal shortest path menambahkan kolom JOIN yang menghubungkan anchor. Hasilnya skema paling ringkas di antara ketiga metode.</p>
-        <dl class="kv">
-          <dt>Skema</dt><dd>Kolom terpilih + kolom JOIN di jalur</dd>
-          <dt>Threshold</dt><dd>Tabel T = 0,60 · Kolom K = 0,70</dd>
-          <dt>Panggilan LLM</dt><dd>1 per pertanyaan</dd>
-          <dt>Few-shot</dt><dd>k = 0 (run utama), juga k = 9</dd>
-          <dt>Embedding</dt><dd>BAAI/bge-m3</dd>
-        </dl>
-      </div>
-      <div class="card">
-        <ol class="steps m-two">
-          <li data-n="1"><b>n-gram</b><span>Sama dengan 1-Stage (uni+bigram, stopword edge).</span></li>
-          <li data-n="2"><b>Stage 1: tabel kandidat</b><span>Skor = cosine maksimum n-gram vs nama tabel; ambil tabel ≥ 0,60.</span></li>
-          <li data-n="3"><b>Stage 2: kolom</b><span>Hanya kolom di tabel kandidat. Teks embed = nama natural kolom saja (mis. "song release year"). Simpan kolom ≥ 0,70; kalau tidak ada yang lolos, ambil 1 kolom terbaik supaya skema tidak kosong.</span></li>
-          <li data-n="4"><b>Value linking</b><span>n-gram yang <i>persis</i> sama dengan nilai sel teks di database (mis. "France" di <code class="i">singer.Country</code>) menambahkan kolom itu sebagai anchor. Maksimal 5 kolom; nilai angka tidak dipakai.</span></li>
-          <li data-n="5"><b>Graph traversal</b><span>Shortest path untuk setiap pasangan anchor di graf kolom. Mode <code class="i">fk_only</code>: dari jalur itu hanya kedua ujung edge <code class="i">foreign_key</code> (kolom JOIN) yang ditambahkan.</span></li>
-          <li data-n="6"><b>Bangun DDL</b><span>CREATE TABLE hanya berisi kolom terpilih, plus anotasi FOREIGN KEY.</span></li>
-          <li data-n="7"><b>Few-shot + prompt + LLM</b><span>Sama dengan 1-Stage.</span></li>
-        </ol>
-      </div>
-    </div>
-  </div>
-
-  <div class="tabpanel" id="mt-cmp" hidden>
-    <div class="tbl-wrap">
-    <table>
-      <tr><th>Aspek</th><th style="color:var(--dail)">DAIL-SQL</th><th style="color:var(--one)">GraphRAG 1-Stage</th><th style="color:var(--two)">GraphRAG 2-Stage</th></tr>
-      <tr><td>Granularitas skema</td><td>Seluruh database</td><td>Tabel</td><td>Kolom</td></tr>
-      <tr><td>Seleksi skema</td><td>Tidak ada</td><td>n-gram × nama tabel, T ≥ 0,65</td><td>Tabel ≥ 0,60 → kolom ≥ 0,70, + value linking</td></tr>
-      <tr><td>Graf</td><td>Tidak dipakai</td><td>Graf tabel (node = tabel, edge = FK)</td><td>Graf kolom (belongs_to_pk, foreign_key)</td></tr>
-      <tr><td>Cara menjamin JOIN</td><td>Semua FK ada di DDL</td><td>Shortest path antar tabel</td><td>Shortest path antar kolom, fk_only</td></tr>
-      <tr><td>Embedding</td><td>all-mpnet-base-v2 (few-shot)</td><td>BGE-M3 (skema + few-shot)</td><td>BGE-M3 (skema + few-shot)</td></tr>
-      <tr><td>Seleksi few-shot</td><td>Pertanyaan ter-mask + skeleton SQL (Jaccard ≥ 0,85), 2 pass</td><td>Skeleton pertanyaan (masking spaCy), cosine</td><td>Sama dengan 1-Stage</td></tr>
-      <tr><td>Pool contoh</td><td>8.659 (train_spider + train_others)</td><td>7.000 (train_spider)</td><td>7.000 (train_spider)</td></tr>
-      <tr><td>k few-shot</td><td>9 (asli); 0 sebagai pembanding</td><td>0 (utama); 9 sebagai pembanding</td><td>0 (utama); 9 sebagai pembanding</td></tr>
-      <tr><td>Format contoh</td><td><code class="i">/* Answer the following: … */</code> + SQL</td><td><code class="i">-- Q:</code> / <code class="i">-- A:</code></td><td>Sama dengan 1-Stage</td></tr>
-      <tr><td>Panggilan LLM</td><td>2 (token dua pass dijumlahkan)</td><td>1</td><td>1</td></tr>
-      <tr><td>Rata-rata kolom di prompt (7B)</td><td>Semua kolom DB</td><td>15,9</td><td>7,4</td></tr>
-    </table>
-    </div>
-    <div class="callout warn"><b>Perbedaan yang sengaja dibiarkan.</b> DAIL-SQL dipakai dengan konfigurasi terbaiknya sendiri (k = 9, mpnet, pool 8.659 contoh), sedangkan GraphRAG dengan konfigurasi terbaik dari trial dan ablation penelitian ini. Jadi yang dibandingkan adalah <i>best config vs best config</i>. Untuk menyamakan jumlah contoh, dibuat juga perbandingan K0 vs K0 dan K9 vs K9.</div>
-  </div>
-</section>
-
 <!-- ================= FEWSHOT ================= -->
 <section id="fewshot">
   <div class="eyebrow">In-context learning</div>
   <h2>Few-shot: contoh apa yang diberikan ke LLM?</h2>
-  <p><b>Few-shot</b> artinya prompt diberi beberapa contoh pasangan pertanyaan–SQL dari data latih, supaya LLM meniru pola penulisan SQL yang benar. Jumlah contoh disebut <b>k</b>. Setiap contoh menambah token, jadi k besar berarti prompt lebih mahal.</p>
+  <p><b>Few-shot</b> artinya prompt diberi beberapa contoh soal dari data latih (pertanyaan beserta SQL jawabannya), supaya LLM meniru pola penulisan SQL yang benar. Jumlah contoh disebut <b>k</b>. Setiap contoh menambah token, jadi k besar berarti prompt lebih mahal.</p>
 
   <h3>GraphRAG (1-Stage dan 2-Stage): seleksi berdasarkan skeleton pertanyaan</h3>
-  <p>Kalau contoh dipilih dari kemiripan pertanyaan mentah, yang terpilih cenderung contoh dengan <i>topik</i> sama ("singer", "country"), bukan <i>struktur SQL</i> yang sama. Akibatnya LLM bisa ikut menyalin nama tabel dari contoh. Karena itu kata-kata domain di-mask dulu menjadi <code class="i">[MASK]</code> (de-semanticization, disederhanakan dari Guo et al., 2023). Yang tersisa hanya "kerangka niat" pertanyaan.</p>
+  <p>Kalau contoh dipilih dari kemiripan pertanyaan apa adanya, yang terpilih cenderung contoh dengan <i>topik</i> sama ("singer", "country"), bukan <i>struktur SQL</i> yang sama. Akibatnya LLM bisa ikut menyalin nama tabel dari contoh. Karena itu kata yang khas topik di-mask dulu menjadi <code class="i">[MASK]</code> (de-semanticization, disederhanakan dari Guo et al., 2023). Yang tersisa hanya pola pertanyaannya, mis. "Find the number of [MASK] in each [MASK]."</p>
+  <h3>Cara kerja skeleton masking</h3>
+  <p>Masking dikerjakan oleh <b>spaCy</b>, pustaka pengolah bahasa alami (model <code class="i">en_core_web_sm</code>). Untuk setiap kata di pertanyaan, spaCy memberi tiga informasi: <b>jenis kata</b> (POS: kata benda, kata kerja, kata sifat, angka, dan seterusnya), <b>bentuk dasar</b> (lemma, mis. "singers" → "singer", "performed" → "perform"), dan apakah kata itu bagian dari <b>entitas</b> (nama orang, tempat, tanggal, kebangsaan). Langkahnya:</p>
+  <ol class="steps">
+    <li data-n="1"><b>Kumpulkan kata skema</b><span>Semua nama tabel dan kolom di database soal itu dipecah per kata dan diambil bentuk dasarnya. Untuk <code class="i">concert_singer</code> isinya antara lain singer, concert, stadium, name, country, song, release, year, age, theme, capacity.</span></li>
+    <li data-n="2"><b>spaCy membaca pertanyaan</b><span>Setiap kata diberi jenis kata, bentuk dasar, dan label entitas.</span></li>
+    <li data-n="3"><b>Cek tiap kata dengan 4 aturan</b><span>Kata diganti <code class="i">[MASK]</code> kalau memenuhi salah satu aturan: (1) <b>angka</b>; (2) <b>nama atau nilai</b>, yaitu kata benda yang dikenali spaCy sebagai entitas, atau kata kebangsaan seperti "French" (label <code class="i">NORP</code>); (3) <b>kata skema</b>, yaitu kata benda, kata kerja, kata sifat, atau angka yang bentuk dasarnya ada di daftar langkah 1; (4) <b>teks di dalam tanda kutip</b>, mis. <code class="i">'Fail'</code> (tambahan di luar paper Guo et al.).</span></li>
+    <li data-n="4"><b>Lindungi kata penentu SQL</b><span>Aturan 1–3 tidak berlaku untuk kata yang menentukan bentuk SQL (daftarnya di kotak bawah), walaupun ada kolom yang namanya memakai kata itu.</span></li>
+    <li data-n="5"><b>Simpan skeleton</b><span>Dijalankan sekali di komputer lokal (<code class="i">src/skeleton/masking.py</code>) untuk 7.000 pertanyaan train dan 1.034 pertanyaan dev. Hasilnya disimpan di <code class="i">data/skeletons/</code>, jadi Kaggle tinggal membaca file tanpa perlu spaCy.</span></li>
+  </ol>
+
+  <h4>Contoh langkah demi langkah</h4>
+  <p>Pertanyaan dev (database <code class="i">concert_singer</code>): <i>"What are the names of the singers who performed in a concert in 2014?"</i></p>
+  <div class="tbl-wrap">
+  <table>
+    <tr><th>Kata</th><th>Dicek</th><th>Hasil</th></tr>
+    <tr><td>What, are, the, of, who, in, a</td><td>Kata fungsi (bukan kata benda, kerja, sifat, atau angka), jadi tidak ada aturan yang berlaku</td><td>tetap</td></tr>
+    <tr><td>names</td><td>Bentuk dasar "name" ada di kolom <code class="i">singer.Name</code> (aturan 3)</td><td><code class="i">[MASK]</code></td></tr>
+    <tr><td>singers</td><td>Bentuk dasar "singer" adalah nama tabel (aturan 3)</td><td><code class="i">[MASK]</code></td></tr>
+    <tr><td>performed</td><td>Kata kerja, tapi "perform" tidak ada di nama tabel/kolom mana pun</td><td>tetap</td></tr>
+    <tr><td>concert</td><td>Nama tabel (aturan 3)</td><td><code class="i">[MASK]</code></td></tr>
+    <tr><td>2014</td><td>Angka (aturan 1)</td><td><code class="i">[MASK]</code></td></tr>
+  </table>
+  </div>
+  <div class="formula" style="white-space:normal">What are the [MASK] of the [MASK] who performed in a [MASK] in [MASK]?</div>
+  <p>Skeleton ini kemudian dicocokkan dengan skeleton 7.000 pertanyaan train. Contoh yang terpilih adalah pertanyaan train berpola "What are the … of the … who … in …", yang biasanya juga memakai JOIN dan filter WHERE, walaupun topiknya bukan penyanyi.</p>
+  <p>Dua contoh lain menunjukkan batas aturannya:</p>
+  <ul class="clean">
+    <li><i>"Show the name and the release year of the song by the youngest singer."</i> → <code class="i">Show the [MASK] and the [MASK] [MASK] of the [MASK] by the youngest [MASK].</code> Kata "youngest" tetap karena bentuk dasarnya "young" tidak ada di nama kolom (kolomnya bernama Age). Pencocokan dilakukan kata per kata, tanpa sinonim. Kebetulan ini menguntungkan, karena "youngest" adalah petunjuk <code class="i">ORDER BY … LIMIT 1</code>.</li>
+    <li><i>"What is the total number of singers aged 30?"</i> → <code class="i">What is the total number of [MASK] [MASK] [MASK]?</code> Ini adalah tes di <code class="i">masking.py</code> yang sengaja menambahkan "total" dan "number" ke daftar kata skema. Keduanya tetap tidak di-mask karena termasuk kata penentu SQL. "aged" di-mask karena bentuk dasarnya "age" adalah nama kolom.</li>
+  </ul>
+  <p class="hint">Kedua skeleton contoh dev di atas diambil dari <code class="i">data/skeletons/dev.json</code>, hasil asli script masking.</p>
+
   <div class="grid2">
     <div class="card">
-      <h4 style="margin-top:0">Aturan masking (spaCy, dijalankan sekali)</h4>
-      <ol class="clean small" style="padding-left:18px">
-        <li>Angka (POS <code class="i">NUM</code> atau digit).</li>
-        <li>Nilai: kata benda di dalam entitas spaCy, atau kebangsaan (<code class="i">NORP</code>, mis. "French").</li>
-        <li>Kata isi yang lemma-nya sama dengan kata di nama tabel/kolom database pertanyaan itu sendiri.</li>
-        <li>Teks di dalam tanda kutip (<code class="i">'Fail'</code>). Tambahan di luar paper.</li>
-      </ol>
-      <p class="small">Kata penentu operator SQL seperti <i>highest, most, average, not, each</i> tidak pernah di-mask.</p>
+      <h4 style="margin-top:0">Kata penentu SQL yang tidak pernah di-mask</h4>
+      <p class="small" style="margin-top:0"><i>number, total, count, average, avg, sum, maximum, max, minimum, min, most, least, highest, lowest, largest, smallest, order, distinct, different, have, be</i>. Dicek pada kata aslinya dan bentuk dasarnya, jadi "highest" (bentuk dasar "high") juga terlindungi.</p>
+      <p class="small">Kenapa perlu: Spider punya kolom seperti <code class="i">Number_of_...</code>, <code class="i">Total</code>, dan <code class="i">Order_ID</code>, serta tabel seperti <code class="i">Has_Pet</code>. Bahkan <code class="i">concert_singer</code> sendiri punya kolom <code class="i">Highest</code>, <code class="i">Lowest</code>, dan <code class="i">Average</code> di tabel stadium. Tanpa daftar ini, aturan 3 akan menghapus kata-kata tersebut dari sekitar 13% pertanyaan, padahal kata itulah yang menentukan COUNT, SUM, ORDER BY, atau EXCEPT. Kata seperti <i>not</i> dan <i>each</i> tidak perlu masuk daftar karena memang tidak pernah kena aturan (bukan kata benda, kerja, atau sifat).</p>
     </div>
     <div class="card">
       <h4 style="margin-top:0">Cara retrieval</h4>
@@ -639,24 +684,15 @@ footer{padding:36px 0 0;color:var(--muted);font-size:13px}
   <div class="sk-list" id="skList"></div>
 
   <h3>DAIL-SQL: seleksi dua tahap</h3>
-  <p>DAIL memakai ide yang mirip tetapi lebih lengkap: pertanyaan di-mask berdasarkan hasil schema linking CoreNLP (<code class="i">&lt;mask&gt;</code> untuk nama skema, <code class="i">&lt;unk&gt;</code> untuk nilai), lalu dua kali memilih contoh. Pass 2 mendahulukan contoh yang <b>skeleton SQL</b>-nya mirip dengan SQL awal dari pass 1 (Jaccard ≥ 0,85). Contoh disajikan dalam format QA (pertanyaan + SQL, tanpa skema contoh).</p>
+  <p>DAIL memakai ide yang mirip tetapi lebih lengkap: pertanyaan di-mask berdasarkan hasil schema linking CoreNLP (<code class="i">&lt;mask&gt;</code> untuk nama skema, <code class="i">&lt;unk&gt;</code> untuk nilai), lalu dua kali memilih contoh. Pass 2 mendahulukan contoh yang <b>skeleton SQL</b>-nya mirip dengan SQL awal dari pass 1 (Jaccard ≥ 0,85). Contoh ditulis sebagai pertanyaan + SQL saja, tanpa skema database contohnya.</p>
 
-  <h3>Berapa jumlah contoh (k)?</h3>
-  <p>Ablation few-shot dijalankan di seluruh dev set dengan model 7B untuk k ∈ {0, 1, 3, 5}, memakai seleksi skeleton. Hasilnya: EX hampir tidak berubah antar k (selisih terbesar 1,7 pp), sementara token naik tajam karena setiap contoh menambah ±50 token prompt. Run utama GraphRAG memakai <b>k = 0</b>. Untuk perbandingan dengan DAIL yang aslinya k = 9, GraphRAG juga dijalankan dengan k = 9, dan DAIL dengan k = 0.</p>
-  <div class="chart" id="ablChart">
-    <div class="chart-title">Ablation few-shot k (Qwen2.5-Coder-7B, 1.034 pertanyaan dev)</div>
-    <div class="chart-sub">Kiri: Execution Accuracy (%). Kanan: token consumption T rata-rata per pertanyaan.</div>
-    <div class="ckey"><span><i style="background:var(--one)"></i>GraphRAG 1-Stage</span><span><i style="background:var(--two)"></i>GraphRAG 2-Stage</span></div>
-    <div class="grid2" id="ablSvgs"></div>
-    <p class="hint">Angka ablation berasal dari run ablation terpisah, jadi bisa sedikit berbeda dari run final di bagian Hasil.</p>
-  </div>
 </section>
 
 <!-- ================= PROMPT ================= -->
 <section id="prompt">
   <div class="eyebrow">Apa yang dibaca LLM</div>
   <h2>Bentuk prompt</h2>
-  <p>GraphRAG 1-Stage dan 2-Stage memakai template prompt yang sama persis; yang berbeda hanya isi bagian <code class="i">### Database Schema</code>. Template ini menggabungkan beberapa teknik prompting (instruksi tugas, representasi skema sebagai DDL, aturan alias, dan output SQL saja). Prompt dikirim mentah tanpa chat template, dan model melanjutkan teks setelah <code class="i">```sql</code>. Generasi berhenti di <code class="i">```</code> penutup.</p>
+  <p>GraphRAG 1-Stage dan 2-Stage memakai template prompt yang sama persis; yang berbeda hanya isi bagian <code class="i">### Database Schema</code>. Template ini menggabungkan beberapa teknik prompting (instruksi tugas, representasi skema sebagai DDL, aturan alias, dan output SQL saja). Prompt dikirim sebagai teks biasa (tanpa format chat), dan model tinggal melanjutkan teks setelah <code class="i">```sql</code>. Generasi berhenti di <code class="i">```</code> penutup.</p>
   <div class="tabs" role="tablist" data-group="prompt">
     <button class="tab" role="tab" aria-selected="true" data-target="pr-g" type="button"><span class="dot" style="background:var(--two)"></span>Prompt GraphRAG</button>
     <button class="tab" role="tab" aria-selected="false" data-target="pr-d" type="button"><span class="dot" style="background:var(--dail)"></span>Prompt DAIL-SQL</button>
@@ -708,12 +744,12 @@ SELECT            <span class="c">← LLM melanjutkan; berhenti di ";" atau "/*"
   </div>
 
   <h3>SQL cleaner</h3>
-  <p>Output mentah LLM dirapikan sebelum dievaluasi: buang markdown/backtick, ambil statement <code class="i">SELECT</code> pertama, potong penjelasan yang ditulis setelah SQL, buang sintaks non-SQLite (<code class="i">NULLS LAST</code>, <code class="i">ILIKE</code> → <code class="i">LIKE</code>, <code class="i">::text</code>), dan untuk query satu tabel hapus alias/prefiks tabel. DAIL memakai cleaner aslinya sendiri. Token output (T<sub>out</sub>) dihitung dari output <b>mentah</b>, sebelum dirapikan, karena itulah token yang benar-benar dihasilkan model.</p>
+  <p>Jawaban LLM dirapikan dulu sebelum dinilai: buang format markdown/backtick, ambil perintah <code class="i">SELECT</code> pertama, potong penjelasan yang ditulis setelah SQL, buang sintaks yang tidak dikenal SQLite (<code class="i">NULLS LAST</code>, <code class="i">ILIKE</code> → <code class="i">LIKE</code>, <code class="i">::text</code>), dan untuk query satu tabel hapus alias/prefiks tabel. DAIL memakai cleaner aslinya sendiri. Token output (T<sub>out</sub>) dihitung dari jawaban <b>sebelum dirapikan</b>, karena itulah token yang benar-benar dihasilkan model.</p>
 </section>
 
 <!-- ================= MODEL ================= -->
 <section id="model">
-  <div class="eyebrow">Model &amp; konfigurasi</div>
+  <div class="eyebrow">Model</div>
   <h2>Model yang dipakai dan pengaturannya</h2>
   <div class="grid3">
     <div class="card">
@@ -725,7 +761,7 @@ SELECT            <span class="c">← LLM melanjutkan; berhenti di ";" atau "/*"
         <div><b>7B</b><span>miliar parameter</span></div>
         <div><b>14B</b><span>miliar parameter</span></div>
       </div>
-      <p class="small">Dikuantisasi <b>4-bit NF4</b> (double quantization, compute float16) dengan BitsAndBytes supaya muat di GPU Kaggle T4 (16 GB).</p>
+      <p class="small">Dikuantisasi <b>4-bit NF4</b> supaya muat di GPU Kaggle T4 (16 GB). Cara kerjanya dijelaskan di <a href="#kuantisasi">Kuantisasi 4-bit NF4</a> di bawah.</p>
     </div>
     <div class="card">
       <div class="pill">Embedding · retrieval</div>
@@ -741,45 +777,100 @@ SELECT            <span class="c">← LLM melanjutkan; berhenti di ";" atau "/*"
     </div>
   </div>
 
-  <h3>Konfigurasi lengkap</h3>
+  <h3 id="kuantisasi">Kuantisasi 4-bit NF4</h3>
+  <p>LLM menyimpan pengetahuannya dalam miliaran angka yang disebut <b>bobot</b>. Bawaannya, setiap bobot disimpan dalam 16 bit (2 byte). Dengan ukuran itu, model 14B butuh sekitar 29 GB, padahal GPU T4 di Kaggle hanya punya 16 GB. <b>Kuantisasi</b> menyimpan setiap bobot dengan lebih sedikit bit. Di penelitian ini dipakai 4 bit dengan format <b>NF4</b> (NormalFloat4, Dettmers et al., 2023), lewat pustaka BitsAndBytes.</p>
   <div class="tbl-wrap">
   <table>
-    <tr><th>Parameter</th><th>Nilai</th><th>Berlaku untuk</th><th>Keterangan</th></tr>
-    <tr><td>Decoding</td><td class="mono">greedy, temperature 0</td><td>Semua</td><td>Deterministik, hasil bisa direproduksi</td></tr>
-    <tr><td>max_new_tokens</td><td class="mono">256</td><td>Semua</td><td>Batas panjang output (DAIL asli 200)</td></tr>
-    <tr><td>Stop string</td><td class="mono">```  /  ; /* ```</td><td>GraphRAG / DAIL</td><td>Berhenti saat blok SQL selesai, tidak membuang token</td></tr>
-    <tr><td>Kuantisasi</td><td class="mono">4-bit NF4, double quant</td><td>Semua</td><td>BitsAndBytes, compute float16</td></tr>
-    <tr><td>Seed</td><td class="mono">42</td><td>Semua</td><td>Sampling data trial</td></tr>
-    <tr><td>Threshold tabel</td><td class="mono">0,65</td><td>1-Stage</td><td>Dipilih di trial threshold</td></tr>
-    <tr><td>Threshold tabel (Stage 1)</td><td class="mono">0,60</td><td>2-Stage</td><td>Dipilih di trial threshold</td></tr>
-    <tr><td>Threshold kolom (Stage 2)</td><td class="mono">0,70</td><td>2-Stage</td><td>Dipilih di trial threshold</td></tr>
-    <tr><td>max_ngram</td><td class="mono">2</td><td>GraphRAG</td><td>Unigram + bigram</td></tr>
-    <tr><td>Stopword mode</td><td class="mono">edge</td><td>GraphRAG</td><td>Daftar stopword kustom (bukan NLTK, karena NLTK membuang kata seperti "from", "before")</td></tr>
-    <tr><td>Nama untuk embedding</td><td class="mono">nama natural Spider</td><td>GraphRAG</td><td><code class="i">StuID</code> → "student id"; DDL tetap nama asli</td></tr>
-    <tr><td>Traversal</td><td class="mono">fk_only</td><td>2-Stage</td><td>Dari jalur, hanya kolom JOIN yang ditambahkan</td></tr>
-    <tr><td>Sambung tabel tanpa PK</td><td class="mono">ya</td><td>2-Stage</td><td>Edge same_table di graf traversal</td></tr>
-    <tr><td>Value linking</td><td class="mono">teks saja</td><td>2-Stage</td><td>Exact match nilai sel, maks. 5 kolom per pertanyaan</td></tr>
-    <tr><td>Few-shot k</td><td class="mono">0 (utama) / 9</td><td>GraphRAG</td><td>Seleksi skeleton, cosine BGE-M3</td></tr>
-    <tr><td>Few-shot k</td><td class="mono">9 (asli) / 0</td><td>DAIL-SQL</td><td>EUCDISQUESTIONMASK → EUCDISMASKPRESKLSIMTHR</td></tr>
-    <tr><td>α (bobot token output)</td><td class="mono">3,0</td><td>Semua</td><td>T = T<sub>in</sub> + α·T<sub>out</sub></td></tr>
-    <tr><td>Hardware</td><td class="mono">Kaggle, GPU T4</td><td>Semua</td><td>16 GB VRAM</td></tr>
+    <tr><th>Model</th><th class="num">Jumlah bobot</th><th class="num">16 bit</th><th class="num">4-bit NF4</th><th>Muat di T4 (16 GB)?</th></tr>
+    <tr><td>Qwen2.5-Coder-3B</td><td class="num">3,1 miliar</td><td class="num">± 6 GB</td><td class="num">± 2 GB</td><td>16 bit muat, 4 bit muat</td></tr>
+    <tr><td>Qwen2.5-Coder-7B</td><td class="num">7,6 miliar</td><td class="num">± 15 GB</td><td class="num">± 5,5 GB</td><td>16 bit praktis tidak muat (hampir seluruh memori habis untuk bobot), 4 bit muat</td></tr>
+    <tr><td>Qwen2.5-Coder-14B</td><td class="num">14,7 miliar</td><td class="num">± 29 GB</td><td class="num">± 10 GB</td><td>16 bit tidak muat, 4 bit muat</td></tr>
   </table>
   </div>
-  <div class="callout"><b>Preprocessing vs tuning.</b> Langkah seperti stopword, nama natural, fk_only, dan value linking dipilih sekali lewat trial preprocessing (diukur dengan SLA), lalu dibekukan. Pilihan retrieval yang benar-benar dituning hanya <b>threshold tabel dan kolom</b>.</div>
-</section>
+  <p class="hint">Perkiraan untuk bobot saja, dihitung dari jumlah parameter, bukan hasil ukur. Lapisan embedding dan lapisan output tidak dikuantisasi (tetap 16 bit), jadi angka 4 bit tidak tepat seperempat angka 16 bit. Saat berjalan, model juga butuh memori tambahan untuk menyimpan perhitungan sementara.</p>
 
-<!-- ================= PROTOKOL ================= -->
-<section id="protokol">
-  <div class="eyebrow">Urutan kerja</div>
-  <h2>Protokol eksperimen</h2>
-  <p>Eksperimen dijalankan bertahap. Setiap tahap memakai pilihan terbaik dari tahap sebelumnya, dan pilihan itu ditentukan oleh peneliti dari tabel hasil, bukan otomatis oleh kode.</p>
+  <h4>Cara kerjanya</h4>
   <ol class="steps">
-    <li data-n="1"><b>Trial preprocessing (tanpa LLM)</b><span>Semua kombinasi langkah schema linking 2-Stage (stopword, nama natural, traversal, tabel tanpa PK, value linking) diuji pada satu pasang threshold dan diukur dengan SLA. Kombinasi terbaik dibekukan.</span></li>
-    <li data-n="2"><b>Trial threshold (sampel 20%, 207 pertanyaan, 7B, zero-shot)</b><span>Grid threshold tabel T × kolom K untuk 2-Stage dan T untuk 1-Stage, diukur dengan EX, recall kolom, dan reduksi token. Dipilih: 1-Stage T = 0,65 (EX 70,5%); 2-Stage T = 0,60, K = 0,70 (EX 66,2%, recall kolom 93,8%, token prompt −30,9% terhadap DDL penuh). Pilihan 2-Stage bukan yang EX-nya tertinggi (68,1%): peneliti menukar ±2 pp EX dengan token yang lebih sedikit.</span></li>
-    <li data-n="3"><b>Ablation few-shot (dev penuh, 7B)</b><span>k ∈ {0, 1, 3, 5}, k sama untuk 1-Stage dan 2-Stage. Run utama memakai k = 0.</span></li>
-    <li data-n="4"><b>Run final: 3 metode × 3 model</b><span>DAIL-SQL, 1-Stage, dan 2-Stage pada 1.034 pertanyaan dev, untuk Qwen2.5-Coder 3B, 7B, dan 14B, dengan k = 0 dan k = 9.</span></li>
-    <li data-n="5"><b>Evaluasi &amp; analisis</b><span>7 metrik per pertanyaan, 6 dimensi analisis, lalu TEP untuk tiga pasangan perbandingan: GraphRAG K0 vs DAIL K9 (best vs best), K0 vs K0, dan K9 vs K9.</span></li>
+    <li data-n="1"><b>Bagi bobot per blok</b><span>Bobot satu lapisan dibagi menjadi blok berisi 64 angka.</span></li>
+    <li data-n="2"><b>Skalakan ke −1 sampai 1</b><span>Di tiap blok dicari nilai mutlak terbesar (absmax), lalu semua bobot di blok itu dibagi dengan nilai tersebut.</span></li>
+    <li data-n="3"><b>Bulatkan ke 16 nilai NF4</b><span>4 bit hanya bisa menyimpan 16 kemungkinan nilai. Setiap bobot diganti dengan nomor (0–15) dari nilai NF4 yang paling dekat. Ke-16 nilai NF4 lebih rapat di dekat 0 karena kebanyakan bobot LLM bernilai kecil (polanya mengikuti distribusi normal), sehingga pembulatannya lebih teliti daripada 16 nilai berjarak sama.</span></li>
+    <li data-n="4"><b>Double quantization</b><span>Setiap blok juga harus menyimpan nilai absmax-nya (32 bit per 64 bobot, atau sekitar 0,5 bit per bobot). Nilai absmax ini ikut dikuantisasi ke 8 bit, sehingga hemat sekitar 0,37 bit per bobot.</span></li>
+    <li data-n="5"><b>Hitung dalam float16</b><span>Saat LLM menghitung jawaban, bobot satu lapisan dikembalikan sementara ke angka 16 bit (nomor NF4 × absmax), lalu perhitungan dilakukan dalam float16 (<i>compute dtype</i>). Jadi bobot <b>disimpan</b> dalam 4 bit, tetapi <b>dihitung</b> dalam 16 bit.</span></li>
   </ol>
+  <p>Contoh kecil dengan blok 4 angka (aslinya 64):</p>
+  <div class="tbl-wrap">
+  <table>
+    <tr><th>Bobot asli</th><th class="num">÷ absmax 0,80</th><th>Nilai NF4 terdekat (nomor)</th><th class="num">Dikembalikan (× 0,80)</th><th class="num">Selisih</th></tr>
+    <tr><td class="num">0,120</td><td class="num">0,150</td><td>0,1609 (9)</td><td class="num">0,129</td><td class="num">0,009</td></tr>
+    <tr><td class="num">−0,400</td><td class="num">−0,500</td><td>−0,5251 (2)</td><td class="num">−0,420</td><td class="num">0,020</td></tr>
+    <tr><td class="num">0,030</td><td class="num">0,038</td><td>0 (7)</td><td class="num">0,000</td><td class="num">0,030</td></tr>
+    <tr><td class="num">0,800</td><td class="num">1,000</td><td>1 (15)</td><td class="num">0,800</td><td class="num">0,000</td></tr>
+  </table>
+  </div>
+  <p>Yang disimpan hanya empat nomor 4 bit (9, 2, 7, 15) ditambah satu nilai absmax. Hasilnya tidak persis sama dengan bobot asli, tetapi selisihnya kecil.</p>
+  <div class="callout"><b>Dampak ke penelitian.</b> Memori turun sekitar 4×, dengan penurunan kualitas yang kecil (Dettmers et al., 2023 menunjukkan NF4 hampir setara 16 bit). Generasi sedikit lebih lambat karena bobot harus dikembalikan ke 16 bit setiap kali dihitung. Ketiga metode (DAIL-SQL, 1-Stage, 2-Stage) memakai model terkuantisasi yang sama persis, jadi perbandingannya tetap adil.</div>
+
+  <h3 id="pengaturan-model">Pengaturan model</h3>
+  <p>Semua nilai di bawah diambil dari kode (<code class="i">src/core/config.py</code>, <code class="i">src/generation/generation.py</code>, <code class="i">src/retrieval/dail.py</code>) dan dari file konfigurasi bawaan model di Hugging Face.</p>
+
+  <h4>LLM: Qwen2.5-Coder-Instruct (sama untuk DAIL-SQL, 1-Stage, 2-Stage)</h4>
+  <div class="tbl-wrap">
+  <table>
+    <tr><th>Parameter</th><th>Nilai</th><th>Artinya</th></tr>
+    <tr><td>Model</td><td class="mono">Qwen/Qwen2.5-Coder-{3B,7B,14B}-Instruct</td><td>Versi Instruct, yaitu model yang sudah dilatih untuk mengikuti perintah. Diunduh dari Hugging Face.</td></tr>
+    <tr><td>Cara memuat</td><td class="mono">AutoModelForCausalLM, device_map="auto"</td><td>Model ditaruh otomatis di GPU.</td></tr>
+    <tr><td>load_in_4bit</td><td class="mono">True</td><td>Bobot disimpan dalam 4 bit (lihat <a href="#kuantisasi">kuantisasi</a>).</td></tr>
+    <tr><td>bnb_4bit_quant_type</td><td class="mono">nf4</td><td>Format 4 bit yang dipakai: NormalFloat4.</td></tr>
+    <tr><td>bnb_4bit_use_double_quant</td><td class="mono">True</td><td>Nilai absmax tiap blok ikut dikuantisasi.</td></tr>
+    <tr><td>bnb_4bit_compute_dtype</td><td class="mono">float16</td><td>Perhitungan dilakukan dalam 16 bit. Bagian yang tidak dikuantisasi juga dimuat dalam float16.</td></tr>
+    <tr><td>Format input</td><td class="mono">teks biasa, tanpa chat template</td><td>Prompt dikirim apa adanya, lalu model melanjutkan teksnya (mode completion).</td></tr>
+    <tr><td>do_sample</td><td class="mono">False</td><td><b>Greedy decoding</b>: di setiap langkah model selalu memilih token dengan peluang tertinggi, tanpa undian.</td></tr>
+    <tr><td>temperature</td><td class="mono">0.0</td><td>Mengatur seberapa acak pilihan token (0 = tidak acak). Karena do_sample = False, nilai ini sebenarnya tidak dipakai lagi, tetapi ditulis 0 supaya jelas.</td></tr>
+    <tr><td>top_p, top_k</td><td class="mono">tidak berlaku</td><td>Hanya dipakai saat sampling. Nilai bawaan Qwen (top_p 0,8, top_k 20, temperature 0,7) diabaikan karena do_sample = False.</td></tr>
+    <tr><td>repetition_penalty</td><td class="mono">1,05 (3B, 14B) / 1,1 (7B)</td><td>Tidak ditulis di kode, tetapi ikut terbawa dari <code class="i">generation_config.json</code> bawaan tiap model dan tetap berlaku walaupun greedy. Token yang sudah muncul sedikit dikurangi peluangnya. Hasil tetap deterministik. Keterbatasannya ada di <a href="#catatan-decoding">Catatan decoding</a> di bawah tabel.</td></tr>
+    <tr><td>num_beams</td><td class="mono">1 (bawaan)</td><td>Hanya satu jalur jawaban, tanpa beam search.</td></tr>
+    <tr><td>max_new_tokens</td><td class="mono">256</td><td>Batas panjang jawaban. DAIL aslinya 200; di sini disamakan 256 untuk semua metode.</td></tr>
+    <tr><td>Stop string</td><td class="mono">GraphRAG: ```  ·  DAIL: ;  /*  ```</td><td>Generasi berhenti begitu SQL selesai, supaya token tidak terbuang untuk teks setelahnya.</td></tr>
+    <tr><td>Token akhir (EOS)</td><td class="mono">&lt;|im_end|&gt;, &lt;|endoftext|&gt;</td><td>Generasi juga berhenti kalau model menulis salah satu token ini (dari konfigurasi bawaan Qwen).</td></tr>
+    <tr><td>pad_token_id</td><td class="mono">eos_token_id</td><td>Pengaturan teknis yang wajib diisi untuk generate; tidak memengaruhi hasil karena satu prompt diproses sendiri.</td></tr>
+    <tr><td>Batch</td><td class="mono">1 pertanyaan per panggilan</td><td>Setiap pertanyaan diproses sendiri. DAIL memanggil LLM dua kali per pertanyaan.</td></tr>
+    <tr><td>Tokenizer</td><td class="mono">bawaan tiap model</td><td>Juga dipakai untuk menghitung T<sub>in</sub> dan T<sub>out</sub>.</td></tr>
+  </table>
+  </div>
+
+  <div class="callout warn" id="catatan-decoding"><b>Catatan decoding.</b> Decoding memakai greedy (<code class="i">do_sample = False</code>) dengan repetition_penalty bawaan masing-masing model: 1,05 untuk 3B dan 14B, 1,1 untuk 7B, dari <code class="i">generation_config.json</code> Qwen. Nilai ini tidak diatur di kode, jadi ikut terbawa dari model, dan sengaja dipertahankan.
+    <ul class="clean" style="margin:8px 0 0">
+      <li><b>Cara kerjanya:</b> setiap token yang sudah muncul, baik di prompt maupun di jawaban, diturunkan skornya sebelum model memilih token berikutnya. Jadi nama tabel/kolom di skema dan kata kunci SQL di instruksi atau contoh juga ikut dirugikan sedikit.</li>
+      <li><b>Yang tidak terpengaruh:</b> hasil tetap deterministik dan bisa direproduksi.</li>
+      <li><b>Keterbatasan 1, antar ukuran model:</b> 7B memakai nilai yang berbeda (1,1) dari 3B dan 14B (1,05). Sebagian kecil selisih antar model bisa berasal dari setelan ini, bukan dari ukuran model.</li>
+      <li><b>Keterbatasan 2, antar metode:</b> di satu model nilainya sama untuk ketiga metode, tetapi makin panjang prompt, makin banyak token yang ikut kena penalty. Prompt DAIL-SQL paling panjang dan prompt 2-Stage paling pendek, jadi pengaruh nyatanya bisa sedikit berbeda per metode.</li>
+      <li><b>Besar pengaruhnya belum diukur.</b> Kemungkinan kecil, karena hanya mengubah pilihan token yang skornya bersaing tipis, tetapi tidak bisa diklaim nol.</li>
+    </ul>
+  </div>
+
+  <h4>Embedding GraphRAG: BAAI/bge-m3</h4>
+  <div class="tbl-wrap">
+  <table>
+    <tr><th>Parameter</th><th>Nilai</th><th>Artinya</th></tr>
+    <tr><td>Library</td><td class="mono">sentence-transformers</td><td>Dimuat dengan <code class="i">SentenceTransformer("BAAI/bge-m3")</code>, presisi bawaan (float32), di GPU.</td></tr>
+    <tr><td>Jenis vektor</td><td class="mono">dense, 1.024 dimensi</td><td>BGE-M3 sebenarnya bisa menghasilkan tiga jenis vektor; yang dipakai hanya vektor dense (satu vektor per teks).</td></tr>
+    <tr><td>Ukuran kemiripan</td><td class="mono">cosine similarity</td><td>Dipakai untuk schema linking dan few-shot.</td></tr>
+    <tr><td>Batch indeks few-shot</td><td class="mono">256</td><td>Skeleton 7.000 pertanyaan train di-embed 256 sekaligus, sekali di awal run.</td></tr>
+  </table>
+  </div>
+
+  <h4>Embedding DAIL-SQL: all-mpnet-base-v2</h4>
+  <div class="tbl-wrap">
+  <table>
+    <tr><th>Parameter</th><th>Nilai</th><th>Artinya</th></tr>
+    <tr><td>Library</td><td class="mono">sentence-transformers, device="cpu"</td><td>Persis seperti kode asli DAIL.</td></tr>
+    <tr><td>Jenis vektor</td><td class="mono">768 dimensi</td><td>Satu vektor per pertanyaan yang sudah di-mask.</td></tr>
+    <tr><td>Ukuran kemiripan</td><td class="mono">jarak Euclidean</td><td>Makin kecil jaraknya, makin mirip.</td></tr>
+    <tr><td>Threshold skeleton SQL</td><td class="mono">Jaccard ≥ 0,85</td><td>Di pass 2, contoh yang pola SQL-nya cukup mirip dengan SQL awal didahulukan.</td></tr>
+    <tr><td>k</td><td class="mono">9 (asli), juga 0</td><td>Jumlah contoh di prompt.</td></tr>
+  </table>
+  </div>
+
 </section>
 
 <!-- ================= METRIK ================= -->
@@ -793,20 +884,20 @@ SELECT            <span class="c">← LLM melanjutkan; berhenti di ";" atau "/*"
       <div class="src cus">Custom · memakai parser resmi Spider</div>
       <h3>SLA · Schema Linking Accuracy</h3>
       <p class="small">Mengukur apakah retrieval menemukan tabel/kolom yang memang dipakai gold SQL, <b>sebelum</b> LLM bekerja. Dihitung terpisah di level tabel dan level kolom, lalu dirata-rata per pertanyaan (macro).</p>
-      <div class="formula">P = |TP| / |prediksi| &nbsp; R = |TP| / |gold| &nbsp; F1 = 2PR / (P+R)</div>
-      <div class="why"><b>Kenapa penting:</b> kalau kolom yang dibutuhkan tidak terkirim, LLM sepintar apa pun tidak bisa menulis SQL yang benar. Recall lebih penting daripada precision, karena kolom yang hilang lebih fatal daripada kolom berlebih. DAIL selalu recall tinggi dan precision rendah karena mengirim semuanya.</div>
+      <div class="formula">P = TP / (TP + FP)<br>R = TP / (TP + FN)<br>F1 = 2PR / (P+R)</div>
+      <div class="why"><b>Kenapa penting:</b> kalau kolom yang dibutuhkan tidak terkirim, LLM sepintar apa pun tidak bisa menulis SQL yang benar. Recall lebih penting daripada precision, karena kolom yang hilang lebih fatal daripada kolom berlebih. DAIL selalu recall tinggi dan precision rendah karena mengirim semuanya. Arti TP, FP, FN dan contohnya ada di <a href="#sla-detail">SLA lebih rinci</a> di bawah.</div>
     </div>
     <div class="metric">
       <div class="src off">Resmi Spider</div>
       <h3>ESM · Exact Set Match</h3>
-      <p class="small">SQL prediksi dan gold dipecah per klausa (SELECT, FROM, WHERE, GROUP BY, ORDER BY, …) dan dibandingkan sebagai himpunan. Urutan kolom tidak berpengaruh, nilai literal diabaikan. Satu pertanyaan bernilai 1 hanya jika semua klausa cocok.</p>
+      <p class="small">SQL prediksi dan gold dipecah per klausa (SELECT, FROM, WHERE, GROUP BY, ORDER BY, …) dan dibandingkan sebagai himpunan. Urutan kolom tidak berpengaruh, dan nilai di dalam SQL (mis. 'France', 2014) tidak ikut dinilai. Satu pertanyaan bernilai 1 hanya jika semua klausa cocok.</p>
       <div class="formula">ESM = jumlah query dengan semua klausa cocok / total query</div>
       <div class="why"><b>Kenapa penting:</b> menilai apakah <i>struktur logika</i> SQL benar, bukan sekadar teksnya sama. <code class="i">SELECT a, b</code> dan <code class="i">SELECT b, a</code> dianggap sama.</div>
     </div>
     <div class="metric">
       <div class="src off">Resmi Spider</div>
       <h3>EX · Execution Accuracy</h3>
-      <p class="small">SQL prediksi dan gold dijalankan di database SQLite yang sama, lalu hasilnya dibandingkan. SQL yang error otomatis bernilai 0. Memakai <code class="i">eval_exec_match()</code> resmi apa adanya (peka urutan baris).</p>
+      <p class="small">SQL prediksi dan gold dijalankan di database SQLite yang sama, lalu hasilnya dibandingkan. SQL yang error otomatis bernilai 0. Memakai <code class="i">eval_exec_match()</code> resmi apa adanya (urutan baris hasil ikut dinilai).</p>
       <div class="formula">EX = jumlah query dengan hasil eksekusi identik / total query</div>
       <div class="why"><b>Kenapa penting:</b> ini yang dirasakan pengguna, yaitu apakah jawabannya benar. EX adalah metrik akurasi utama dan dipakai di TEP. Keterbatasannya: dua SQL berbeda kadang kebetulan memberi hasil sama (mis. sama-sama kosong).</div>
     </div>
@@ -820,7 +911,7 @@ SELECT            <span class="c">← LLM melanjutkan; berhenti di ";" atau "/*"
     <div class="metric">
       <div class="src cus">Custom</div>
       <h3>T · Token Consumption</h3>
-      <p class="small">Biaya per pertanyaan. T<sub>in</sub> = token seluruh prompt (skema + contoh + pertanyaan), T<sub>out</sub> = token output mentah LLM. Dihitung dengan tokenizer Qwen. Untuk DAIL, token pass 1 dan pass 2 dijumlahkan.</p>
+      <p class="small">Biaya per pertanyaan. T<sub>in</sub> = token seluruh prompt (skema + contoh + pertanyaan), T<sub>out</sub> = token jawaban LLM sebelum dirapikan. Dihitung dengan tokenizer Qwen. Untuk DAIL, token pass 1 dan pass 2 dijumlahkan.</p>
       <div class="formula">T = T<sub>in</sub> + α · T<sub>out</sub>,&nbsp;&nbsp; α = 3</div>
       <div class="why"><b>Kenapa penting:</b> token adalah biaya nyata (harga API, waktu inferensi, memori). α = 3 karena token output lebih mahal dari token input, mengikuti pola harga penyedia LLM.</div>
     </div>
@@ -834,18 +925,59 @@ SELECT            <span class="c">← LLM melanjutkan; berhenti di ";" atau "/*"
     <div class="metric">
       <div class="src cus">Custom</div>
       <h3>QVT · Query Variance Testing</h3>
-      <p class="small">Mengukur konsistensi: apakah SQL tetap benar jika pertanyaan yang maknanya sama ditulis berbeda? Parafrase diambil dari dev.json sendiri (beberapa pertanyaan Spider punya gold SQL yang sama). Pertanyaan yang semua variasinya salah dibuang dulu (filter wajib).</p>
+      <p class="small">Mengukur konsistensi: apakah SQL tetap benar jika pertanyaan yang maknanya sama ditulis berbeda? Parafrase diambil dari dev.json sendiri (beberapa pertanyaan Spider punya gold SQL yang sama). Kelompok yang semua variasinya dijawab salah tidak dihitung, karena tidak menunjukkan apa pun soal konsistensi.</p>
       <div class="formula">QVT = (1/M) Σ<sub>i</sub> [ variasi benar<sub>i</sub> / m<sub>i</sub> ]</div>
       <div class="why"><b>Kenapa penting:</b> pengguna sungguhan bertanya dengan gaya berbeda-beda. Metode yang akurasinya tinggi tapi berubah-ubah saat pertanyaannya diparafrase kurang bisa diandalkan.</div>
     </div>
     <div class="metric">
       <div class="src cus">Pelengkap</div>
       <h3>Latensi &amp; reduksi kolom</h3>
-      <p class="small">Waktu per tahap (retrieval, few-shot, build prompt, generate, clean) dicatat sebagai lampiran. Reduksi kolom/token schema dibandingkan berpasangan per pertanyaan terhadap DDL penuh database.</p>
+      <p class="small">Waktu per pertanyaan dan per tahap (retrieval, few-shot, build prompt, generate, clean) dicatat di setiap run dan dianalisis di Dimensi 7. Pengurangan kolom dan token skema dihitung per pertanyaan, dibanding kalau seluruh skema database dikirim.</p>
       <div class="formula">reduksi = 1 − kolom_dikirim / kolom_DB</div>
-      <div class="why"><b>Kenapa penting:</b> menunjukkan dari mana penghematan token berasal (selektivitas retrieval), dan berapa waktu tambahan yang dibutuhkan retrieval itu sendiri.</div>
+      <div class="why"><b>Kenapa penting:</b> menunjukkan dari mana penghematan token berasal (seberapa selektif retrieval memilih skema), dan berapa waktu tambahan yang dibutuhkan retrieval itu sendiri.</div>
     </div>
   </div>
+
+  <h3 id="sla-detail">SLA lebih rinci: TP, FP, FN</h3>
+  <p>SLA membandingkan dua himpunan untuk setiap pertanyaan:</p>
+  <ul class="clean">
+    <li><b>Gold</b>: kolom yang benar-benar dipakai gold SQL. Gold SQL dibaca dengan parser resmi Spider (<code class="i">get_sql</code>), lalu semua kolom diambil dari SELECT, WHERE, JOIN ON, GROUP BY, ORDER BY, HAVING, subquery, dan UNION/INTERSECT/EXCEPT. Setiap kolom ditulis sebagai <code class="i">tabel.kolom</code>, jadi <code class="i">singer.Singer_ID</code> dan <code class="i">singer_in_concert.Singer_ID</code> dihitung sebagai dua kolom berbeda.</li>
+    <li><b>Prediksi</b>: kolom yang <b>dikirim ke LLM di prompt</b> (skema hasil retrieval), bukan kolom yang akhirnya ditulis LLM di SQL-nya. SLA menilai retrieval, sebelum LLM bekerja.</li>
+  </ul>
+  <div class="tbl-wrap">
+  <table>
+    <tr><th>Istilah</th><th>Artinya</th><th>Dampaknya</th></tr>
+    <tr><td><b>TP</b> (true positive)</td><td>Kolom yang dipakai gold <b>dan</b> terkirim</td><td>Kolom yang benar terkirim</td></tr>
+    <tr><td><b>FP</b> (false positive)</td><td>Kolom yang terkirim tapi <b>tidak</b> dipakai gold</td><td>Kolom berlebih: membuang token</td></tr>
+    <tr><td><b>FN</b> (false negative)</td><td>Kolom yang dipakai gold tapi <b>tidak</b> terkirim</td><td>Kolom hilang: SQL hampir pasti salah</td></tr>
+  </table>
+  </div>
+  <div class="formula" style="white-space:normal">Precision = TP / (TP + FP) = TP / jumlah kolom terkirim<br>Recall = TP / (TP + FN) = TP / jumlah kolom gold<br>F1 = 2 · Precision · Recall / (Precision + Recall)</div>
+  <p><b>Precision</b> menjawab: dari semua kolom yang dikirim, berapa bagian yang memang dibutuhkan? <b>Recall</b> menjawab: dari semua kolom yang dibutuhkan, berapa bagian yang berhasil dikirim? <b>F1</b> adalah rata-rata harmonik keduanya, jadi F1 hanya tinggi kalau precision dan recall sama-sama tinggi.</p>
+  <div class="callout"><b>Catatan cara kode menghitungnya.</b> Di kode (<code class="i">compute_sla()</code> di <code class="i">src/metrics/sla.py</code>), FP dan FN tidak dihitung satu per satu. Kode hanya menghitung TP, yaitu irisan himpunan gold dan prediksi, lalu membaginya dengan ukuran himpunan prediksi (= TP + FP) dan ukuran himpunan gold (= TP + FN). Hasilnya sama persis dengan rumus di atas. TN (true negative, kolom yang tidak dibutuhkan dan memang tidak dikirim) tidak dipakai sama sekali.</div>
+
+  <h4>Contoh: database <code class="i">concert_singer</code></h4>
+  <p>Pertanyaan: <i>"What are the names of the singers who performed in a concert in 2014?"</i></p>
+  <pre class="code">SELECT T2.name FROM singer_in_concert AS T1
+JOIN singer AS T2 ON T1.singer_id = T2.singer_id
+JOIN concert AS T3 ON T1.concert_id = T3.concert_id
+WHERE T3.year = 2014</pre>
+  <p>Kolom gold ada 6: <code class="i">singer.Name</code>, <code class="i">singer.Singer_ID</code>, <code class="i">singer_in_concert.Singer_ID</code>, <code class="i">singer_in_concert.concert_ID</code>, <code class="i">concert.concert_ID</code>, <code class="i">concert.Year</code>. Kolom di JOIN ON ikut dihitung.</p>
+  <div class="tbl-wrap">
+  <table>
+    <tr><th>Metode</th><th class="num">Terkirim</th><th class="num">TP</th><th class="num">FP</th><th class="num">FN</th><th class="num">Precision</th><th class="num">Recall</th><th class="num">F1</th></tr>
+    <tr><td>DAIL-SQL (4 tabel, semua kolom)</td><td class="num">21</td><td class="num">6</td><td class="num">15</td><td class="num">0</td><td class="num">6/21 = 0,286</td><td class="num">6/6 = 1,000</td><td class="num">0,444</td></tr>
+    <tr><td>GraphRAG 1-Stage (3 tabel, utuh)</td><td class="num">14</td><td class="num">6</td><td class="num">8</td><td class="num">0</td><td class="num">6/14 = 0,429</td><td class="num">6/6 = 1,000</td><td class="num">0,600</td></tr>
+    <tr><td>GraphRAG 2-Stage (contoh karangan)</td><td class="num">6</td><td class="num">5</td><td class="num">1</td><td class="num">1</td><td class="num">5/6 = 0,833</td><td class="num">5/6 = 0,833</td><td class="num">0,833</td></tr>
+  </table>
+  </div>
+  <p>Baris 2-Stage sengaja dibuat tidak sempurna supaya FP dan FN terlihat: misalkan 2-Stage mengirim <code class="i">singer.Country</code> (tidak dipakai gold, jadi FP) dan lupa <code class="i">singer.Singer_ID</code> (dipakai di JOIN, jadi FN). Cara bacanya: DAIL dan 1-Stage pasti recall 1 karena semua kolom tabelnya dikirim, tetapi precision-nya rendah (banyak kolom berlebih). 2-Stage jauh lebih hemat, tetapi ada risiko kolom hilang, dan tanpa <code class="i">singer.Singer_ID</code> LLM tidak bisa menulis JOIN yang benar.</p>
+  <p><b>Level tabel</b> memakai rumus yang sama, hanya yang dihitung nama tabel. Di contoh ini gold tabelnya <code class="i">singer</code>, <code class="i">singer_in_concert</code>, <code class="i">concert</code>. DAIL mengirim 4 tabel (ikut <code class="i">stadium</code>), jadi TP = 3, FP = 1, FN = 0: precision 0,75 dan recall 1. Gold tabel juga mencakup tabel di FROM yang kolomnya tidak disebut, mis. <code class="i">SELECT count(*) FROM singer</code> tetap punya gold tabel <code class="i">singer</code>.</p>
+  <ul class="clean">
+    <li><b>Rata-rata per pertanyaan (macro).</b> Precision, recall, dan F1 dihitung per pertanyaan dulu, baru dirata-rata. Kalau pertanyaan A punya F1 1,0 dan pertanyaan B punya F1 0,5, SLA-nya 0,75, berapa pun jumlah kolom gold masing-masing.</li>
+    <li><b><code class="i">*</code> tidak dihitung.</b> Parser Spider membaca <code class="i">SELECT *</code> sebagai satu simbol, bukan semua kolom tabel, jadi <code class="i">*</code> tidak menambah kolom gold. Kolom lain di WHERE atau JOIN tetap dihitung.</li>
+    <li><b>Pembagian dengan nol.</b> Kalau tidak ada kolom yang dikirim, atau kolom gold kosong (mis. <code class="i">SELECT count(*) FROM singer</code> di level kolom), nilainya 0, bukan error.</li>
+  </ul>
 
   <h3>Coba hitung sendiri</h3>
   <div class="grid2">
@@ -869,18 +1001,130 @@ SELECT            <span class="c">← LLM melanjutkan; berhenti di ";" atau "/*"
   </div>
 </section>
 
+<!-- ================= PROTOKOL ================= -->
+<section id="protokol">
+  <div class="eyebrow">Urutan kerja</div>
+  <h2>Protokol eksperimen</h2>
+  <p>Eksperimen dijalankan bertahap. Setiap tahap memakai pilihan terbaik dari tahap sebelumnya, dan pilihan itu ditentukan oleh peneliti dari tabel hasil, bukan otomatis oleh kode. Langkah 1–3 dijelaskan di bagian berikutnya, <a href="#ablation">Ablation study</a>.</p>
+  <ol class="steps">
+    <li data-n="1"><b>Trial preprocessing (sampel 51%, 7B)</b><span>Memilih langkah schema linking 2-Stage yang dipakai.</span></li>
+    <li data-n="2"><b>Trial threshold (sampel 51%, 7B)</b><span>Memilih threshold tabel dan kolom.</span></li>
+    <li data-n="3"><b>Ablation few-shot (sampel 51%, 7B)</b><span>Memilih jumlah contoh few-shot k.</span></li>
+    <li data-n="4"><b>Run final: 3 metode × 3 model</b><span>DAIL-SQL, 1-Stage, dan 2-Stage pada 1.034 pertanyaan dev, untuk Qwen2.5-Coder 3B, 7B, dan 14B, dengan k = 0 dan k = 9.</span></li>
+    <li data-n="5"><b>Evaluasi &amp; analisis</b><span>7 metrik per pertanyaan, 7 dimensi analisis, lalu TEP untuk tiga pasangan perbandingan: GraphRAG K0 vs DAIL K9 (best vs best), K0 vs K0, dan K9 vs K9.</span></li>
+  </ol>
+</section>
+
+<!-- ================= ABLATION ================= -->
+<section id="ablation">
+  <div class="eyebrow">Pemilihan konfigurasi</div>
+  <h2>Ablation study</h2>
+  <p>Sebelum run final, konfigurasi GraphRAG dipilih lewat tiga eksperimen: trial preprocessing, trial threshold, dan ablation few-shot. Tiap eksperimen mengubah satu bagian saja lalu mengukur dampaknya. Peneliti memilih konfigurasi dari tabel hasil; kode tidak memilih otomatis. Ketiganya memakai model <b>7B</b> dan <b>sampel 51% dev yang sama (527 pertanyaan)</b>.</p>
+
+  <h3>Kenapa tidak memakai 100% data?</h3>
+  <p>Di setiap konfigurasi, LLM harus menjawab semua pertanyaan. Kalau memakai seluruh 1.034 pertanyaan dev, jumlah pertanyaan yang harus dijawab LLM menjadi sangat besar:</p>
+  <div class="tbl-wrap">
+  <table>
+    <tr><th>Eksperimen</th><th class="num">Konfigurasi</th><th class="num">Dev penuh (1.034)</th><th class="num">Sampel 51% (527)</th></tr>
+    <tr><td>Trial preprocessing</td><td class="num">48</td><td class="num">49.632</td><td class="num">25.296</td></tr>
+    <tr><td>Trial threshold</td><td class="num">30</td><td class="num">31.020</td><td class="num">15.810</td></tr>
+    <tr><td>Ablation few-shot</td><td class="num">16</td><td class="num">16.544</td><td class="num">8.432</td></tr>
+    <tr><td><b>Total</b></td><td class="num"><b>94</b></td><td class="num"><b>97.196</b></td><td class="num"><b>49.538</b></td></tr>
+  </table>
+  </div>
+  <p>Angka ini batas atas. Prompt yang persis sama hanya dijalankan sekali, jadi jumlah sebenarnya lebih kecil. Tapi dengan sekitar 3 detik per pertanyaan di model 7B, dev penuh tetap butuh kira-kira <b>80 jam GPU</b> di Kaggle. Sampel 51% memangkasnya jadi kira-kira <b>40 jam</b>, dan karena ukurannya dihitung dengan rumus Cochran, hasilnya tetap mewakili dev penuh.</p>
+
+  <h3>Berapa sampel yang cukup? Rumus Cochran</h3>
+  <p>Sampel tidak boleh terlalu kecil, karena hasilnya bisa jauh dari dev penuh. Ukurannya dihitung dengan <b>rumus Cochran</b>: rumus untuk menentukan berapa banyak pertanyaan yang cukup, supaya persentase dari sampel (misalnya EX) tidak jauh dari nilainya di dev penuh.</p>
+  <div class="formula">n₀ = z² · p · (1 − p) / e² &nbsp;&nbsp;&nbsp; n = n₀ / (1 + (n₀ − 1) / N)</div>
+  <p class="small">Rumus pertama untuk populasi yang sangat besar. Rumus kedua mengoreksinya karena populasi di sini kecil (1.034 pertanyaan), jadi sampel yang dibutuhkan lebih sedikit.</p>
+  <div class="tbl-wrap">
+  <table>
+    <tr><th>Simbol</th><th>Nilai</th><th>Artinya</th></tr>
+    <tr><td class="mono">N</td><td class="mono">1.034</td><td>Jumlah pertanyaan dev (populasi)</td></tr>
+    <tr><td class="mono">z</td><td class="mono">1,96</td><td>Tingkat keyakinan 95%</td></tr>
+    <tr><td class="mono">e</td><td class="mono">3%</td><td>Margin of error: hasil sampel boleh meleset sampai ±3 pp dari dev penuh</td></tr>
+    <tr><td class="mono">p</td><td class="mono">0,5</td><td>Perkiraan proporsi (misalnya EX). Nilai sebenarnya belum diketahui, jadi dipakai 0,5: nilai yang membuat sampel paling besar, sehingga paling aman</td></tr>
+  </table>
+  </div>
+  <ol class="steps">
+    <li data-n="1"><b>Populasi sangat besar</b><span>n₀ = 1,96² × 0,5 × 0,5 / 0,03² = 1.067,1</span></li>
+    <li data-n="2"><b>Koreksi populasi 1.034</b><span>n = 1.067,1 / (1 + 1.066,1 / 1.034) = 525,4, dibulatkan ke atas jadi 526 pertanyaan (50,9% dari dev)</span></li>
+    <li data-n="3"><b>Dibulatkan jadi 51%</b><span>51% diambil dari tiap tingkat kesulitan: easy 126, medium 227, hard 89, extra 85, total 527 pertanyaan. Jumlah ini memenuhi syarat minimal 526.</span></li>
+  </ol>
+  <div class="callout"><b>Cara membaca angka dari sampel ini:</b> satu pertanyaan bernilai sekitar 0,19 pp (100% / 527). Run final tetap memakai seluruh 1.034 pertanyaan; sampel 51% hanya untuk memilih konfigurasi.</div>
+
+  <h3>1. Trial preprocessing</h3>
+  <ul class="clean">
+    <li><b>Yang diuji:</b> 48 kombinasi langkah schema linking 2-Stage: stopword (tidak ada / edge), value linking (mati / teks / teks + angka), traversal (full / fk_only), tabel tanpa PK (disambung atau tidak), dan nama untuk embedding (asli / natural). Semua di satu pasang threshold, T = 0,50 dan K = 0,70.</li>
+    <li><b>Diukur dengan:</b> SLA dan EX zero-shot.</li>
+    <li><b>Hasilnya dipakai untuk:</b> Langkah preprocessing yang dibekukan untuk semua run berikutnya.</li>
+  </ul>
+
+  <h3>2. Trial threshold</h3>
+  <ul class="clean">
+    <li><b>Yang diuji:</b> Threshold tabel T (0,50; 0,55; 0,60; 0,65; 0,70) × threshold kolom K (0,55; 0,60; 0,65; 0,70; 0,75) untuk 2-Stage, jadi 25 kombinasi, ditambah 5 nilai T untuk 1-Stage.</li>
+    <li><b>Diukur dengan:</b> EX zero-shot, recall kolom, dan reduksi token.</li>
+    <li><b>Hasilnya dipakai untuk:</b> Threshold tabel dan kolom. Yang dipakai sekarang: 1-Stage T = 0,65; 2-Stage T = 0,60 dan K = 0,70. Angka hasil trial ditampilkan setelah run ulang selesai.</li>
+  </ul>
+
+  <h3>3. Ablation few-shot</h3>
+  <ul class="clean">
+    <li><b>Yang diuji:</b> Jumlah contoh k = 0, 1, 3, 5 (k sama untuk 1-Stage dan 2-Stage), dengan dua cara memilih contoh: skeleton (dipakai run utama) dan pertanyaan apa adanya tanpa masking (pembanding). Threshold memakai hasil trial threshold.</li>
+    <li><b>Diukur dengan:</b> EX (utama), ESM, dan token.</li>
+    <li><b>Hasilnya dipakai untuk:</b> Jumlah contoh k. Run utama GraphRAG memakai <b>k = 0</b>. Untuk perbandingan dengan DAIL-SQL yang aslinya k = 9, GraphRAG juga dijalankan dengan k = 9, dan DAIL dengan k = 0.</li>
+  </ul>
+  <p>Cara membaca grafiknya: kalau EX naik besar dari k = 0 ke k = 1 lalu datar, contoh tambahan tidak berguna lagi. Kalau EX turun di k besar, prompt terlalu panjang.</p>
+  <div class="chart" id="ablChart">
+    <div class="chart-title">Ablation few-shot k (Qwen2.5-Coder-7B, run lama di dev penuh)</div>
+    <div class="chart-sub">Kiri: Execution Accuracy (%). Kanan: token consumption T rata-rata per pertanyaan.</div>
+    <div class="ckey"><span><i style="background:var(--one)"></i>GraphRAG 1-Stage</span><span><i style="background:var(--two)"></i>GraphRAG 2-Stage</span></div>
+    <div class="grid2" id="ablSvgs"></div>
+    <p class="hint">Grafik ini dari run ablation lama (dev penuh, seleksi skeleton). Akan diganti dengan hasil run ulang pada sampel 51%.</p>
+  </div>
+
+  <h3>Konfigurasi akhir</h3>
+  <p>Semua pilihan di atas, ditambah pengaturan yang sama untuk semua run, dipakai di run final.</p>
+  <div class="tbl-wrap">
+  <table>
+    <tr><th>Parameter</th><th>Nilai</th><th>Berlaku untuk</th><th>Keterangan</th></tr>
+    <tr><td>Decoding</td><td class="mono">greedy, temperature 0, + repetition_penalty bawaan model</td><td>Semua</td><td>Deterministik: input yang sama selalu menghasilkan SQL yang sama, jadi hasil bisa direproduksi (lihat <a href="#catatan-decoding">Catatan decoding</a>)</td></tr>
+    <tr><td>repetition_penalty</td><td class="mono">1,05 (3B, 14B) / 1,1 (7B)</td><td>Semua</td><td>Bawaan <code class="i">generation_config.json</code> Qwen, tidak diatur di kode tetapi tetap berlaku walau greedy (lihat <a href="#pengaturan-model">Pengaturan model</a>)</td></tr>
+    <tr><td>max_new_tokens</td><td class="mono">256</td><td>Semua</td><td>Batas panjang output (DAIL asli 200)</td></tr>
+    <tr><td>Stop string</td><td class="mono">```  /  ; /* ```</td><td>GraphRAG / DAIL</td><td>Berhenti saat blok SQL selesai, tidak membuang token</td></tr>
+    <tr><td>Kuantisasi</td><td class="mono">4-bit NF4, double quant</td><td>Semua</td><td>BitsAndBytes, compute float16</td></tr>
+    <tr><td>Seed</td><td class="mono">42</td><td>Semua</td><td>Sampel 51% untuk trial dan ablation</td></tr>
+    <tr><td>Threshold tabel</td><td class="mono">0,65</td><td>1-Stage</td><td>Dipilih di trial threshold</td></tr>
+    <tr><td>Threshold tabel (Stage 1)</td><td class="mono">0,60</td><td>2-Stage</td><td>Dipilih di trial threshold</td></tr>
+    <tr><td>Threshold kolom (Stage 2)</td><td class="mono">0,70</td><td>2-Stage</td><td>Dipilih di trial threshold</td></tr>
+    <tr><td>max_ngram</td><td class="mono">2</td><td>GraphRAG</td><td>Unigram + bigram</td></tr>
+    <tr><td>Stopword mode</td><td class="mono">edge</td><td>GraphRAG</td><td>Daftar stopword dibuat sendiri. Daftar NLTK tidak dipakai karena ikut membuang kata penting seperti "from" dan "before"</td></tr>
+    <tr><td>Nama untuk embedding</td><td class="mono">nama natural Spider</td><td>GraphRAG</td><td><code class="i">StuID</code> → "student id"; DDL tetap nama asli</td></tr>
+    <tr><td>Traversal</td><td class="mono">fk_only</td><td>2-Stage</td><td>Dari jalur, hanya kolom JOIN yang ditambahkan</td></tr>
+    <tr><td>Sambung tabel tanpa PK</td><td class="mono">ya</td><td>2-Stage</td><td>Edge same_table di graf traversal</td></tr>
+    <tr><td>Value linking</td><td class="mono">teks saja</td><td>2-Stage</td><td>Cocok persis dengan isi kolom teks, maks. 5 kolom per pertanyaan</td></tr>
+    <tr><td>Few-shot k</td><td class="mono">0 (utama) / 9</td><td>GraphRAG</td><td>Seleksi skeleton, cosine BGE-M3</td></tr>
+    <tr><td>Few-shot k</td><td class="mono">9 (asli) / 0</td><td>DAIL-SQL</td><td>Cara memilih contoh asli DAIL, 2 pass (di kode: EUCDISQUESTIONMASK → EUCDISMASKPRESKLSIMTHR)</td></tr>
+    <tr><td>α (bobot token output)</td><td class="mono">3,0</td><td>Semua</td><td>T = T<sub>in</sub> + α·T<sub>out</sub></td></tr>
+    <tr><td>Hardware</td><td class="mono">Kaggle, GPU T4</td><td>Semua</td><td>16 GB VRAM</td></tr>
+  </table>
+  </div>
+  <div class="callout"><b>Preprocessing vs tuning.</b> Langkah seperti stopword, nama natural, fk_only, dan value linking dipilih sekali lewat trial preprocessing (diukur dengan SLA dan EX zero-shot), lalu dibekukan. Pilihan retrieval yang benar-benar dituning hanya <b>threshold tabel dan kolom</b>.</div>
+</section>
+
 <!-- ================= DIMENSI ================= -->
 <section id="dimensi">
   <div class="eyebrow">Cara menafsirkan</div>
-  <h2>Enam dimensi analisis</h2>
-  <p>Metrik di atas digabung menjadi enam sudut pandang. Setiap dimensi menjawab satu pertanyaan yang tidak bisa dijawab oleh satu metrik saja. Dimensi 1 menjawab <b>RM 1</b>, Dimensi 2–4 menjawab <b>RM 2</b>, dan Dimensi 5–6 adalah analisis pendukung yang menjelaskan penyebab hasil dan pilihan konfigurasi.</p>
+  <h2>Dimensi analisis</h2>
+  <p>Metrik di atas digabung menjadi tujuh sudut pandang. Setiap dimensi menjawab satu pertanyaan yang tidak bisa dijawab oleh satu metrik saja. Dimensi 1 menjawab <b>RM 1</b>, Dimensi 2–4 menjawab <b>RM 2</b>, dan Dimensi 5–6 adalah analisis pendukung yang menjelaskan penyebab hasil dan pilihan konfigurasi. Dimensi 7 adalah tambahan di luar enam dimensi proposal.</p>
   <div class="card" style="padding:6px 22px">
-    <div class="dim"><div class="n">1</div><div><b>Efisiensi</b> <span class="pill rm">RM 1</span> <span class="pill">T · EX · TEP</span><p>Apakah token berkurang tanpa mengorbankan akurasi? Ditampilkan per tingkat kesulitan, karena penghematan besar di soal sulit bisa menutupi penurunan akurasi di soal sulit itu sendiri.</p></div></div>
+    <div class="dim"><div class="n">1</div><div><b>Efisiensi</b> <span class="pill rm">RM 1</span> <span class="pill">T · EX · TEP</span><p>Apakah token berkurang tanpa mengorbankan akurasi? Dilihat juga per tingkat kesulitan, karena angka rata-rata bisa menutupi penurunan akurasi di soal sulit.</p></div></div>
     <div class="dim"><div class="n">2</div><div><b>Struktur SQL</b> <span class="pill rm">RM 2</span> <span class="pill">ESM × EX</span><p>Membaca ESM dan EX berpasangan: struktur benar dan hasil benar, struktur beda tapi hasil benar, dan seterusnya (4 kombinasi).</p></div></div>
     <div class="dim"><div class="n">3</div><div><b>Komponen SQL</b> <span class="pill rm">RM 2</span> <span class="pill">CM</span><p>Klausa mana yang paling banyak turun saat skema dipangkas.</p></div></div>
-    <div class="dim"><div class="n">4</div><div><b>Robustness</b> <span class="pill rm">RM 2</span> <span class="pill">QVT</span><p>Apakah metode tetap konsisten terhadap parafrase. Selisih QVT di dalam ±2% dianggap setara.</p></div></div>
+    <div class="dim"><div class="n">4</div><div><b>Robustness</b> <span class="pill rm">RM 2</span> <span class="pill">QVT</span><p>Apakah metode tetap menjawab benar saat pertanyaan yang sama ditulis dengan kalimat lain? Selisih QVT di bawah 2% dianggap sama saja.</p></div></div>
     <div class="dim"><div class="n">5</div><div><b>Bottleneck</b> <span class="pill">Pendukung</span> <span class="pill">SLA × EX</span><p>Kalau SQL salah, salahnya di retrieval (kolom tidak terkirim) atau di generasi (kolom ada, LLM tetap salah)? Dibaca lewat grid diagnostik 2×2.</p></div></div>
     <div class="dim"><div class="n">6</div><div><b>Ablation few-shot</b> <span class="pill">Pendukung</span> <span class="pill">EX per k</span><p>Bagaimana EX berubah dari k = 0 ke k = 1, 3, 5. Mencari titik di mana tambahan contoh tidak lagi sepadan dengan tambahan token.</p></div></div>
+    <div class="dim"><div class="n">7</div><div><b>Latensi</b> <span class="pill">Tambahan</span> <span class="pill">detik per pertanyaan</span><p>Apakah retrieval GraphRAG menambah waktu respon dibanding DAIL-SQL? Dibaca dari waktu end-to-end (mean, median, P95), waktu per tahap, dan waktu per tingkat kesulitan.</p></div></div>
   </div>
 </section>
 
@@ -889,6 +1133,8 @@ SELECT            <span class="c">← LLM melanjutkan; berhenti di ";" atau "/*"
   <div class="eyebrow">Hasil eksperimen</div>
   <h2>Ringkasan hasil (1.034 pertanyaan dev)</h2>
   <p>Bagian ini menunjukkan bagaimana metrik di atas dipakai. Angka diambil dari hasil TEP penelitian (EX dalam %, T rata-rata per pertanyaan).</p>
+  <div class="callout warn"><b>Angka dari run lama.</b> Semua metode sedang dijalankan ulang. Angka di bagian ini akan diganti dengan hasil run ulang.</div>
+  <div class="callout"><b>Hasil lengkap.</b> Semua tabel, grafik, insight, dan jawaban per dimensi dari notebook <code>rangkuman_insight.ipynb</code> ada di <a href="hasil_eksperimen.html">halaman hasil eksperimen</a>.</div>
   <div class="btnrow" id="cmpBtns"></div>
   <div class="grid2">
     <div class="chart"><div class="chart-title">Execution Accuracy (EX, %)</div><div class="chart-sub">Lebih tinggi lebih baik</div><div class="ckey" id="resKey1"></div><div id="resEx"></div></div>
@@ -903,15 +1149,15 @@ SELECT            <span class="c">← LLM melanjutkan; berhenti di ";" atau "/*"
   <div class="eyebrow">Untuk responden</div>
   <h2>Web demo yang Anda coba</h2>
   <div class="demo-banner">
-    <p style="margin-top:0">Web demo menjalankan <b>GraphRAG 1-Stage</b>. Setelah Anda mengetik pertanyaan (dalam bahasa Inggris), sistem memilih tabel yang relevan, menelusuri jalur FK, menyusun prompt, meminta LLM menulis SQL, lalu menjalankan SQL itu secara read-only di database SQLite. Di bawah setiap jawaban ada <i>retrieval trace</i>, dan ERD menandai tabel yang dipilih GraphRAG.</p>
+    <p style="margin-top:0">Web demo menjalankan <b>GraphRAG 1-Stage</b>. Setelah Anda mengetik pertanyaan (dalam bahasa Inggris), sistem memilih tabel yang relevan, menelusuri jalur FK, menyusun prompt, meminta LLM menulis SQL, lalu menjalankan SQL itu secara read-only di database SQLite. Di bawah setiap jawaban ada rincian langkah retrieval (<i>retrieval trace</i>), dan ERD menandai tabel yang dipilih GraphRAG.</p>
     <div class="tbl-wrap" style="background:var(--surface)">
     <table>
       <tr><th>Komponen</th><th>Eksperimen skripsi</th><th>Web demo</th></tr>
       <tr><td>Metode</td><td>DAIL-SQL, 1-Stage, 2-Stage</td><td>GraphRAG 1-Stage</td></tr>
-      <tr><td>Retrieval</td><td colspan="2">Sama: BGE-M3, n-gram 1–2 stopword edge, threshold tabel 0,65, FK shortest path, DDL penuh tabel terpilih</td></tr>
+      <tr><td>Retrieval</td><td colspan="2">Sama: BGE-M3, potongan 1–2 kata (stopword edge), threshold tabel 0,65, table path tracing lewat FK, semua kolom tabel terpilih dikirim</td></tr>
       <tr><td>Few-shot</td><td>k = 0 (utama) dan k = 9</td><td>k = 0</td></tr>
       <tr><td>LLM</td><td>Qwen2.5-Coder 3B/7B/14B, lokal, 4-bit NF4</td><td>Qwen2.5-Coder-<b>32B</b>-Instruct via Cloudflare Workers AI</td></tr>
-      <tr><td>Mode pemanggilan</td><td>Prompt mentah (completion)</td><td>Chat endpoint, stop di ```</td></tr>
+      <tr><td>Mode pemanggilan</td><td>Prompt teks biasa (completion)</td><td>Chat endpoint, stop di ```</td></tr>
       <tr><td>Database</td><td>20 database dev Spider</td><td>6 database Spider: car_1, concert_singer, dog_kennels, orchestra, real_estate_properties, student_transcripts_tracking</td></tr>
       <tr><td>Template prompt &amp; SQL cleaner</td><td colspan="2">Sama</td></tr>
     </table>
@@ -925,20 +1171,25 @@ SELECT            <span class="c">← LLM melanjutkan; berhenti di ";" atau "/*"
   <div class="eyebrow">Rujukan cepat</div>
   <h2>Istilah</h2>
   <div class="card" style="padding:6px 22px">
-    <details class="g"><summary>Text-to-SQL</summary><p>Tugas mengubah pertanyaan bahasa alami menjadi query SQL yang bisa dieksekusi di database.</p></details>
-    <details class="g"><summary>RAG (Retrieval-Augmented Generation)</summary><p>LLM tidak diberi semua informasi, tetapi hanya potongan yang relevan hasil pencarian (retrieval). Di sini yang dicari adalah bagian skema database dan contoh few-shot.</p></details>
-    <details class="g"><summary>GraphRAG</summary><p>RAG yang memanfaatkan struktur graf. Di penelitian ini, graf relasi tabel/kolom (primary key dan foreign key) dipakai supaya tabel/kolom penghubung untuk JOIN ikut terambil.</p></details>
-    <details class="g"><summary>Schema linking</summary><p>Mencocokkan kata di pertanyaan dengan tabel/kolom/nilai di database. Hasilnya menentukan skema apa yang dikirim ke LLM.</p></details>
-    <details class="g"><summary>DDL (CREATE TABLE)</summary><p>Cara menuliskan skema sebagai perintah SQL pembuat tabel. Format ini dipakai untuk menyajikan skema ke LLM.</p></details>
-    <details class="g"><summary>Primary key (PK) / Foreign key (FK)</summary><p>PK adalah kolom identitas unik tiap baris. FK adalah kolom yang merujuk ke PK tabel lain, dan menjadi dasar JOIN.</p></details>
-    <details class="g"><summary>Embedding &amp; cosine similarity</summary><p>Teks diubah menjadi vektor angka. Dua teks yang maknanya mirip punya vektor yang arahnya mirip; kemiripan arah diukur dengan cosine (−1 sampai 1).</p></details>
-    <details class="g"><summary>n-gram</summary><p>Potongan kata berurutan. Dari "number of singers": unigram "number", "singers"; bigram "number of", "of singers".</p></details>
-    <details class="g"><summary>Threshold</summary><p>Batas skor minimum. Tabel/kolom dengan skor cosine di bawah threshold tidak dikirim ke LLM.</p></details>
-    <details class="g"><summary>Few-shot / zero-shot</summary><p>Few-shot: prompt berisi k contoh. Zero-shot (k = 0): tanpa contoh.</p></details>
-    <details class="g"><summary>Token</summary><p>Satuan teks yang diproses LLM (kira-kira potongan kata). Biaya dan waktu inferensi sebanding dengan jumlah token.</p></details>
-    <details class="g"><summary>Kuantisasi 4-bit NF4</summary><p>Bobot model disimpan dalam 4 bit (NormalFloat4) alih-alih 16 bit, sehingga memori turun sekitar 4× dengan penurunan kualitas kecil (Dettmers et al., 2023).</p></details>
-    <details class="g"><summary>Greedy decoding</summary><p>Di setiap langkah, LLM memilih token dengan probabilitas tertinggi. Hasilnya selalu sama untuk input yang sama.</p></details>
-    <details class="g"><summary>pp (percentage point)</summary><p>Selisih absolut dua persentase. Dari 70% ke 65% = turun 5 pp (bukan 5%).</p></details>
+    <details class="g" id="istilah-text-to-sql"><summary>Text-to-SQL</summary><p>Tugas mengubah pertanyaan bahasa alami menjadi query SQL yang bisa dieksekusi di database.</p></details>
+    <details class="g" id="istilah-rag"><summary>RAG (Retrieval-Augmented Generation)</summary><p>LLM tidak diberi semua informasi, tetapi hanya potongan yang relevan hasil pencarian (retrieval). Di sini yang dicari adalah bagian skema database dan contoh few-shot.</p></details>
+    <details class="g" id="istilah-graphrag"><summary>GraphRAG</summary><p>RAG yang memanfaatkan struktur graf. Di penelitian ini, graf relasi tabel/kolom (primary key dan foreign key) dipakai supaya tabel/kolom penghubung untuk JOIN ikut terambil.</p></details>
+    <details class="g" id="istilah-schema-linking"><summary>Schema linking</summary><p>Mencocokkan kata di pertanyaan dengan tabel/kolom/nilai di database. Hasilnya menentukan skema apa yang dikirim ke LLM.</p></details>
+    <details class="g" id="istilah-train-dev"><summary>Train / dev</summary><p>Dua bagian data Spider. <b>Train</b> (7.000 soal) hanya dipakai sebagai bank contoh few-shot. <b>Dev</b> (1.034 soal) dipakai untuk menguji dan menilai semua metode.</p></details>
+    <details class="g" id="istilah-gold-sql"><summary>Gold SQL</summary><p>SQL jawaban yang benar untuk sebuah pertanyaan, bawaan Spider. Jadi kunci jawaban saat menilai SQL buatan LLM.</p></details>
+    <details class="g" id="istilah-ddl"><summary>DDL (CREATE TABLE)</summary><p>Cara menuliskan skema sebagai perintah SQL pembuat tabel. Format ini dipakai untuk menyajikan skema ke LLM.</p></details>
+    <details class="g" id="istilah-pk-fk"><summary>Primary key (PK) / Foreign key (FK)</summary><p>PK adalah kolom identitas unik tiap baris. FK adalah kolom yang merujuk ke PK tabel lain, dan menjadi dasar JOIN.</p></details>
+    <details class="g" id="istilah-embedding"><summary>Embedding &amp; cosine similarity</summary><p>Teks diubah menjadi vektor angka. Dua teks yang maknanya mirip punya vektor yang arahnya mirip; kemiripan arah diukur dengan cosine (−1 sampai 1).</p></details>
+    <details class="g" id="istilah-n-gram"><summary>n-gram</summary><p>Potongan kata berurutan. Dari "number of singers": unigram "number", "singers"; bigram "number of", "of singers".</p></details>
+    <details class="g" id="istilah-anchor"><summary>Anchor, shortest path, graph traversal</summary><p><b>Anchor</b> adalah kolom (atau tabel) yang terpilih karena mirip dengan pertanyaan, dan menjadi titik awal di graf. <b>Shortest path</b> adalah jalur terpendek antar dua titik di graf. <b>Graph traversal</b> adalah proses menelusuri graf dari anchor lewat shortest path, untuk menemukan kolom/tabel penghubung yang dibutuhkan JOIN.</p></details>
+    <details class="g" id="istilah-skeleton"><summary>Skeleton</summary><p>Pertanyaan atau SQL yang kata khas topiknya sudah dihapus, sehingga tinggal polanya. Contoh: "How many singers are from France?" menjadi "How many [MASK] are from [MASK]?".</p></details>
+    <details class="g" id="istilah-threshold"><summary>Threshold</summary><p>Batas skor minimum. Tabel/kolom dengan skor cosine di bawah threshold tidak dikirim ke LLM.</p></details>
+    <details class="g" id="istilah-few-shot"><summary>Few-shot / zero-shot</summary><p>Few-shot: prompt berisi k contoh. Zero-shot (k = 0): tanpa contoh.</p></details>
+    <details class="g" id="istilah-token"><summary>Token</summary><p>Satuan teks yang diproses LLM (kira-kira potongan kata). Biaya dan waktu inferensi sebanding dengan jumlah token.</p></details>
+    <details class="g" id="istilah-kuantisasi"><summary>Kuantisasi 4-bit NF4</summary><p>Bobot model disimpan dalam 4 bit (NormalFloat4) alih-alih 16 bit, sehingga memori turun sekitar 4× dengan penurunan kualitas kecil (Dettmers et al., 2023).</p></details>
+    <details class="g" id="istilah-greedy"><summary>Greedy decoding</summary><p>Di setiap langkah, LLM memilih token dengan probabilitas tertinggi. Hasilnya selalu sama untuk input yang sama.</p></details>
+    <details class="g" id="istilah-repetition"><summary>Repetition penalty</summary><p>Pengaturan yang menurunkan skor token yang sudah pernah muncul (di prompt maupun di jawaban), supaya model tidak mengulang-ulang teks. Nilai 1 berarti mati. Di penelitian ini nilainya mengikuti bawaan Qwen (1,05 atau 1,1) dan tetap berlaku walaupun decoding-nya greedy.</p></details>
+    <details class="g" id="istilah-pp"><summary>pp (percentage point)</summary><p>Selisih absolut dua persentase. Dari 70% ke 65% = turun 5 pp (bukan 5%).</p></details>
   </div>
 
   <h3>Referensi</h3>
@@ -953,6 +1204,7 @@ SELECT            <span class="c">← LLM melanjutkan; berhenti di ";" atau "/*"
   </ol>
   <footer>Halaman ini merangkum metodologi skripsi GraphRAG Text-to-SQL. Semua angka hasil berasal dari run pada 1.034 pertanyaan dev Spider.</footer>
 </section>
+
 </main>
 </div>
 
@@ -975,13 +1227,50 @@ $("#themeBtn").addEventListener("click",()=>{
   drawAll();
 });
 
+/* ---------- sub-menu: subbagian (h3) tiap section di menu samping ---------- */
+const items=$$("nav.side > ol > li");
+items.forEach(li=>{
+  const a=li.querySelector("a"),sec=$(a.getAttribute("href"));if(!sec)return;
+  const hs=[...sec.children].filter(el=>el.tagName==="H3");if(!hs.length)return;
+  const sub=document.createElement("ol");sub.className="subnav";
+  hs.forEach((h,i)=>{
+    if(!h.id)h.id=sec.id+"-"+(i+1);
+    const s=document.createElement("li"),x=document.createElement("a");
+    x.href="#"+h.id;x.textContent=h.textContent;s.appendChild(x);sub.appendChild(s);
+  });
+  const row=document.createElement("div");row.className="row";a.replaceWith(row);row.appendChild(a);
+  const b=document.createElement("button");b.className="tog";b.type="button";b.textContent="▸";
+  b.setAttribute("aria-label","Buka/tutup subbagian");b.setAttribute("aria-expanded","false");
+  b.addEventListener("click",()=>{li.dataset.manual=1;setOpen(li,!li.classList.contains("open"));});
+  row.appendChild(b);li.appendChild(sub);li.classList.add("has-sub");
+});
+function setOpen(li,on){li.classList.toggle("open",on);const b=li.querySelector(".tog");if(b)b.setAttribute("aria-expanded",on);}
+/* Tautan menu digulir lewat JS supaya tetap jalan walau file dibuka langsung dari disk. */
+document.addEventListener("click",e=>{
+  const a=e.target.closest('nav.side a[href^="#"]');if(!a)return;
+  const el=document.getElementById(a.getAttribute("href").slice(1));if(!el)return;
+  e.preventDefault();el.scrollIntoView({block:"start"});try{history.pushState(null,"",a.getAttribute("href"));}catch(err){}
+});
+
 /* ---------- progress + scrollspy ---------- */
-const links=$$("nav.side a");const secs=links.map(a=>$(a.getAttribute("href")));
+const links=items.map(li=>li.querySelector("a"));const secs=links.map(a=>$(a.getAttribute("href")));
+let lastIdx=-1;
 function onScroll(){
   const h=document.documentElement;const p=h.scrollTop/(h.scrollHeight-h.clientHeight||1);
   $("#progress").style.width=(p*100)+"%";
   let idx=0;secs.forEach((s,i)=>{if(s&&s.getBoundingClientRect().top<140)idx=i;});
   links.forEach((a,i)=>a.classList.toggle("active",i===idx));
+  /* section yang sedang dibaca terbuka otomatis; yang dibuka manual lewat ▸ tetap terbuka */
+  if(idx!==lastIdx){items.forEach((li,i)=>{if(li.classList.contains("has-sub")&&!li.dataset.manual)setOpen(li,i===idx);});lastIdx=idx;}
+  const sub=$$(".subnav a",items[idx]);let si=-1;
+  sub.forEach((a,i)=>{const el=document.getElementById(a.getAttribute("href").slice(1));if(el&&el.getBoundingClientRect().top<140)si=i;});
+  $$("nav.side .subnav a").forEach(a=>a.classList.remove("active"));if(si>=0)sub[si].classList.add("active");
+  /* jaga item aktif tetap terlihat di menu samping (tanpa ikut menggulir halaman) */
+  const nav=$("nav.side"),cur=si>=0?sub[si]:links[idx];
+  if(nav.scrollHeight>nav.clientHeight&&cur){
+    const nr=nav.getBoundingClientRect(),cr=cur.getBoundingClientRect();
+    if(cr.top<nr.top+60||cr.bottom>nr.bottom-60)nav.scrollTop+=cr.top-nr.top-nr.height/3;
+  }
 }
 addEventListener("scroll",onScroll,{passive:true});onScroll();
 
@@ -1000,23 +1289,23 @@ function hideTip(){tip.style.opacity=0;}
 
 /* ---------- flowchart details ---------- */
 const FLOW={
-  tables:["tables.json","Skema semua database Spider: nama tabel dan kolom (asli dan versi natural, mis. <code class='i'>StuID</code> → \"student id\"), tipe kolom, primary key, dan foreign key. Dari file ini dibangun graf skema, embedding tabel/kolom, dan DDL di prompt.","#graf"],
-  train:["train_spider.json","7.000 pasangan pertanyaan–SQL dari 140 database. Hanya dipakai sebagai <b>pool contoh few-shot</b>, tidak pernah untuk evaluasi. Database-nya tidak beririsan dengan dev, jadi tidak ada kebocoran. DAIL-SQL menambah train_others (1.659) sesuai arsitektur aslinya.","#fewshot"],
-  dev:["dev.json + dev_gold.sql","1.034 pertanyaan uji dari 20 database, lengkap dengan gold SQL dan label kesulitan. Semua metode diuji pada pertanyaan yang sama persis, dengan ID yang sama, sehingga bisa dibandingkan per pertanyaan.","#data"],
-  sqlite:["Database SQLite","File <code class='i'>.sqlite</code> berisi data sungguhan. Dipakai untuk mengeksekusi SQL prediksi dan gold (Execution Accuracy), dan oleh value linking 2-Stage untuk mencari nilai sel yang disebut di pertanyaan.","#data"],
-  graph:["Graf skema + indeks embedding","NetworkX membangun graf kolom (2-Stage) dan graf tabel (1-Stage). Nama natural tabel dan kolom di-embed sekali per database dengan BGE-M3 dan disimpan di memori.","#graf"],
-  skeleton:["Indeks few-shot (skeleton)","Kata domain di 7.000 pertanyaan train di-mask menjadi [MASK] dengan spaCy (dijalankan lokal sekali), lalu skeleton-nya di-embed dengan BGE-M3. Contoh dipilih berdasarkan kemiripan skeleton, sehingga yang terpilih adalah contoh dengan struktur SQL serupa, bukan topik serupa.","#fewshot"],
-  dailprep:["Preprocessing DAIL-SQL","Fungsi asli DAIL: schema linking ala RAT-SQL dengan Stanford CoreNLP untuk dev dan train (8.659), lalu indeks all-mpnet-base-v2 untuk seleksi contoh. Dijalankan otomatis sekali per sesi Kaggle.","#metode"],
-  values:["Indeks nilai sel","Untuk 2-Stage: nilai teks yang berbeda per kolom (maks. 2.000 per kolom, panjang 3–50 karakter, bukan PK/FK) diindeks sekali per database. Jika n-gram pertanyaan persis sama dengan sebuah nilai (mis. \"France\"), kolomnya ditambahkan sebagai anchor.","#metode"],
-  m_dail:["DAIL-SQL (baseline)","Mengirim <b>seluruh skema</b>. Pertanyaan di-mask, 9 contoh dipilih (pass 1), LLM membuat SQL awal, lalu contoh dipilih ulang berdasarkan kemiripan skeleton SQL (pass 2) dan LLM membuat SQL final. Dua panggilan LLM per pertanyaan.","#metode"],
-  m_one:["GraphRAG 1-Stage","Memilih <b>tabel</b> dengan skor cosine n-gram ≥ 0,65, menambahkan tabel penghubung lewat shortest path di graf tabel, lalu mengirim semua kolom tabel terpilih. Satu panggilan LLM.","#metode"],
-  m_two:["GraphRAG 2-Stage","Memilih tabel (≥ 0,60), lalu <b>kolom</b> di dalamnya (≥ 0,70), ditambah value linking. Kolom terpilih menjadi anchor di graf kolom; traversal shortest path menambahkan kolom JOIN (fk_only). Skema paling ringkas.","#graf"],
+  tables:["tables.json","Skema semua database Spider: nama tabel dan kolom (nama asli dan versi yang mudah dibaca, mis. <code class='i'>StuID</code> → \"student id\"), tipe kolom, primary key, dan foreign key. Dari file ini dibangun graf skema, embedding tabel/kolom, dan DDL di prompt.","#graf"],
+  train:["train_spider.json","7.000 contoh soal dari 140 database, masing-masing berisi pertanyaan dan SQL jawabannya. Hanya dipakai sebagai <b>bank contoh few-shot</b>, tidak pernah untuk menilai. Database-nya berbeda dari database uji (dev), jadi tidak ada kebocoran. DAIL-SQL menambah 1.659 contoh dari train_others, sesuai kode aslinya.","#fewshot"],
+  dev:["dev.json + dev_gold.sql","1.034 pertanyaan uji dari 20 database, lengkap dengan SQL jawaban yang benar (gold SQL) dan tingkat kesulitan. Semua metode diuji pada pertanyaan yang sama persis, dengan ID yang sama, sehingga bisa dibandingkan per pertanyaan.","#data"],
+  sqlite:["Database SQLite","File <code class='i'>.sqlite</code> berisi isi tabel yang sebenarnya. Dipakai untuk menjalankan SQL buatan LLM dan SQL jawaban lalu membandingkan hasilnya (Execution Accuracy), dan oleh value linking 2-Stage untuk mencari nilai yang disebut di pertanyaan (mis. \"France\").","#data"],
+  graph:["Graf skema + indeks embedding","NetworkX membangun graf kolom (2-Stage) dan graf tabel (1-Stage). Nama tabel dan kolom diubah jadi embedding (vektor angka) dengan BGE-M3, sekali per database, lalu disimpan di memori.","#graf"],
+  skeleton:["Indeks few-shot (skeleton)","Kata yang khas topik (nama, nilai, angka) di 7.000 pertanyaan train diganti [MASK] dengan spaCy, sekali di awal. Hasilnya disebut skeleton, lalu diubah jadi embedding dengan BGE-M3. Contoh dipilih dari skeleton yang paling mirip, jadi yang terpilih adalah contoh dengan pola SQL serupa, bukan topik serupa.","#fewshot"],
+  dailprep:["Preprocessing DAIL-SQL","Kode asli DAIL: kata di pertanyaan yang cocok dengan nama tabel/kolom atau isi database ditandai (schema linking ala RAT-SQL, memakai Stanford CoreNLP), untuk dev dan 8.659 contoh train. Lalu dibuat embedding all-mpnet-base-v2 untuk memilih contoh. Dijalankan otomatis sekali per sesi Kaggle.","#metode"],
+  values:["Indeks isi kolom teks","Khusus 2-Stage: isi kolom bertipe teks dicatat sekali per database (maks. 2.000 nilai berbeda per kolom, panjang 3–50 karakter, bukan kolom PK/FK). Kalau ada potongan kata di pertanyaan yang persis sama dengan salah satu nilai itu (mis. \"France\"), kolomnya ikut dipilih sebagai anchor (titik awal).","#metode"],
+  m_dail:["DAIL-SQL (baseline)","Mengirim <b>seluruh skema</b>. Pertanyaan di-mask, 9 contoh dipilih (pass 1), LLM membuat SQL awal, lalu contoh dipilih ulang dengan mendahulukan contoh yang pola SQL-nya mirip SQL awal (pass 2), dan LLM membuat SQL final. Dua panggilan LLM per pertanyaan.","#metode"],
+  m_one:["GraphRAG 1-Stage","Memilih <b>tabel</b> yang namanya mirip dengan potongan kata di pertanyaan (skor ≥ 0,65), menambahkan tabel penghubung yang dibutuhkan untuk JOIN (<i>table path tracing</i>: shortest path atau jalur terpendek di graf tabel), lalu mengirim semua kolom tabel terpilih. LLM dipanggil sekali.","#metode"],
+  m_two:["GraphRAG 2-Stage","Memilih tabel (skor ≥ 0,60), lalu <b>kolom</b> di dalamnya (skor ≥ 0,70), ditambah kolom dari value linking. Kolom terpilih jadi anchor (titik awal) di graf kolom, lalu <i>graph traversal</i> mencari shortest path (jalur terpendek) antar anchor dan menambahkan kolom yang dibutuhkan untuk JOIN. Skema yang dikirim paling ringkas.","#graf"],
   prompt:["Prompt builder","Menyusun: tugas, skema (DDL), contoh few-shot (jika k &gt; 0), pertanyaan, instruksi, lalu <code class='i'>```sql</code>. Template sama untuk 1-Stage dan 2-Stage. DAIL memakai format promptnya sendiri.","#prompt"],
-  llm:["LLM Qwen2.5-Coder","Tiga ukuran: 3B, 7B, 14B, dikuantisasi 4-bit NF4. Greedy decoding (temperature 0), maks. 256 token, berhenti di penutup blok SQL. Di web demo dipakai varian 32B lewat Cloudflare Workers AI.","#model"],
-  cleaner:["SQL cleaner","Membuang markdown dan penjelasan, mengambil SELECT pertama, menghapus sintaks non-SQLite, dan merapikan alias untuk query satu tabel. Token output tetap dihitung dari output mentah.","#prompt"],
-  metrics:["Eksekusi &amp; 7 metrik","Setiap pertanyaan dinilai dengan SLA, ESM, EX, CM, dan token consumption; QVT dari grup parafrase; TEP dari agregat per metode. ESM/EX/CM memakai evaluator resmi Spider.","#metrik"],
-  dims:["6 dimensi analisis","Efisiensi, struktur SQL, komponen SQL, robustness, bottleneck, dan ablation few-shot. Setiap dimensi menggabungkan beberapa metrik untuk menjawab satu pertanyaan analisis.","#dimensi"],
-  concl:["Kesimpulan trade-off","TEP dihitung per model (3B/7B/14B) dan per pasangan k (K0 vs K9, K0 vs K0, K9 vs K9), dengan DAIL-SQL sebagai pembanding. Jawabannya: berapa akurasi yang dikorbankan per persen token yang dihemat.","#hasil"]
+  llm:["LLM Qwen2.5-Coder","Tiga ukuran: 3B, 7B, 14B, dikuantisasi 4-bit NF4 (bobot model dikompres dari 16 bit ke 4 bit supaya muat di GPU). Greedy decoding (temperature 0): di setiap langkah LLM memilih token yang paling mungkin, jadi hasilnya selalu sama setiap kali dijalankan. Maks. 256 token, berhenti saat blok SQL ditutup. Di web demo dipakai varian 32B lewat Cloudflare Workers AI.","#model"],
+  cleaner:["SQL cleaner","Membuang markdown dan penjelasan, mengambil SELECT pertama, menghapus sintaks non-SQLite, dan merapikan alias untuk query satu tabel. Token output tetap dihitung dari jawaban LLM sebelum dirapikan.","#prompt"],
+  metrics:["Eksekusi &amp; 7 metrik","Setiap pertanyaan dinilai dengan SLA, ESM, EX, CM, dan jumlah token. QVT dihitung dari kelompok pertanyaan yang maknanya sama, dan TEP dari rata-rata tiap metode. ESM/EX/CM memakai kode evaluasi resmi Spider.","#metrik"],
+  dims:["7 dimensi analisis","Efisiensi, struktur SQL, komponen SQL, robustness, bottleneck, ablation few-shot, dan latensi (tambahan di luar proposal). Setiap dimensi menggabungkan beberapa metrik untuk menjawab satu pertanyaan analisis.","#dimensi"],
+  concl:["Kesimpulan trade-off","TEP dihitung per model (3B/7B/14B) dan per pasangan k (K0 vs K9, K0 vs K0, K9 vs K9), dengan DAIL-SQL sebagai pembanding. Hasilnya menjawab: berapa banyak akurasi yang hilang untuk setiap persen token yang dihemat.","#hasil"]
 };
 $$(".fnode").forEach(g=>{
   g.setAttribute("tabindex","0");g.setAttribute("role","button");
@@ -1099,14 +1388,14 @@ function drawGraph(){
 }
 const G_EXPL=[
  "Tekan langkah ① sampai ③.",
- "<b>① Anchor.</b> Stage 1 memilih tabel kandidat, Stage 2 memilih kolom di dalamnya. Di sini anchor-nya <code class='i'>singer.Name</code> (\"names of the singers\") dan <code class='i'>concert.Year</code> (\"in 2014\"). Keduanya ada di tabel berbeda yang tidak terhubung langsung.",
+ "<b>① Anchor (titik awal).</b> Stage 1 memilih tabel kandidat, Stage 2 memilih kolom di dalamnya. Di sini anchor-nya <code class='i'>singer.Name</code> (\"names of the singers\") dan <code class='i'>concert.Year</code> (\"in 2014\"). Keduanya ada di tabel berbeda yang tidak terhubung langsung.",
  "<b>② Shortest path.</b> NetworkX mencari jalur terpendek antar anchor: Name → Singer_ID (PK) → singer_in_concert.Singer_ID (FK) → singer_in_concert.concert_ID → concert.concert_ID (FK) → Year. Tabel penghubung <code class='i'>singer_in_concert</code> ditemukan otomatis.",
- "<b>③ fk_only.</b> Dari jalur itu hanya kedua ujung edge <code class='i'>foreign_key</code> (kolom JOIN) yang ditambahkan ke anchor. Hasilnya <b>6 kolom</b> dari 21: cukup untuk menulis 2 JOIN dan filter tahun, tanpa kolom lain."
+ "<b>③ fk_only.</b> Dari jalur itu, yang ditambahkan ke anchor hanya kolom JOIN, yaitu kedua ujung edge <code class='i'>foreign_key</code>. Hasilnya <b>6 kolom</b> dari 21: cukup untuk menulis 2 JOIN dan filter tahun, tanpa kolom lain."
 ];
 const G_EXPL_T=[
- "Mode graf tabel: node = tabel, edge = foreign key. Tekan langkah ① sampai ③.",
- "<b>① Pilih tabel.</b> n-gram pertanyaan (\"singers\", \"concert\", …) dibandingkan dengan nama tabel. Misalkan <code class='i'>singer</code> dan <code class='i'>concert</code> lolos threshold 0,65.",
- "<b>② Table path tracing.</b> Shortest path singer → concert di graf tabel melewati <code class='i'>singer_in_concert</code>, jadi tabel itu ikut.",
+ "Mode graf tabel: node (titik) = tabel, edge (garis) = foreign key. Tekan langkah ① sampai ③.",
+ "<b>① Pilih tabel.</b> Potongan kata di pertanyaan (\"singers\", \"concert\", …) dibandingkan dengan nama tabel. Misalkan <code class='i'>singer</code> dan <code class='i'>concert</code> lolos threshold 0,65.",
+ "<b>② Table path tracing.</b> Shortest path (jalur terpendek) singer → concert di graf tabel melewati <code class='i'>singer_in_concert</code>, jadi tabel itu ikut.",
  "<b>③ DDL.</b> Ketiga tabel dikirim <b>utuh</b>: 7 + 5 + 2 = <b>14 kolom</b>. Tabel stadium tidak dikirim."
 ];
 function setGStep(s){gStep=s;$("#gExplain").innerHTML=(gMode==="col"?G_EXPL:G_EXPL_T)[s];drawGraph();}
@@ -1212,8 +1501,8 @@ function drawRes(){
     return `<tr><td>${m}</td><td class="num">${fmt(d.dail[0],2)}</td><td class="num">${fmt(d.one[0],2)}</td><td class="num">${fmt(d.two[0],2)}</td><td class="num">${red("one")}</td><td class="num">${red("two")}</td><td class="num"><b>${d.t1.toFixed(3).replace(".",",")}</b></td><td class="num"><b>${d.t2.toFixed(3).replace(".",",")}</b></td></tr>`;}).join("");
   $("#tepTable").innerHTML=`<table><tr><th>Model</th><th class="num">EX DAIL</th><th class="num">EX 1-Stage</th><th class="num">EX 2-Stage</th><th class="num">Hemat T 1-Stage</th><th class="num">Hemat T 2-Stage</th><th class="num">TEP 1-Stage</th><th class="num">TEP 2-Stage</th></tr>${rows}</table>`;
   const notes={
-   "K0 vs K9":"<b>Cara membaca:</b> dibanding DAIL-SQL (k = 9), GraphRAG zero-shot memakai sekitar 76–79% lebih sedikit token, dengan EX lebih rendah 5–11 pp. TEP positif dan kecil (0,09–0,21): setiap 1% token yang dihemat dibayar dengan penurunan EX relatif sekitar 0,1–0,2%. Penghematan besar di sini terutama berasal dari 9 contoh dan dua panggilan LLM DAIL.",
-   "K0 vs K0":"<b>Cara membaca:</b> tanpa contoh di kedua sisi, selisih token hanya berasal dari skema (DAIL mengirim seluruh skema). Penghematannya jauh lebih kecil (2–16%), sehingga TEP membesar: penurunan EX relatif lebih besar daripada penghematan tokennya. Ini menunjukkan seberapa besar kontribusi pemangkasan skema saja.",
+   "K0 vs K9":"<b>Cara membaca:</b> dibanding DAIL-SQL (k = 9), GraphRAG zero-shot memakai sekitar 76–79% lebih sedikit token, dengan EX lebih rendah 5–11 pp. TEP positif dan kecil (0,09–0,21): setiap 1% token yang dihemat dibayar dengan penurunan EX relatif sekitar 0,1–0,2%. Penghematan sebesar ini terutama karena DAIL mengirim 9 contoh dan memanggil LLM dua kali.",
+   "K0 vs K0":"<b>Cara membaca:</b> tanpa contoh di kedua sisi, selisih token hanya berasal dari skema (DAIL mengirim seluruh skema). Penghematannya jauh lebih kecil (2–16%), sehingga TEP membesar: penurunan EX relatif lebih besar daripada penghematan tokennya. Perbandingan ini memperlihatkan efek memangkas skema saja.",
    "K9 vs K9":"<b>Cara membaca:</b> dengan jumlah contoh yang sama (9), GraphRAG tetap menghemat sekitar 51–54% token karena skema lebih ringkas dan hanya satu panggilan LLM. EX lebih rendah 4–9 pp, TEP 0,11–0,23."
   };
   $("#resNote").innerHTML=notes[cmp];
@@ -1231,7 +1520,7 @@ function calcSla(){
   const gold=SLA_ITEMS.filter(x=>x[1]).length,tp=sel.filter(x=>x[1]).length,pred=sel.length;
   const P=pred?tp/pred:0,Rc=gold?tp/gold:0,F=P+Rc?2*P*Rc/(P+Rc):0;
   $("#slaBig").textContent="F1 = "+F.toFixed(3).replace(".",",");
-  $("#slaSteps").textContent=`TP = ${tp}, |prediksi| = ${pred}, |gold| = ${gold}\nPrecision = ${tp}/${pred||0} = ${P.toFixed(3)}\nRecall    = ${tp}/${gold} = ${Rc.toFixed(3)}\nF1        = 2·P·R/(P+R) = ${F.toFixed(3)}`;
+  $("#slaSteps").textContent=`TP = ${tp}, FP = ${pred-tp}, FN = ${gold-tp}\nPrecision = TP/(TP+FP) = ${tp}/${pred||0} = ${P.toFixed(3)}\nRecall    = TP/(TP+FN) = ${tp}/${gold} = ${Rc.toFixed(3)}\nF1        = 2·P·R/(P+R) = ${F.toFixed(3)}`;
 }
 $("#slaChk").addEventListener("change",calcSla);
 
@@ -1251,9 +1540,68 @@ function calcTep(){
 $("#tepPreset").addEventListener("change",e=>loadPreset(+e.target.value));
 ["exB","exG","tB","tG"].forEach(id=>$("#"+id).addEventListener("input",calcTep));
 
+/* ---------- tautan istilah ke bagian Istilah ---------- */
+/* [id entri, pola, sekali per halaman?]. Selain itu: kemunculan pertama di tiap section. */
+const TERMS=[
+ ["text-to-sql",/Text-to-SQL/,1],
+ ["rag",/\bRAG\b|Retrieval-Augmented Generation/,1],
+ ["graphrag",/GraphRAG/,1],
+ ["schema-linking",/schema linking/i],
+ ["train-dev",/\b(?:train|dev)\b(?![._\-])/],
+ ["gold-sql",/gold SQL/i],
+ ["ddl",/\bDDL\b/],
+ ["pk-fk",/primary key|foreign key|\bPK\b|\bFK\b/],
+ ["embedding",/\bembedding\b|\bcosine\b/i],
+ ["n-gram",/n-gram/i],
+ ["anchor",/\banchor\b|shortest path|graph traversal/i],
+ ["skeleton",/\bskeleton\b/i],
+ ["threshold",/\bthreshold\b/i],
+ ["few-shot",/few-shot|zero-shot/i],
+ ["token",/\btoken\b/i],
+ ["kuantisasi",/kuantisasi|\bNF4\b/i],
+ ["greedy",/greedy/i],
+ ["repetition",/repetition[_ ]penalty/i],
+ ["pp",/(?<=\d\s?)pp\b/]
+];
+const TERM_SKIP="a,code,pre,button,svg,label,select,option,summary,h1,h2,h3,h4,th,.formula,.eyebrow,.pill,.src,.chk,.steps-calc,.big,script,style";
+function linkTerms(){
+  const seenPage=new Set();
+  $$("main section:not(#istilah)").forEach(sec=>{
+    const seen=new Set();
+    const walker=document.createTreeWalker(sec,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement.closest(TERM_SKIP)?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
+    const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
+    nodes.forEach(node=>{
+      let cur=node;
+      while(cur){
+        let best=null;
+        for(const [id,re,once] of TERMS){
+          if(seen.has(id)||(once&&seenPage.has(id)))continue;
+          const m=re.exec(cur.data);
+          if(m&&(!best||m.index<best.m.index))best={id,m};
+        }
+        if(!best)break;
+        const word=cur.splitText(best.m.index), rest=word.splitText(best.m[0].length);
+        const a=document.createElement("a");a.className="term";a.href="#istilah-"+best.id;a.title="Lihat arti istilah ini di bagian Istilah";
+        word.replaceWith(a);a.appendChild(word);
+        seen.add(best.id);seenPage.add(best.id);
+        cur=rest;
+      }
+    });
+  });
+}
+/* Buka entri, gulir ke sana, dan beri sorotan. Digulir lewat JS supaya tetap jalan walau file dibuka tanpa server. */
+function openTerm(id){
+  const d=document.getElementById(id);if(!d||d.tagName!=="DETAILS")return false;
+  d.open=true;$$("details.g.hit").forEach(x=>x.classList.remove("hit"));d.classList.add("hit");
+  d.scrollIntoView({block:"start"});return true;
+}
+document.addEventListener("click",e=>{const a=e.target.closest('a[href^="#istilah-"]');if(!a)return;
+  const id=a.getAttribute("href").slice(1);if(openTerm(id)){e.preventDefault();try{history.pushState(null,"","#"+id);}catch(err){}}});
+if(location.hash.startsWith("#istilah-"))openTerm(location.hash.slice(1));
+
 /* ---------- init ---------- */
 function drawAll(){drawDiff();drawGraph();drawAbl();drawRes();}
-drawSk();calcSla();loadPreset(2);setGStep(0);drawAll();
+linkTerms();drawSk();calcSla();loadPreset(2);setGStep(0);drawAll();
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change",drawAll);
 })();
 </script>
