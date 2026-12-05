@@ -8,7 +8,7 @@ Status: **draft, keputusan peneliti sudah lengkap (bagian 7), belum diimplementa
 
 > Apakah penghematan token GraphRAG juga mempercepat waktu respon, dan berapa biaya waktu tiap metode dibanding DAIL-SQL?
 
-Dimensi 1 mengukur efisiensi dalam token. Dimensi 7 mengukur efisiensi dalam detik. Keduanya bisa berbeda arah, karena satu token input dan satu token output tidak memakan waktu yang sama (lihat bagian 4).
+Dimensi 2 (efisiensi token, D2 di `rangkuman_insight.ipynb` setelah renumbering 2026-12-05) mengukur efisiensi dalam token. Dimensi 7 mengukur efisiensi dalam detik. Keduanya bisa berbeda arah, karena satu token input dan satu token output tidak memakan waktu yang sama (lihat bagian 4).
 
 ## 2. Apa yang diukur
 
@@ -101,7 +101,7 @@ Catatan keadilan perbandingan:
 
 ## 7. Keputusan peneliti
 
-1. ✅ **Posisi:** Dimensi 7 sendiri, bukan sub-bagian D1 (diputuskan peneliti 2026-12-03).
+1. ✅ **Posisi:** Dimensi 7 sendiri, bukan sub-bagian dimensi efisiensi token (waktu itu D1, sekarang D2) (diputuskan peneliti 2026-12-03).
 2. ✅ **Di mana dihitung:** hanya di `rangkuman_insight.ipynb`. Format Excel run tidak berubah.
 3. ✅ **Ambang "bermakna":** tidak ada ambang tetap. Selisih dibaca kualitatif oleh peneliti setelah hasil rerun ada; kode hanya menampilkan angka.
 4. ✅ **Antar model:** keduanya, detik mentah dan output tokens per second.
