@@ -239,10 +239,10 @@ python src/experiments/sweep.py --sample 0.2
 ```
 → `outputs/tables/sweep_results.csv` (P/R/F1 tabel & kolom, tabel/kolom terkirim, per konfigurasi).
 
-**Tahap 2 — few-shot k** (jalankan terpisah 2x untuk menghindari OOM/timeout Kaggle):
+**Tahap 2 — few-shot k** (jalankan terpisah 2x untuk menghindari OOM/timeout Kaggle; sampel 51% = 527 query, minimum Cochran untuk N=1034, keyakinan 95%, margin of error 3%, p=0.5):
 ```bash
-python src/experiments/ablation.py --mode baseline --sample 0.2
-python src/experiments/ablation.py --mode graphrag --sample 0.2
+python src/experiments/ablation.py --mode baseline --sample 0.51
+python src/experiments/ablation.py --mode graphrag --sample 0.51
 ```
 Output per run:
 - `outputs/predictions/ablation_{mode}_predictions_k{k}.txt` — SQL predictions (`--run-eval` = cross-check Spider CLI)
@@ -402,8 +402,8 @@ python src/experiments/sweep.py --sample 0.2
 python src/experiments/sweep.py --rank-by col_recall --thresholds 0.0 0.3 0.35 0.5
 
 # Ablation tahap 2 — few-shot k (default few_shot_frame), EX in-process, dua mode terpisah
-python src/experiments/ablation.py --mode baseline --sample 0.2
-python src/experiments/ablation.py --mode graphrag --sample 0.2   # threshold dari config.py: 1-Stage T0.65, 2-Stage T0.60/K0.70 (poin 46)
+python src/experiments/ablation.py --mode baseline --sample 0.51
+python src/experiments/ablation.py --mode graphrag --sample 0.51   # threshold dari config.py: 1-Stage T0.65, 2-Stage T0.60/K0.70 (poin 46)
 
 # A/B seleksi few-shot (poin 29): sama k, question vs skeleton, lalu bandingkan
 python src/experiments/ablation.py --mode graphrag --sample 1.0 --k-values 3 --few-shot-selection skeleton
