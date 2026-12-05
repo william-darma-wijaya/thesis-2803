@@ -620,8 +620,9 @@ def token_tables(results: dict, dail_logs: list) -> list:
     # Tabel per pass
     passes = rt.with_formats(pd.DataFrame(pass_rows), {"Mean T_in": "num1", "Mean T_out": "num1", "Mean examples in prompt": "num2"},
                              title="DAIL-SQL tokens per pass (T_in and T_out above are the sum of both passes)")
-    # Kembalikan ketiganya
-    return [token, tep, passes]
+    # Kembalikan ketiganya; tabel TEP dilewati kalau kosong (eval_dail di sesi terpisah tanpa raw_logs 1-Stage/2-Stage,
+    # TEP dihitung di eval_tep.ipynb), supaya Excel tidak berisi sheet "No rows."
+    return [token, tep, passes] if tep_rows else [token, passes]
 
 
 # QVT per kondisi
