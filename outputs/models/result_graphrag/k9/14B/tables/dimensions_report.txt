@@ -6,26 +6,26 @@
 Token Consumption (T = T_in + mu*T_out)
 ======================================================================
                    1S mean       1S median         2S mean       2S median
-overall              875.1           851.0           828.1           806.5
-easy                 727.1           696.5           668.6           655.0
-medium               869.6           850.0           830.6           817.0
-hard                 930.2           892.0           877.9           831.0
-extra               1053.2           999.5          1007.8           973.5
+overall              873.9           852.0           786.4           769.0
+easy                 730.1           706.5           621.1           605.5
+medium               869.7           853.0           788.7           778.5
+hard                 914.6           866.0           841.7           810.5
+extra               1057.2           989.5           969.1           933.5
 
 ======================================================================
 EX (%)
 ======================================================================
                      1S           2S
-overall           75.53        72.73
-easy              86.29        85.48
-medium            78.92        74.22
-hard              66.67        67.24
-extra             59.64        55.42
+overall           74.08        71.28
+easy              85.89        84.27
+medium            75.56        70.85
+hard              67.24        68.39
+extra             59.64        56.02
 
 ======================================================================
 TEP (Token Elasticity of Performance)
 ======================================================================
-Dihitung di notebooks/eval_tep.ipynb dengan DAIL-SQL sebagai B (poin 45).
+Dihitung di notebooks/analysis/eval_tep.ipynb dengan DAIL-SQL sebagai B (poin 45).
 
 ##############################################################################
 # Dimensi 2 -- Akurasi Struktur SQL (RM2)
@@ -34,16 +34,16 @@ Dihitung di notebooks/eval_tep.ipynb dengan DAIL-SQL sebagai B (poin 45).
 ESM & EX (%) -- dibaca berpasangan
 ==============================================================================
                   1S ESM         1S EX        2S ESM         2S EX
-overall            71.37         75.53         67.99         72.73
-easy               85.08         86.29         83.47         85.48
-medium             75.78         78.92         68.83         74.22
-hard               59.77         66.67         62.07         67.24
-extra              51.20         59.64         48.80         55.42
+overall            69.34         74.08         66.73         71.28
+easy               79.44         85.89         81.45         84.27
+medium             72.87         75.56         67.71         70.85
+hard               62.07         67.24         58.62         68.39
+extra              52.41         59.64         50.60         56.02
 
 ==============================================================================
 Klasifikasi (overall, GraphRAG 2-Stage vs GraphRAG 1-Stage)
 ==============================================================================
-delta_EX = -2.8046   delta_ESM = -3.3849
+delta_EX = -2.8046   delta_ESM = -2.6112
 Kombinasi: EX rendah, ESM rendah
 Interpretasi: Kegagalan menyeluruh -> lanjut ke Dimensi 5 (Bottleneck Analysis)
 -> Lanjutkan ke Dimensi 5 (Bottleneck Analysis).
@@ -55,23 +55,23 @@ Interpretasi: Kegagalan menyeluruh -> lanjut ke Dimensi 5 (Bottleneck Analysis)
 Component Match (CM) per klausa (%)
 ======================================================================
 clause               1S         2S      Delta
-select            87.72      86.46      -1.26
-from              83.85      82.88      -0.97
-where             85.59      84.82      -0.77
-group_by          93.81      93.71      -0.10
-order_by          95.84      94.49      -1.35
-having            92.65      92.75      +0.10
-keywords          84.62      84.14      -0.48
-union             98.45      98.36      -0.10
+select            89.65      86.85      -2.80
+from              82.79      81.43      -1.35
+where             87.33      85.98      -1.35
+group_by          93.91      93.62      -0.29
+order_by          95.94      95.55      -0.39
+having            92.65      92.55      -0.10
+keywords          84.91      84.24      -0.68
+union             98.07      97.97      -0.10
 union_all           N/A        N/A        N/A
-intersect         98.55      98.16      -0.39
-except            97.29      97.87      +0.58
+intersect         96.81      96.62      -0.19
+except            97.20      97.10      -0.10
 
 ======================================================================
 Klausa dengan penurunan terbesar
 ======================================================================
-Klausa: order_by
-Interpretasi: Penurunan terbesar ada di 'order_by' (-1.35 poin). Guide tidak menyediakan interpretasi kualitatif khusus untuk klausa ini di luar WHERE/FROM.
+Klausa: select
+Interpretasi: Penurunan terbesar ada di 'select' (-2.80 poin). Guide tidak menyediakan interpretasi kualitatif khusus untuk klausa ini di luar WHERE/FROM.
 
 ##############################################################################
 # Dimensi 4 -- Robustness & Konsistensi Query (RM2)
@@ -80,17 +80,17 @@ Interpretasi: Penurunan terbesar ada di 'order_by' (-1.35 poin). Guide tidak men
 Dimensi 4 -- Robustness & Konsistensi Query (QVT)
 ==============================================================================
                   QVT    M (lolos)    dibuang    total
-GraphRAG 1-Stage     0.9086          394         76      470
-GraphRAG 2-Stage     0.8869          389         81      470
+GraphRAG 1-Stage     0.9041          386         84      470
+GraphRAG 2-Stage     0.8848          382         88      470
 
 ('dibuang' = filter wajib guide 1.6(e): semua variasinya salah)
 
 ==============================================================================
 Interpretasi (threshold +/-2%, WAJIB dari guide)
 ==============================================================================
-delta_QVT = -0.0217 (-2.17 poin persen)
-Band      : delta_QVT < -2%
-Bacaan    : GraphRAG 2-Stage menurunkan konsistensi -- indikasi pemangkasan berlebih
+delta_QVT = -0.0193 (-1.93 poin persen)
+Band      : -2% <= delta_QVT < +2%
+Bacaan    : Konsistensi relatif stabil, pemangkasan token tidak merusak robustness
 
 ==============================================================================
 Silang QVT x ESM (langkah 6 guide)
@@ -98,15 +98,15 @@ Silang QVT x ESM (langkah 6 guide)
 
 -- GraphRAG 1-Stage --
                      ESM bersih   ESM bermasalah
-konsisten                   282               40
-tidak konsisten              12               60
-  Query TIDAK konsisten lebih sering bermasalah di ESM (83.33% vs 12.42%) -- ketidakstabilan terhadap parafrase sejalan dengan kegagalan struktur SQL, bukan dua masalah terpisah.
+konsisten                   265               47
+tidak konsisten              10               64
+  Query TIDAK konsisten lebih sering bermasalah di ESM (86.49% vs 15.06%) -- ketidakstabilan terhadap parafrase sejalan dengan kegagalan struktur SQL, bukan dua masalah terpisah.
 
 -- GraphRAG 2-Stage --
                      ESM bersih   ESM bermasalah
-konsisten                   261               40
-tidak konsisten               8               80
-  Query TIDAK konsisten lebih sering bermasalah di ESM (90.91% vs 13.29%) -- ketidakstabilan terhadap parafrase sejalan dengan kegagalan struktur SQL, bukan dua masalah terpisah.
+konsisten                   250               44
+tidak konsisten              12               76
+  Query TIDAK konsisten lebih sering bermasalah di ESM (86.36% vs 14.97%) -- ketidakstabilan terhadap parafrase sejalan dengan kegagalan struktur SQL, bukan dua masalah terpisah.
 
 ##############################################################################
 # Dimensi 5 -- Bottleneck Retrieval vs Generation
@@ -114,33 +114,33 @@ tidak konsisten               8               80
 ======================================================================
 Dimensi 5 -- Bottleneck Analysis (GraphRAG 1-Stage)
 ======================================================================
-EX: 75.53%  (threshold: 65%)
+EX: 74.08%  (threshold: 65%)
 
 -- Table-level SLA --
-  F1: 66.11%  (threshold: 80%)   Precision: 56.62%   Recall: 90.88%
+  F1: 60.09%  (threshold: 80%)   Precision: 46.63%   Recall: 98.47%
   Diagnosis: Jarang terjadi -- kemungkinan query sederhana atau LLM berhasil menalar dari schema parsial
-  Breakdown: Precision (56.62%) lebih rendah dari recall (90.88%) -- masih bisa ditoleransi, ini soal noise/JOIN redundan, bukan elemen hilang.
+  Breakdown: Precision (46.63%) lebih rendah dari recall (98.47%) -- masih bisa ditoleransi, ini soal noise/JOIN redundan, bukan elemen hilang.
 
 -- Column-level SLA --
-  F1: 31.50%  (threshold: 80%)   Precision: 20.52%   Recall: 90.93%
+  F1: 26.54%  (threshold: 80%)   Precision: 16.55%   Recall: 94.39%
   Diagnosis: Jarang terjadi -- kemungkinan query sederhana atau LLM berhasil menalar dari schema parsial
-  Breakdown: Precision (20.52%) lebih rendah dari recall (90.93%) -- masih bisa ditoleransi, ini soal noise/JOIN redundan, bukan elemen hilang.
+  Breakdown: Precision (16.55%) lebih rendah dari recall (94.39%) -- masih bisa ditoleransi, ini soal noise/JOIN redundan, bukan elemen hilang.
 
 
 ======================================================================
 Dimensi 5 -- Bottleneck Analysis (GraphRAG 2-Stage)
 ======================================================================
-EX: 72.73%  (threshold: 65%)
+EX: 71.28%  (threshold: 65%)
 
 -- Table-level SLA --
-  F1: 68.90%  (threshold: 80%)   Precision: 59.26%   Recall: 93.71%
+  F1: 70.84%  (threshold: 80%)   Precision: 59.99%   Recall: 98.32%
   Diagnosis: Jarang terjadi -- kemungkinan query sederhana atau LLM berhasil menalar dari schema parsial
-  Breakdown: Precision (59.26%) lebih rendah dari recall (93.71%) -- masih bisa ditoleransi, ini soal noise/JOIN redundan, bukan elemen hilang.
+  Breakdown: Precision (59.99%) lebih rendah dari recall (98.32%) -- masih bisa ditoleransi, ini soal noise/JOIN redundan, bukan elemen hilang.
 
 -- Column-level SLA --
-  F1: 53.33%  (threshold: 80%)   Precision: 42.54%   Recall: 89.47%
+  F1: 52.05%  (threshold: 80%)   Precision: 40.31%   Recall: 90.89%
   Diagnosis: Jarang terjadi -- kemungkinan query sederhana atau LLM berhasil menalar dari schema parsial
-  Breakdown: Precision (42.54%) lebih rendah dari recall (89.47%) -- masih bisa ditoleransi, ini soal noise/JOIN redundan, bukan elemen hilang.
+  Breakdown: Precision (40.31%) lebih rendah dari recall (90.89%) -- masih bisa ditoleransi, ini soal noise/JOIN redundan, bukan elemen hilang.
 
 
 
