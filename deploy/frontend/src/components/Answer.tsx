@@ -122,7 +122,7 @@ function Trace({ msg, tourTarget }: { msg: AssistantMessage; tourTarget?: boolea
 
       <div className="collapse-grid" data-open={open}>
         <div>
-          <dl className="mt-2 grid gap-x-6 gap-y-3 border-l border-line pl-4 text-[13px] sm:grid-cols-[9rem_1fr]">
+          <dl className="mt-2 grid grid-cols-1 gap-x-6 gap-y-3 border-l border-line pl-4 text-[13px] break-words sm:grid-cols-[9rem_minmax(0,1fr)]">
             <dt className="text-muted">Tables picked</dt>
             <dd className="font-mono text-[12.5px]">
               {g.detected_tables.join(", ")}
