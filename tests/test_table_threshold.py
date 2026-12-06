@@ -45,7 +45,7 @@ def two_stage(cfg) -> list:
 
 def main():
     cfg = PipelineConfig()
-    assert (cfg.table_similarity_threshold, cfg.baseline_table_threshold(), cfg.value_link_numbers) == (0.60, 0.65, False)
+    assert (cfg.table_similarity_threshold, cfg.baseline_table_threshold(), cfg.value_link_numbers) == (0.60, 0.65, True)
     assert two_stage(cfg) == ["a", "b"]            # 0.62 >= 0.60
     assert one_stage(cfg) == ["a"]                 # 0.62 <  0.65
 
@@ -55,8 +55,8 @@ def main():
     p = argparse.ArgumentParser()
     add_config_override_args(p)
     c = apply_config_overrides(PipelineConfig(), p.parse_args(["--baseline-table-threshold", "0.7",
-                                                               "--value-link-numbers", "true"]))
-    assert c.baseline_table_threshold() == 0.7 and c.value_link_numbers is True
+                                                               "--value-link-numbers", "false"]))
+    assert c.baseline_table_threshold() == 0.7 and c.value_link_numbers is False
     print("OK: table threshold tests passed")
 
 

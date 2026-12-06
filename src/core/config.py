@@ -104,7 +104,7 @@ class PipelineConfig:
     #               anchors of ONE table pull in that table's PK even without a join
     #   "fk_only" : anchors + only the two endpoints of each foreign_key edge on
     #               the paths, i.e. the JOIN columns. Same paths, fewer nodes
-    traversal_mode: str = "fk_only"              # preprocessing (fixed)
+    traversal_mode: str = "full"                 # preprocessing (fixed; trial 51%, researcher 2026-12-06)
     # Tables without a primary key (junction tables such as pets_1.Has_Pet) get no
     # belongs_to_pk edges, so their columns are isolated and traversal cannot cross
     # them (Student -> Has_Pet -> Pets has no path). True = connect the columns of
@@ -131,11 +131,11 @@ class PipelineConfig:
     value_max_numeric_ratio: float = 0.5     # column skipped if more values than this are pure numbers
     value_max_columns_per_value: int = 3     # value in more columns than this = too common, ignored
     value_max_linked_columns: int = 5        # max columns added per question
-    # Numbers ("played in 2013" -> matches.year). Off (fixed): in the SLA trial they
-    # added more false positives than recall (SLA trial, G4; see notebooks/experiments/trial/trial_preprocessing.ipynb).
-    # The threshold trial that picked T/K ran with text + numbers, but the 7B eval_pipeline run
-    # used text only; kept off so 3B/7B/14B stay comparable (researcher, 2026-11-23, poin 46).
-    value_link_numbers: bool = False
+    # Numbers ("played in 2013" -> matches.year). On (fixed): in the 51% trial_preprocessing
+    # rerun (EX zero-shot, T0.5/K0.7) text + numbers beat text only in all 16 paired configs
+    # (researcher, 2026-12-06). Replaces the 2026-11-23 "off" decision (poin 46); runs made
+    # with numbers off are not comparable with runs made after this change.
+    value_link_numbers: bool = True
     value_max_columns_per_number: int = 2    # stricter than text: small numbers sit in many columns
     value_number_skip_after: list[str] = field(default_factory=lambda: [
         "top", "first", "last", "limit",       # "top 3" is a LIMIT, not a cell value
