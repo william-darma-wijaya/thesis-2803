@@ -67,17 +67,17 @@ Pertanyaan
   │
   ├─[2] Stage 1 — pilih TABEL
   │      embed n-gram & nama natural tabel (BGE-M3), skor tabel = max cosine lintas n-gram
-  │      lolos jika skor ≥ T = 0.60  (fallback: 1 tabel terbaik)
+  │      lolos jika skor ≥ T = 0.65  (fallback: 1 tabel terbaik)
   │
   ├─[3] Stage 2 — pilih KOLOM dari tabel kandidat
   │      skor kolom = max cosine lintas n-gram (teks = nama natural kolom saja)
-  │      lolos jika skor ≥ K = 0.70  (fallback: 1 kolom terbaik)
+  │      lolos jika skor ≥ K = 0.65  (fallback: 1 kolom terbaik)
   │
-  ├─[4] Value linking (value_linking.py): n-gram yang PERSIS sama dengan nilai sel teks di DB
-  │      → kolomnya ditambahkan sebagai anchor (bukan PK/FK/kolom *id; angka dimatikan)
+  ├─[4] Value linking (value_linking.py): n-gram yang PERSIS sama dengan nilai sel di DB (teks + angka/tahun)
+  │      → kolomnya ditambahkan sebagai anchor (bukan PK/FK/kolom *id)
   │
   ├─[5] Graph traversal: shortest path antar anchor di schema graph
-  │      mode fk_only → hanya kedua ujung edge foreign_key (kolom JOIN) yang ditambahkan
+  │      mode full → semua node di jalur ditambahkan (kolom JOIN + PK perantara)
   │
   ├─[6] Schema context builder: CREATE TABLE hanya berisi kolom terpilih + anotasi FOREIGN KEY
   │
@@ -94,14 +94,23 @@ SQL prediksi → evaluasi
 3. Teks kolom = nama kolom saja, tanpa prefix tabel.
 4. n-gram 1-2 (`max_ngram=2`, poin 32) dengan filter stopword `edge`.
 5. Tanpa batas top-k%, hanya threshold yang menyaring.
-6. Value linking teks (exact match). Angka **mati** di run final (poin 46).
+6. Value linking teks + angka (exact match). Angka dinyalakan lagi 2026-12-06 dari trial preprocessing 51% (sebelumnya mati, poin 46).
 7. Tabel tanpa PK disambung (`same_table`).
-8. Dari jalur traversal hanya kolom JOIN yang masuk (`fk_only`).
+8. Semua kolom di jalur traversal masuk prompt (`full`, sejak 2026-12-06; sebelumnya `fk_only`).
 
 Kontribusi tiap langkah tercatat di `trial_preprocessing.ipynb` dan sheet Excel `Trial Preprocessing`
 (bahan subbab "kenapa tiap langkah dipakai/ditolak"). Contoh dari trial (T0.60/K0.70, `max_ngram=3`,
 harus dikutip dari run ulang `max_ngram=2`): threshold saja P 37.7 / R 84.6 → + stopword → + value linking teks
 → + `fk_only` → + tabel tanpa PK + nama natural P 44.5 / R 91.8. Oracle traversal: `fk_only` P 99.4 vs `full` P 88.7.
+
+**Trial preprocessing ulang (2026-12-06, dev 51% = 527 query, 7B, T0.50/K0.70, EX zero-shot, 48 kombinasi):**
+peneliti memilih stopword `edge`, value linking teks + angka, traversal `full`, tabel tanpa PK disambung,
+nama natural (EX 68.31%, tertinggi). Dibandingkan berpasangan (empat saklar lain sama): teks + angka > teks
+di 16/16 pasangan (+5 query), natural > original 24/24 (+8), `full` > `fk_only` 24/24 (+4, sekitar +0.4 kolom
+dan +3 token per prompt), disambung >= tidak 24/24 (+2.6). Stopword `edge` vs `none` praktis seri di EX
+(`none` rata-rata +1.25 query, `edge` hanya menang 3/24), `edge` dipilih karena presisi kolom lebih tinggi
+dan kolom yang dikirim lebih sedikit. Sumber: `outputs/tables/hasil_trial_preprocessing.xlsx`.
+Konsekuensi: run dengan `fk_only`/tanpa angka tidak sebanding dengan run setelah perubahan ini.
 
 ### 3.2 GraphRAG 1-Stage (`src/retrieval/baseline.py`)
 
@@ -164,17 +173,20 @@ DDL dari `.sqlite` (bukan `tables.json`), dua pass, dan konfigurasi DAIL yang di
 
 | # | Tahap | Data | Yang dipilih / dihasilkan | Kriteria | Notebook / script |
 |---|---|---|---|---|---|
-| 0 | Trial preprocessing | dev 20% stratified | Riwayat kontribusi 5+ langkah preprocessing (tidak memilih) | SLA, error analysis, oracle | `trial_preprocessing.ipynb` |
-| 1 | Ablation threshold | dev 20% stratified (207 query), 7B, zero-shot | 1-Stage T = 0.65; 2-Stage T = 0.60, K = 0.70 | SLA + EX zero-shot + reduksi token, **dipilih manual** | `trial_thresholds.ipynb` |
+| 0 | Trial preprocessing | dev 51% stratified (527 query), 7B, T0.50/K0.70 | edge, teks + angka, `full`, tabel tanpa PK disambung, nama natural (dipilih peneliti 2026-12-06) | SLA + EX zero-shot | `trial_preprocessing.ipynb` |
+| 1 | Ablation threshold | dev 51% stratified (527 query), 7B, zero-shot | 1-Stage T = 0.65; 2-Stage T = 0.65, K = 0.65 (dipilih 2026-12-06) | SLA + EX zero-shot + reduksi token, **dipilih manual** | `trial_thresholds.ipynb` |
 | 2 | Ablation few-shot k | dev, 7B, k ∈ {0,1,3,5} | k = 0 (zero-shot) | EX rata-rata kedua pipeline | `ablation.py`, `ablation_fewshot.ipynb` |
 | 3 | Run utama 1-Stage vs 2-Stage | dev penuh, 3B/7B/14B, k = 0 (+ run k = 9) | raw_logs, 6 metrik, 6 dimensi, Excel per model | – | `eval_pipeline.ipynb` |
 | 4 | DAIL-SQL | dev penuh, 3B/7B/14B, k = 9 (+ k = 0) | raw_logs, metrik, Excel | – | `eval_dail.ipynb` |
 | 5 | TEP vs DAIL | dari hasil 3 & 4 | TEP per model × pasangan k × pipeline | rumus TEP | `eval_tep.ipynb` |
 | 6 | Gabungan model | dari hasil 3 | `hasil_gabungan.{json,xlsx}` | – | `combine_models.py` |
 
-**Alasan pilihan threshold 2-Stage (poin 46):** EX 66.2%, recall kolom 93.8%, token prompt −30.9% terhadap DDL penuh.
-Ini bukan EX 2-Stage tertinggi (68.1% di T0.55-0.60/K0.55-0.60). Pilihan ini sengaja menukar sekitar 2 pp EX
-(kira-kira 4 query dari 207) dengan token lebih sedikit, sesuai tujuan efisiensi.
+**Alasan pilihan threshold (trial 51%, 527 query, 7B, dipilih 2026-12-06):** 2-Stage T0.65/K0.65 EX 68.31% (360 query),
+recall kolom 0.951, token prompt 280 (−29.8% terhadap DDL penuh); 1-Stage T0.65 EX 69.64% (367), token 322.
+Bukan EX tertinggi (2-Stage 70.78% di T0.55/K0.60; 1-Stage 70.97% di T0.55/T0.60). T0.65/K0.65 ada di Pareto frontier
+EX vs token, satu langkah sebelum lutut (K0.70 → K0.75 kehilangan 19 query untuk 13 token). Beda dengan K0.70 hanya
+3 query (noise); K0.65 dipilih karena recall kolom lebih tinggi (0.951 vs 0.927) dan memberi margin untuk 3B/14B.
+Satu nilai 0.65 untuk semua threshold: Stage 1 kedua pipeline identik dan lebih sedikit parameter yang dituning di dev.
 
 **Sampling** (`src/utils/sampling.py`, poin 34): 20% dari **tiap** tingkat kesulitan (label `eval_hardness` resmi Spider).
 Dev: easy 248 / medium 446 / hard 174 / extra 166 → sampel ≈ 50 / 89 / 35 / 33 = 207. Seed sama di semua notebook.
@@ -321,7 +333,7 @@ dengan file di `result_ourmethod/` dan `result_dail/` supaya tabel resminya leng
 | 2 | Qwen2.5-Coder-7B via Ollama | HuggingFace transformers, 4-bit NF4, tiga model 3B/7B/14B | poin 33, 36 |
 | 3 | Ablation few-shot di 20% **train** set stratified | 20% **dev** set stratified (contoh tetap dari train). Keterbatasan tuning di dev wajib disebut | poin 34 |
 | 4 | Tahap retrieval top-k | Top-k% dibuang. Hanya threshold T (tabel) dan K (kolom), dipilih manual dari trial | poin 28, 30, 32, 33 |
-| 5 | Tidak ada | Tambahan preprocessing: nama natural, stopword edge, value linking, `fk_only`, sambung tabel tanpa PK | poin 30 |
+| 5 | Tidak ada | Tambahan preprocessing: nama natural, stopword edge, value linking teks + angka, traversal `full`, sambung tabel tanpa PK | poin 30, trial 2026-12-06 |
 | 6 | Few-shot by cosine pertanyaan | Few-shot by **skeleton** (de-semanticization, Guo et al. 2023). A/B dengan EX tidak dijalankan | poin 29, 33 |
 | 7 | Hipotesis elbow di k = 1 | k terbaik = 0; EX turun saat k naik | `ablation_results.csv` |
 | 8 | TEP: GraphRAG vs Baseline | TEP: 1-Stage dan 2-Stage masing-masing vs DAIL, tiga pasangan k | poin 45, 48 |
@@ -329,7 +341,7 @@ dengan file di `result_ourmethod/` dan `result_dail/` supaya tabel resminya leng
 | 10 | EX dibandingkan sebagai set baris | EX resmi Spider (order-sensitive). Selisihnya dicatat di confound diagnostics | poin 5, 20 |
 | 11 | μ = 3 | α = 3 tetap, tetapi **justifikasi pricing Qwen belum ada** | poin 1, 33 |
 | 12 | Lima metrik | Enam metrik + token/column reduction + latensi (lampiran) | poin 33, 37 |
-| 13 | Threshold 2-Stage dipilih di trial dengan value linking angka | Run final tanpa angka (supaya 3B/14B sama dengan run 7B) | poin 46 |
+| 13 | Threshold 2-Stage dipilih di trial dengan value linking angka | Sempat dimatikan (poin 46); sejak 2026-12-06 angka nyala lagi, run lama tanpa angka perlu di-rerun | poin 46, trial 2026-12-06 |
 
 ---
 

@@ -383,7 +383,7 @@ footer{padding:36px 0 0;color:var(--muted);font-size:13px}
 
     <g class="fnode dail" data-k="m_dail" transform="translate(140,300)"><rect width="250" height="85" rx="12"/><text x="16" y="28">DAIL-SQL</text><text class="s" x="16" y="48">kirim seluruh skema database</text><text class="s" x="16" y="65">9 contoh · LLM dipanggil 2 kali</text></g>
     <g class="fnode one" data-k="m_one" transform="translate(420,300)"><rect width="250" height="85" rx="12"/><text x="16" y="28">GraphRAG 1-Stage</text><text class="s" x="16" y="48">pilih TABEL (T ≥ 0,65)</text><text class="s" x="16" y="65">+ table path tracing via FK</text></g>
-    <g class="fnode two" data-k="m_two" transform="translate(700,300)"><rect width="250" height="85" rx="12"/><text x="16" y="28">GraphRAG 2-Stage</text><text class="s" x="16" y="48">pilih tabel (0,60) → KOLOM (0,70)</text><text class="s" x="16" y="65">+ value linking + graph traversal</text></g>
+    <g class="fnode two" data-k="m_two" transform="translate(700,300)"><rect width="250" height="85" rx="12"/><text x="16" y="28">GraphRAG 2-Stage</text><text class="s" x="16" y="48">pilih tabel (0,65) → KOLOM (0,65)</text><text class="s" x="16" y="65">+ value linking + graph traversal</text></g>
 
     <g class="fnode" data-k="prompt" transform="translate(140,440)"><rect width="250" height="70" rx="10"/><text x="16" y="28">Prompt builder</text><text class="s" x="16" y="47">skema (DDL) + contoh + pertanyaan</text></g>
     <g class="fnode" data-k="llm" transform="translate(420,440)"><rect width="250" height="70" rx="10"/><text x="16" y="28">LLM Qwen2.5-Coder</text><text class="s" x="16" y="47">3B / 7B / 14B · 4-bit NF4 · greedy</text></g>
@@ -510,10 +510,10 @@ footer{padding:36px 0 0;color:var(--muted);font-size:13px}
     <div class="grid2">
       <div class="card">
         <div class="method-head"><span class="pill two">Metode peneliti</span><span class="pill">column-level retrieval + graph traversal</span></div>
-        <p class="small">GraphRAG 2-Stage menyaring lebih halus: pertama tabel, lalu <b>kolom</b> di dalam tabel kandidat. Kolom terpilih menjadi <i>anchor</i> (titik awal) di graf kolom, lalu <i>graph traversal</i> mencari shortest path (jalur terpendek) antar anchor dan menambahkan kolom yang dibutuhkan untuk JOIN. Hasilnya skema paling ringkas di antara ketiga metode.</p>
+        <p class="small">GraphRAG 2-Stage menyaring lebih halus: pertama tabel, lalu <b>kolom</b> di dalam tabel kandidat. Kolom terpilih menjadi <i>anchor</i> (titik awal) di graf kolom, lalu <i>graph traversal</i> mencari shortest path (jalur terpendek) antar anchor dan menambahkan semua kolom di jalur itu, termasuk kolom JOIN. Hasilnya skema paling ringkas di antara ketiga metode.</p>
         <dl class="kv">
-          <dt>Skema</dt><dd>Kolom terpilih + kolom JOIN di jalur</dd>
-          <dt>Threshold</dt><dd>Tabel T = 0,60 · Kolom K = 0,70</dd>
+          <dt>Skema</dt><dd>Kolom terpilih + semua kolom di jalur antar anchor</dd>
+          <dt>Threshold</dt><dd>Tabel T = 0,65 · Kolom K = 0,65</dd>
           <dt>Panggilan LLM</dt><dd>1 per pertanyaan</dd>
           <dt>Few-shot</dt><dd>k = 0 (run utama), juga k = 9</dd>
           <dt>Embedding</dt><dd>BAAI/bge-m3</dd>
@@ -522,10 +522,10 @@ footer{padding:36px 0 0;color:var(--muted);font-size:13px}
       <div class="card">
         <ol class="steps m-two">
           <li data-n="1"><b>n-gram</b><span>Sama dengan 1-Stage (potongan 1–2 kata, stopword mode edge).</span></li>
-          <li data-n="2"><b>Stage 1: tabel kandidat</b><span>Skor = kemiripan tertinggi antara potongan kata dan nama tabel; ambil tabel dengan skor ≥ 0,60.</span></li>
-          <li data-n="3"><b>Stage 2: kolom</b><span>Hanya kolom di tabel kandidat. Yang dibandingkan hanya nama kolomnya (versi yang mudah dibaca, mis. "song release year"). Simpan kolom ≥ 0,70; kalau tidak ada yang lolos, ambil 1 kolom terbaik supaya skema tidak kosong.</span></li>
-          <li data-n="4"><b>Value linking</b><span>Kalau ada potongan kata yang <i>persis</i> sama dengan isi kolom teks di database (mis. "France" di <code class="i">singer.Country</code>), kolom itu ikut dipilih sebagai anchor. Maksimal 5 kolom; angka tidak dicocokkan.</span></li>
-          <li data-n="5"><b>Graph traversal</b><span>Menelusuri graf: dicari shortest path (jalur terpendek) untuk setiap pasangan anchor di graf kolom. Mode <code class="i">fk_only</code>: dari jalur itu, yang ditambahkan hanya kolom JOIN, yaitu kedua ujung edge <code class="i">foreign_key</code>.</span></li>
+          <li data-n="2"><b>Stage 1: tabel kandidat</b><span>Skor = kemiripan tertinggi antara potongan kata dan nama tabel; ambil tabel dengan skor ≥ 0,65.</span></li>
+          <li data-n="3"><b>Stage 2: kolom</b><span>Hanya kolom di tabel kandidat. Yang dibandingkan hanya nama kolomnya (versi yang mudah dibaca, mis. "song release year"). Simpan kolom ≥ 0,65; kalau tidak ada yang lolos, ambil 1 kolom terbaik supaya skema tidak kosong.</span></li>
+          <li data-n="4"><b>Value linking</b><span>Kalau ada potongan kata yang <i>persis</i> sama dengan isi kolom teks di database (mis. "France" di <code class="i">singer.Country</code>), kolom itu ikut dipilih sebagai anchor. Angka dan tahun juga dicocokkan (mis. "2014" dengan isi kolom tahun), kecuali angka yang ada di lebih dari 2 kolom atau angka setelah kata seperti "top" dan "first". Maksimal 5 kolom.</span></li>
+          <li data-n="5"><b>Graph traversal</b><span>Menelusuri graf: dicari shortest path (jalur terpendek) untuk setiap pasangan anchor di graf kolom. Mode <code class="i">full</code>: semua kolom yang dilewati jalur itu ditambahkan, yaitu kolom JOIN (kedua ujung edge <code class="i">foreign_key</code>) dan primary key yang menjadi perantara.</span></li>
           <li data-n="6"><b>Bangun DDL</b><span>CREATE TABLE hanya berisi kolom terpilih, plus anotasi FOREIGN KEY.</span></li>
           <li data-n="7"><b>Few-shot + prompt + LLM</b><span>Sama dengan 1-Stage.</span></li>
         </ol>
@@ -538,9 +538,9 @@ footer{padding:36px 0 0;color:var(--muted);font-size:13px}
     <table>
       <tr><th>Aspek</th><th style="color:var(--dail)">DAIL-SQL</th><th style="color:var(--one)">GraphRAG 1-Stage</th><th style="color:var(--two)">GraphRAG 2-Stage</th></tr>
       <tr><td>Granularitas skema</td><td>Seluruh database</td><td>Tabel</td><td>Kolom</td></tr>
-      <tr><td>Seleksi skema</td><td>Tidak ada</td><td>n-gram × nama tabel, T ≥ 0,65</td><td>Tabel ≥ 0,60 → kolom ≥ 0,70, + value linking</td></tr>
+      <tr><td>Seleksi skema</td><td>Tidak ada</td><td>n-gram × nama tabel, T ≥ 0,65</td><td>Tabel ≥ 0,65 → kolom ≥ 0,65, + value linking</td></tr>
       <tr><td>Graf</td><td>Tidak dipakai</td><td>Graf tabel (node = tabel, edge = FK)</td><td>Graf kolom (belongs_to_pk, foreign_key)</td></tr>
-      <tr><td>Cara menjamin JOIN</td><td>Semua FK ada di DDL</td><td>Shortest path antar tabel</td><td>Shortest path antar kolom, fk_only</td></tr>
+      <tr><td>Cara menjamin JOIN</td><td>Semua FK ada di DDL</td><td>Shortest path antar tabel</td><td>Shortest path antar kolom, mode full</td></tr>
       <tr><td>Embedding</td><td>all-mpnet-base-v2 (few-shot)</td><td>BGE-M3 (skema + few-shot)</td><td>BGE-M3 (skema + few-shot)</td></tr>
       <tr><td>Seleksi few-shot</td><td>Pertanyaan yang di-mask + pola SQL awal (Jaccard ≥ 0,85), 2 pass</td><td>Skeleton pertanyaan (masking spaCy), cosine</td><td>Sama dengan 1-Stage</td></tr>
       <tr><td>Bank contoh</td><td>8.659 (train_spider + train_others)</td><td>7.000 (train_spider)</td><td>7.000 (train_spider)</td></tr>
@@ -598,13 +598,13 @@ footer{padding:36px 0 0;color:var(--muted);font-size:13px}
         <button class="btn" data-gstep="0" type="button">Reset</button>
         <button class="btn" data-gstep="1" type="button">① Anchor</button>
         <button class="btn" data-gstep="2" type="button">② Shortest path</button>
-        <button class="btn primary" data-gstep="3" type="button">③ fk_only → prompt</button>
+        <button class="btn primary" data-gstep="3" type="button">③ full → prompt</button>
       </div>
       <div id="gExplain" class="small" style="color:var(--ink-2);min-height:72px">Tekan langkah ① sampai ③.</div>
       <div class="colcount">
         <div style="background:var(--dail-soft)"><b style="color:var(--dail)">21</b><span>kolom DAIL-SQL<br>(4 tabel, semua)</span></div>
         <div style="background:var(--one-soft)"><b style="color:var(--one)">14</b><span>kolom 1-Stage<br>(3 tabel, utuh)</span></div>
-        <div style="background:var(--two-soft)"><b style="color:var(--two)">6</b><span>kolom 2-Stage<br>(anchor + kolom JOIN)</span></div>
+        <div style="background:var(--two-soft)"><b style="color:var(--two)">6</b><span>kolom 2-Stage<br>(anchor + kolom di jalur)</span></div>
       </div>
       <p class="hint">Gold SQL-nya memakai <code class="i">singer</code>, <code class="i">singer_in_concert</code>, <code class="i">concert</code>. Ketiga metode sama-sama memuat kolom yang dibutuhkan; yang berbeda adalah berapa banyak kolom lain yang ikut terkirim.</p>
     </div>
@@ -616,7 +616,7 @@ footer{padding:36px 0 0;color:var(--muted);font-size:13px}
   </div>
   <div class="tabpanel" id="ddl-dail" hidden><pre id="ddlDail"></pre><p class="hint">DAIL-SQL mengambil CREATE TABLE seluruh database dari <code class="i">sqlite_master</code>; teks aslinya bisa sedikit berbeda, isinya sama: semua tabel, semua kolom.</p></div>
   <div class="tabpanel" id="ddl-one" hidden><pre id="ddlOne"></pre><p class="hint">Tabel <code class="i">singer</code> dan <code class="i">concert</code> lolos threshold tabel; <code class="i">singer_in_concert</code> ikut karena berada di jalur FK antara keduanya. Semua kolom tabel terpilih dikirim.</p></div>
-  <div class="tabpanel" id="ddl-two"><pre id="ddlTwo"></pre><p class="hint">Hanya anchor (<code class="i">Name</code>, <code class="i">Year</code>) dan kolom JOIN di jalur traversal yang dikirim, lengkap dengan anotasi FOREIGN KEY.</p></div>
+  <div class="tabpanel" id="ddl-two"><pre id="ddlTwo"></pre><p class="hint">Hanya anchor (<code class="i">Name</code>, <code class="i">Year</code>) dan kolom di jalur traversal yang dikirim, lengkap dengan anotasi FOREIGN KEY.</p></div>
 </section>
 
 <!-- ================= FEWSHOT ================= -->
@@ -1059,13 +1059,14 @@ WHERE T3.year = 2014</pre>
     <li><b>Yang diuji:</b> 48 kombinasi langkah schema linking 2-Stage: stopword (tidak ada / edge), value linking (mati / teks / teks + angka), traversal (full / fk_only), tabel tanpa PK (disambung atau tidak), dan nama untuk embedding (asli / natural). Semua di satu pasang threshold, T = 0,50 dan K = 0,70.</li>
     <li><b>Diukur dengan:</b> SLA dan EX zero-shot.</li>
     <li><b>Hasilnya dipakai untuk:</b> Langkah preprocessing yang dibekukan untuk semua run berikutnya.</li>
+    <li><b>Yang dipilih peneliti:</b> stopword edge, value linking teks + angka, traversal full, tabel tanpa PK disambung, dan nama natural. Kombinasi ini punya EX zero-shot tertinggi, 68,3%. Stopword edge dan tanpa stopword hampir seri di EX (selisih 1 pertanyaan); edge dipilih karena kolom yang dikirim lebih sedikit.</li>
   </ul>
 
   <h3>2. Trial threshold</h3>
   <ul class="clean">
     <li><b>Yang diuji:</b> Threshold tabel T (0,50; 0,55; 0,60; 0,65; 0,70) × threshold kolom K (0,55; 0,60; 0,65; 0,70; 0,75) untuk 2-Stage, jadi 25 kombinasi, ditambah 5 nilai T untuk 1-Stage.</li>
     <li><b>Diukur dengan:</b> EX zero-shot, recall kolom, dan reduksi token.</li>
-    <li><b>Hasilnya dipakai untuk:</b> Threshold tabel dan kolom. Yang dipakai sekarang: 1-Stage T = 0,65; 2-Stage T = 0,60 dan K = 0,70. Angka hasil trial ditampilkan setelah run ulang selesai.</li>
+    <li><b>Hasilnya dipakai untuk:</b> Threshold tabel dan kolom. Yang dipakai sekarang: 1-Stage T = 0,65; 2-Stage T = 0,65 dan K = 0,65. Angka hasil trial ditampilkan setelah run ulang selesai.</li>
   </ul>
 
   <h3>3. Ablation few-shot</h3>
@@ -1095,21 +1096,21 @@ WHERE T3.year = 2014</pre>
     <tr><td>Kuantisasi</td><td class="mono">4-bit NF4, double quant</td><td>Semua</td><td>BitsAndBytes, compute float16</td></tr>
     <tr><td>Seed</td><td class="mono">42</td><td>Semua</td><td>Sampel 51% untuk trial dan ablation</td></tr>
     <tr><td>Threshold tabel</td><td class="mono">0,65</td><td>1-Stage</td><td>Dipilih di trial threshold</td></tr>
-    <tr><td>Threshold tabel (Stage 1)</td><td class="mono">0,60</td><td>2-Stage</td><td>Dipilih di trial threshold</td></tr>
-    <tr><td>Threshold kolom (Stage 2)</td><td class="mono">0,70</td><td>2-Stage</td><td>Dipilih di trial threshold</td></tr>
+    <tr><td>Threshold tabel (Stage 1)</td><td class="mono">0,65</td><td>2-Stage</td><td>Dipilih di trial threshold</td></tr>
+    <tr><td>Threshold kolom (Stage 2)</td><td class="mono">0,65</td><td>2-Stage</td><td>Dipilih di trial threshold</td></tr>
     <tr><td>max_ngram</td><td class="mono">2</td><td>GraphRAG</td><td>Unigram + bigram</td></tr>
     <tr><td>Stopword mode</td><td class="mono">edge</td><td>GraphRAG</td><td>Daftar stopword dibuat sendiri. Daftar NLTK tidak dipakai karena ikut membuang kata penting seperti "from" dan "before"</td></tr>
     <tr><td>Nama untuk embedding</td><td class="mono">nama natural Spider</td><td>GraphRAG</td><td><code class="i">StuID</code> → "student id"; DDL tetap nama asli</td></tr>
-    <tr><td>Traversal</td><td class="mono">fk_only</td><td>2-Stage</td><td>Dari jalur, hanya kolom JOIN yang ditambahkan</td></tr>
+    <tr><td>Traversal</td><td class="mono">full</td><td>2-Stage</td><td>Semua kolom di jalur antar anchor ditambahkan</td></tr>
     <tr><td>Sambung tabel tanpa PK</td><td class="mono">ya</td><td>2-Stage</td><td>Edge same_table di graf traversal</td></tr>
-    <tr><td>Value linking</td><td class="mono">teks saja</td><td>2-Stage</td><td>Cocok persis dengan isi kolom teks, maks. 5 kolom per pertanyaan</td></tr>
+    <tr><td>Value linking</td><td class="mono">teks + angka</td><td>2-Stage</td><td>Cocok persis dengan isi kolom teks, angka, dan tahun, maks. 5 kolom per pertanyaan</td></tr>
     <tr><td>Few-shot k</td><td class="mono">0 (utama) / 9</td><td>GraphRAG</td><td>Seleksi skeleton, cosine BGE-M3</td></tr>
     <tr><td>Few-shot k</td><td class="mono">9 (asli) / 0</td><td>DAIL-SQL</td><td>Cara memilih contoh asli DAIL, 2 pass (di kode: EUCDISQUESTIONMASK → EUCDISMASKPRESKLSIMTHR)</td></tr>
     <tr><td>α (bobot token output)</td><td class="mono">3,0</td><td>Semua</td><td>T = T<sub>in</sub> + α·T<sub>out</sub></td></tr>
     <tr><td>Hardware</td><td class="mono">Kaggle, GPU T4</td><td>Semua</td><td>16 GB VRAM</td></tr>
   </table>
   </div>
-  <div class="callout"><b>Preprocessing vs tuning.</b> Langkah seperti stopword, nama natural, fk_only, dan value linking dipilih sekali lewat trial preprocessing (diukur dengan SLA dan EX zero-shot), lalu dibekukan. Pilihan retrieval yang benar-benar dituning hanya <b>threshold tabel dan kolom</b>.</div>
+  <div class="callout"><b>Preprocessing vs tuning.</b> Langkah seperti stopword, nama natural, mode traversal, dan value linking dipilih sekali lewat trial preprocessing (diukur dengan SLA dan EX zero-shot), lalu dibekukan. Pilihan retrieval yang benar-benar dituning hanya <b>threshold tabel dan kolom</b>.</div>
 </section>
 
 <!-- ================= DIMENSI ================= -->
@@ -1299,7 +1300,7 @@ const FLOW={
   values:["Indeks isi kolom teks","Khusus 2-Stage: isi kolom bertipe teks dicatat sekali per database (maks. 2.000 nilai berbeda per kolom, panjang 3–50 karakter, bukan kolom PK/FK). Kalau ada potongan kata di pertanyaan yang persis sama dengan salah satu nilai itu (mis. \"France\"), kolomnya ikut dipilih sebagai anchor (titik awal).","#metode"],
   m_dail:["DAIL-SQL (baseline)","Mengirim <b>seluruh skema</b>. Pertanyaan di-mask, 9 contoh dipilih (pass 1), LLM membuat SQL awal, lalu contoh dipilih ulang dengan mendahulukan contoh yang pola SQL-nya mirip SQL awal (pass 2), dan LLM membuat SQL final. Dua panggilan LLM per pertanyaan.","#metode"],
   m_one:["GraphRAG 1-Stage","Memilih <b>tabel</b> yang namanya mirip dengan potongan kata di pertanyaan (skor ≥ 0,65), menambahkan tabel penghubung yang dibutuhkan untuk JOIN (<i>table path tracing</i>: shortest path atau jalur terpendek di graf tabel), lalu mengirim semua kolom tabel terpilih. LLM dipanggil sekali.","#metode"],
-  m_two:["GraphRAG 2-Stage","Memilih tabel (skor ≥ 0,60), lalu <b>kolom</b> di dalamnya (skor ≥ 0,70), ditambah kolom dari value linking. Kolom terpilih jadi anchor (titik awal) di graf kolom, lalu <i>graph traversal</i> mencari shortest path (jalur terpendek) antar anchor dan menambahkan kolom yang dibutuhkan untuk JOIN. Skema yang dikirim paling ringkas.","#graf"],
+  m_two:["GraphRAG 2-Stage","Memilih tabel (skor ≥ 0,65), lalu <b>kolom</b> di dalamnya (skor ≥ 0,65), ditambah kolom dari value linking. Kolom terpilih jadi anchor (titik awal) di graf kolom, lalu <i>graph traversal</i> mencari shortest path (jalur terpendek) antar anchor dan menambahkan semua kolom di jalur itu, termasuk kolom JOIN. Skema yang dikirim paling ringkas.","#graf"],
   prompt:["Prompt builder","Menyusun: tugas, skema (DDL), contoh few-shot (jika k &gt; 0), pertanyaan, instruksi, lalu <code class='i'>```sql</code>. Template sama untuk 1-Stage dan 2-Stage. DAIL memakai format promptnya sendiri.","#prompt"],
   llm:["LLM Qwen2.5-Coder","Tiga ukuran: 3B, 7B, 14B, dikuantisasi 4-bit NF4 (bobot model dikompres dari 16 bit ke 4 bit supaya muat di GPU). Greedy decoding (temperature 0): di setiap langkah LLM memilih token yang paling mungkin, jadi hasilnya selalu sama setiap kali dijalankan. Maks. 256 token, berhenti saat blok SQL ditutup. Di web demo dipakai varian 32B lewat Cloudflare Workers AI.","#model"],
   cleaner:["SQL cleaner","Membuang markdown dan penjelasan, mengambil SELECT pertama, menghapus sintaks non-SQLite, dan merapikan alias untuk query satu tabel. Token output tetap dihitung dari jawaban LLM sebelum dirapikan.","#prompt"],
@@ -1345,7 +1346,7 @@ E.push(["co.Stadium_ID","st.Stadium_ID","fk"],["sc.Singer_ID","si.Singer_ID","fk
 const TL={stadium:[170,22],singer:[720,50],concert:[90,330],singer_in_concert:[505,325]};
 const PATH=["si.Name","si.Singer_ID","sc.Singer_ID","sc.concert_ID","co.concert_ID","co.Year"];
 const ANCH=["si.Name","co.Year"];
-const KEPT=["si.Name","co.Year","si.Singer_ID","sc.Singer_ID","sc.concert_ID","co.concert_ID"];
+const KEPT=PATH; // mode full: semua node di jalur masuk prompt
 let gMode="col", gStep=0;
 function edgeKey(a,b){return [a,b].sort().join("|");}
 const pathEdges=new Set();for(let i=0;i<PATH.length-1;i++)pathEdges.add(edgeKey(PATH[i],PATH[i+1]));
@@ -1373,7 +1374,6 @@ function drawGraph(){
     const on=gStep>=2&&pathEdges.has(edgeKey(a,b));
     const cls="ge"+(r==="fk"?" fk":"")+(on?" on":"");
     const l=el("line",{x1:A[5],y1:A[6],x2:B[5],y2:B[6],class:cls},svg);
-    if(gStep===3&&on&&r!=="fk")l.setAttribute("stroke-dasharray","3 5");
   });
   N.forEach(n=>{
     let c="gn"+(n[4]?" pk":"");
@@ -1390,7 +1390,7 @@ const G_EXPL=[
  "Tekan langkah ① sampai ③.",
  "<b>① Anchor (titik awal).</b> Stage 1 memilih tabel kandidat, Stage 2 memilih kolom di dalamnya. Di sini anchor-nya <code class='i'>singer.Name</code> (\"names of the singers\") dan <code class='i'>concert.Year</code> (\"in 2014\"). Keduanya ada di tabel berbeda yang tidak terhubung langsung.",
  "<b>② Shortest path.</b> NetworkX mencari jalur terpendek antar anchor: Name → Singer_ID (PK) → singer_in_concert.Singer_ID (FK) → singer_in_concert.concert_ID → concert.concert_ID (FK) → Year. Tabel penghubung <code class='i'>singer_in_concert</code> ditemukan otomatis.",
- "<b>③ fk_only.</b> Dari jalur itu, yang ditambahkan ke anchor hanya kolom JOIN, yaitu kedua ujung edge <code class='i'>foreign_key</code>. Hasilnya <b>6 kolom</b> dari 21: cukup untuk menulis 2 JOIN dan filter tahun, tanpa kolom lain."
+ "<b>③ full.</b> Semua kolom yang dilewati jalur itu ditambahkan ke prompt. Hasilnya <b>6 kolom</b> dari 21: cukup untuk menulis 2 JOIN dan filter tahun, tanpa kolom lain. Di contoh ini semua kolom di jalur memang kolom JOIN. Kalau dua anchor ada di satu tabel, jalurnya lewat primary key tabel itu, sehingga PK tersebut ikut terkirim."
 ];
 const G_EXPL_T=[
  "Mode graf tabel: node (titik) = tabel, edge (garis) = foreign key. Tekan langkah ① sampai ③.",

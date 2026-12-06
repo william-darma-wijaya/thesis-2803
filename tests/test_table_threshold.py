@@ -44,12 +44,14 @@ def two_stage(cfg) -> list:
 
 
 def main():
-    cfg = PipelineConfig()
-    assert (cfg.table_similarity_threshold, cfg.baseline_table_threshold(), cfg.value_link_numbers) == (0.60, 0.65, True)
+    default = PipelineConfig()
+    assert (default.table_similarity_threshold, default.baseline_table_threshold(),
+            default.semantic_similarity_threshold, default.value_link_numbers) == (0.65, 0.65, 0.65, True)
+    cfg = PipelineConfig(table_similarity_threshold=0.60)   # beda threshold per pipeline tetap didukung
     assert two_stage(cfg) == ["a", "b"]            # 0.62 >= 0.60
     assert one_stage(cfg) == ["a"]                 # 0.62 <  0.65
 
-    follow = PipelineConfig(baseline_table_similarity_threshold=None)
+    follow = PipelineConfig(table_similarity_threshold=0.60, baseline_table_similarity_threshold=None)
     assert follow.baseline_table_threshold() == 0.60 and one_stage(follow) == ["a", "b"]
 
     p = argparse.ArgumentParser()

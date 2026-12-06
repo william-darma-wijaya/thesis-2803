@@ -66,11 +66,11 @@ class PipelineConfig:
     # notebooks/experiments/trial/trial_thresholds.ipynb can switch them; do not change them for experiments.
     #
     # Minimum cosine similarity (best n-gram match) for a column to be kept (Stage 2).
-    semantic_similarity_threshold: float = 0.70
+    semantic_similarity_threshold: float = 0.65   # threshold trial 51%, researcher 2026-12-06
     # Stage 1 counterpart: minimum cosine similarity (best n-gram match) for a TABLE
     # to become a candidate. 0.0 = disabled. Tuned separately from the column
     # threshold (the score scales differ).
-    table_similarity_threshold: float = 0.60
+    table_similarity_threshold: float = 0.65      # threshold trial 51%, researcher 2026-12-06
     # GraphRAG 1-Stage (baseline) table threshold, chosen separately in the threshold
     # trial (poin 46). None = same as table_similarity_threshold (the trial grid uses
     # this so 1-Stage follows each T). Read through baseline_table_threshold().
