@@ -550,8 +550,17 @@ footer{padding:36px 0 0;color:var(--muted);font-size:13px}
       <tr><td>Rata-rata kolom di prompt (7B)</td><td>Semua kolom DB</td><td>15,9</td><td>7,4</td></tr>
     </table>
     </div>
-    <div class="callout warn"><b>Perbedaan yang sengaja dibiarkan.</b> DAIL-SQL dipakai dengan konfigurasi terbaiknya sendiri (k = 9, mpnet, bank 8.659 contoh), sedangkan GraphRAG dengan konfigurasi terbaik dari trial dan ablation penelitian ini. Jadi yang dibandingkan adalah <i>best config vs best config</i>. Untuk menyamakan jumlah contoh, dibuat juga perbandingan K0 vs K0 dan K9 vs K9.</div>
+    <div class="callout warn"><b>Perbedaan yang sengaja dibiarkan.</b> DAIL-SQL dipakai dengan konfigurasi terbaiknya sendiri (k = 9, mpnet, bank 8.659 contoh), sedangkan GraphRAG dengan konfigurasi terbaik dari trial dan ablation penelitian ini. Jadi yang dibandingkan adalah <i>best config vs best config</i>. Untuk menyamakan jumlah contoh, dibuat juga perbandingan K0 vs K0 dan K9 vs K9. Tujuan tiap pasangan dijelaskan di subbagian di bawah.</div>
   </div>
+
+  <h3>Tiga pasangan perbandingan dengan DAIL-SQL</h3>
+  <p>GraphRAG (1-Stage dan 2-Stage) dibandingkan dengan DAIL-SQL pada tiga pasangan jumlah contoh few-shot (k). Tiap pasangan menjawab pertanyaan yang berbeda, sehingga hasilnya tidak hanya dibaca sebagai naik atau turunnya angka.</p>
+  <ul class="clean">
+    <li><b>k = 0 vs k = 9:</b> membandingkan kedua metode pada konfigurasi terbaiknya masing-masing, yaitu berapa token yang dihemat GraphRAG dan berapa EX yang dikorbankan.</li>
+    <li><b>k = 0 vs k = 0:</b> melihat pengaruh schema linking berbasis graf terhadap EX dan penghematan token, tanpa pengaruh contoh few-shot. Termasuk apakah penurunan EX disebabkan oleh kolom yang tidak terkirim atau oleh kesalahan pembuatan SQL.</li>
+    <li><b>k = 9 vs k = 9:</b> melihat pengaruh penambahan contoh few-shot setara DAIL-SQL (9 contoh), yaitu apakah selisih EX kedua metode mengecil atau membesar dibandingkan pada k = 0.</li>
+  </ul>
+  <p>Ringkasnya, pasangan pertama menunjukkan <i>apa</i> dampak memilih GraphRAG, pasangan kedua menjelaskan <i>mengapa</i> EX turun, dan pasangan ketiga menunjukkan <i>apakah</i> contoh few-shot dapat mengurangi penurunan tersebut.</p>
 </section>
 
 <!-- ================= GRAF ================= -->
@@ -1066,7 +1075,22 @@ WHERE T3.year = 2014</pre>
   <ul class="clean">
     <li><b>Yang diuji:</b> Threshold tabel T (0,50; 0,55; 0,60; 0,65; 0,70) × threshold kolom K (0,55; 0,60; 0,65; 0,70; 0,75) untuk 2-Stage, jadi 25 kombinasi, ditambah 5 nilai T untuk 1-Stage.</li>
     <li><b>Diukur dengan:</b> EX zero-shot, recall kolom, dan reduksi token.</li>
-    <li><b>Hasilnya dipakai untuk:</b> Threshold tabel dan kolom. Yang dipakai sekarang: 1-Stage T = 0,65; 2-Stage T = 0,65 dan K = 0,65. Angka hasil trial ditampilkan setelah run ulang selesai.</li>
+    <li><b>Hasilnya dipakai untuk:</b> Threshold tabel dan kolom. Yang dipakai sekarang: 1-Stage T = 0,65; 2-Stage T = 0,65 dan K = 0,65.</li>
+    <li><b>Aturan pemilihan:</b> pilih threshold tertinggi (paling hemat token) yang <i>recall</i>-nya masih sekitar 95%. Recall di sini artinya berapa bagian tabel dan kolom yang benar-benar dibutuhkan jawaban (gold) ikut terkirim ke LLM; untuk kolom, hanya dihitung pada pertanyaan yang jawabannya memang memakai kolom. Aturan yang sama dipakai untuk 1-Stage dan 2-Stage.</li>
+    <li><b>Hasil di 0,65</b> (trial 51%, 527 pertanyaan, 7B, tanpa contoh few-shot):
+      <table>
+        <tr><th>Konfigurasi</th><th>Recall tabel</th><th>Recall kolom</th><th>EX</th><th>Token prompt</th><th>Hemat token vs skema penuh</th></tr>
+        <tr><td>1-Stage T 0,60</td><td class="mono">98,9%</td><td class="mono">98,8%</td><td class="mono">71,0%</td><td class="mono">366</td><td class="mono">8,2%</td></tr>
+        <tr><td><b>1-Stage T 0,65</b></td><td class="mono"><b>95,0%</b></td><td class="mono"><b>94,8%</b></td><td class="mono"><b>69,6%</b></td><td class="mono"><b>322</b></td><td class="mono"><b>19,2%</b></td></tr>
+        <tr><td>1-Stage T 0,70</td><td class="mono">92,1%</td><td class="mono">91,4%</td><td class="mono">68,7%</td><td class="mono">297</td><td class="mono">25,6%</td></tr>
+        <tr><td>2-Stage T 0,60 / K 0,65</td><td class="mono">99,3%</td><td class="mono">97,2%</td><td class="mono">69,1%</td><td class="mono">299</td><td class="mono">25,1%</td></tr>
+        <tr><td><b>2-Stage T 0,65 / K 0,65</b></td><td class="mono"><b>97,4%</b></td><td class="mono"><b>95,1%</b></td><td class="mono"><b>68,3%</b></td><td class="mono"><b>280</b></td><td class="mono"><b>29,8%</b></td></tr>
+        <tr><td>2-Stage T 0,65 / K 0,70</td><td class="mono">97,0%</td><td class="mono">92,7%</td><td class="mono">67,7%</td><td class="mono">266</td><td class="mono">33,4%</td></tr>
+        <tr><td>2-Stage T 0,70 / K 0,65</td><td class="mono">95,4%</td><td class="mono">92,5%</td><td class="mono">67,0%</td><td class="mono">265</td><td class="mono">33,5%</td></tr>
+      </table>
+      Cara baca: 0,65 adalah langkah terakhir sebelum recall turun jelas di bawah 95%. Naik satu langkah lagi (0,70) menghemat token, tapi recall kolom jatuh ke sekitar 91–93%.</li>
+    <li><b>Yang tidak diklaim:</b> 0,65 bukan titik dengan EX tertinggi. EX tertinggi ada di threshold lebih rendah (2-Stage 70,8% di T 0,55 / K 0,60; 1-Stage 71,0% di T 0,55 dan 0,60). Untuk 2-Stage, 0,65/0,65 tetap pilihan yang efisien: di jumlah token yang sama (sekitar 280), kombinasi lain memberi EX lebih rendah. Untuk 1-Stage, dari T 0,60 ke 0,65 hilang 7 pertanyaan benar (1,3 poin persen) demi hemat 44 token, jadi alasannya adalah aturan recall dan penghematan token, bukan EX.</li>
+    <li><b>Keterbatasan:</b> batas sekitar 95% ditentukan setelah peneliti melihat hasil trial di dev set, bukan sebelumnya.</li>
   </ul>
 
   <h3>3. Ablation few-shot</h3>

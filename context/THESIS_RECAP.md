@@ -181,19 +181,46 @@ DDL dari `.sqlite` (bukan `tables.json`), dua pass, dan konfigurasi DAIL yang di
 | 5 | TEP vs DAIL | dari hasil 3 & 4 | TEP per model × pasangan k × pipeline | rumus TEP | `eval_tep.ipynb` |
 | 6 | Gabungan model | dari hasil 3 | `hasil_gabungan.{json,xlsx}` | – | `combine_models.py` |
 
-**Alasan pilihan threshold (trial 51%, 527 query, 7B, dipilih 2026-12-06):** 2-Stage T0.65/K0.65 EX 68.31% (360 query),
-recall kolom 0.951, token prompt 280 (−29.8% terhadap DDL penuh); 1-Stage T0.65 EX 69.64% (367), token 322.
-Bukan EX tertinggi (2-Stage 70.78% di T0.55/K0.60; 1-Stage 70.97% di T0.55/T0.60). T0.65/K0.65 ada di Pareto frontier
-EX vs token, satu langkah sebelum lutut (K0.70 → K0.75 kehilangan 19 query untuk 13 token). Beda dengan K0.70 hanya
-3 query (noise); K0.65 dipilih karena recall kolom lebih tinggi (0.951 vs 0.927) dan memberi margin untuk 3B/14B.
-Satu nilai 0.65 untuk semua threshold: Stage 1 kedua pipeline identik dan lebih sedikit parameter yang dituning di dev.
+**Alasan pilihan threshold (trial 51%, 527 query, 7B, zero-shot, dipilih 2026-12-06):** satu aturan untuk kedua pipeline:
+**pilih threshold tertinggi (paling hemat token) yang recall-nya masih sekitar 95%.** Recall di sini = recall tabel dan
+recall kolom pada query yang gold-nya berisi kolom (`Table R`, `Column R (non-empty gold)` di Excel); `Column R` biasa
+menghitung semua query dan ada di sekitar 0.90, jadi selalu sebut yang mana.
+
+| Konfigurasi | Recall tabel | Recall kolom (gold berisi kolom) | EX | Token prompt (k=0) | Reduksi token vs DDL penuh |
+|---|---|---|---|---|---|
+| 1-Stage T0.60 | 0.989 | 0.988 | 70.97% | 366 | −8.2% |
+| **1-Stage T0.65** | **0.950** | **0.948** | **69.64% (367)** | **322** | **−19.2%** |
+| 1-Stage T0.70 | 0.921 | 0.914 | 68.69% | 297 | −25.6% |
+| 2-Stage T0.60/K0.65 | 0.993 | 0.972 | 69.07% | 299 | −25.1% |
+| **2-Stage T0.65/K0.65** | **0.974** | **0.951** | **68.31% (360)** | **280** | **−29.8%** |
+| 2-Stage T0.65/K0.70 | 0.970 | 0.927 | 67.74% | 266 | −33.4% |
+| 2-Stage T0.70/K0.65 | 0.954 | 0.925 | 66.98% | 265 | −33.5% |
+
+0.65 adalah langkah terakhir sebelum recall turun jelas di bawah 95% (semua tetangga ke arah threshold lebih tinggi
+jatuh ke 0.91-0.93). Aturan yang sama dipakai untuk kedua pipeline, jadi threshold tidak dipilih supaya salah satu menang.
+
+Yang **tidak** diklaim: EX tertinggi. EX tertinggi ada di threshold lebih rendah (2-Stage 70.78% di T0.55/K0.60;
+1-Stage 70.97% di T0.55/T0.60). Pembenaran per pipeline:
+- 2-Stage: T0.65/K0.65 ada di Pareto frontier EX vs token. Di token yang sama (sekitar 280) T0.60/K0.70 EX-nya lebih rendah
+  (67.93%), dan K0.70 → K0.75 kehilangan 19 query hanya untuk 13 token.
+- 1-Stage: lebih lemah kalau dilihat dari EX saja. T0.60 → T0.65 kehilangan 7 query (−1.33 pp) untuk hemat 44 token.
+  Pembenarannya dari aturan recall di atas dan reduksi token terhadap DDL penuh (−19.2% vs −8.2% di T0.60).
+
+Keterbatasan (sebut di bab keterbatasan): batas sekitar 95% ditentukan peneliti setelah melihat hasil trial di dev set,
+bukan sebelumnya. Wajar untuk tuning, tapi ini tuning di dev. Satu nilai 0.65 juga membuat Stage 1 kedua pipeline identik.
 
 **Sampling** (`src/utils/sampling.py`, poin 34): 20% dari **tiap** tingkat kesulitan (label `eval_hardness` resmi Spider).
 Dev: easy 248 / medium 446 / hard 174 / extra 166 → sampel ≈ 50 / 89 / 35 / 33 = 207. Seed sama di semua notebook.
 
-**Pasangan TEP (poin 48):**
-- GraphRAG K0 vs DAIL K9: best config vs best config.
-- GraphRAG K0 vs DAIL K0 dan K9 vs K9: menyamakan jumlah contoh, supaya ΔT tidak didominasi token contoh DAIL.
+**Pasangan TEP (poin 48) dan tujuan masing-masing (disepakati peneliti 2026-12-06):** tiap pasangan menjawab
+pertanyaan yang berbeda, supaya insight tidak hanya menyebut naik atau turunnya angka.
+- **k=0 vs k=9:** membandingkan kedua metode pada konfigurasi terbaiknya masing-masing, yaitu berapa token yang
+  dihemat GraphRAG dan berapa EX yang dikorbankan.
+- **k=0 vs k=0:** melihat pengaruh schema linking berbasis graf terhadap EX dan penghematan token, tanpa pengaruh
+  contoh few-shot. Termasuk apakah penurunan EX disebabkan oleh kolom yang tidak terkirim atau oleh kesalahan
+  pembuatan SQL.
+- **k=9 vs k=9:** melihat pengaruh penambahan contoh few-shot setara DAIL-SQL (9 contoh), yaitu apakah selisih EX
+  kedua metode mengecil atau membesar dibandingkan pada k=0.
 
 ---
 
