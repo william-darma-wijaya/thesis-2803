@@ -5,78 +5,72 @@
       "token_consumption": {
         "baseline": {
           "overall": {
-            "mean": 637.9042553191489,
-            "median": 495.0
+            "mean": 427.47485493230175,
+            "median": 417.0
           },
           "by_difficulty": {
             "easy": {
-              "mean": 563.2217741935484,
-              "median": 413.0
+              "mean": 358.8709677419355,
+              "median": 333.0
             },
             "medium": {
-              "mean": 635.0022421524664,
-              "median": 475.5
+              "mean": 416.2511210762332,
+              "median": 413.0
             },
             "hard": {
-              "mean": 688.735632183908,
-              "median": 523.0
+              "mean": 458.51149425287355,
+              "median": 444.0
             },
             "extra": {
-              "mean": 703.9939759036145,
-              "median": 591.5
+              "mean": 527.5903614457832,
+              "median": 503.0
             }
           }
         },
         "graphrag": {
           "overall": {
-            "mean": 642.2185686653771,
-            "median": 484.0
+            "mean": 385.9100580270793,
+            "median": 383.0
           },
           "by_difficulty": {
             "easy": {
-              "mean": 572.9637096774194,
-              "median": 365.5
+              "mean": 307.0241935483871,
+              "median": 282.0
             },
             "medium": {
-              "mean": 658.6659192825113,
-              "median": 462.0
+              "mean": 380.890134529148,
+              "median": 383.0
             },
             "hard": {
-              "mean": 677.5114942528736,
-              "median": 521.5
+              "mean": 413.6896551724138,
+              "median": 407.5
             },
             "extra": {
-              "mean": 664.5,
-              "median": 560.0
+              "mean": 488.13253012048193,
+              "median": 471.5
             }
           }
         }
       },
       "ex": {
         "baseline": {
-          "overall": 59.767891682785304,
+          "overall": 59.57446808510638,
           "by_difficulty": {
-            "easy": 79.43548387096774,
+            "easy": 79.03225806451613,
             "medium": 57.847533632286996,
-            "hard": 48.275862068965516,
-            "extra": 47.59036144578313
+            "hard": 47.12643678160919,
+            "extra": 48.19277108433735
           }
         },
         "graphrag": {
-          "overall": 55.02901353965184,
+          "overall": 59.767891682785304,
           "by_difficulty": {
-            "easy": 73.79032258064517,
-            "medium": 53.58744394618834,
-            "hard": 44.827586206896555,
-            "extra": 41.566265060240966
+            "easy": 79.83870967741935,
+            "medium": 57.62331838565022,
+            "hard": 48.275862068965516,
+            "extra": 47.59036144578313
           }
         }
-      },
-      "tep": {
-        "delta_ex": -4.738878143133462,
-        "delta_t": 4.314313346228232,
-        "tep": -11.723341596243332,
-        "interpretation": "Skenario ideal: GraphRAG 2-Stage meningkatkan EX dan menurunkan Token Consumption dibanding GraphRAG 1-Stage"
       }
     }
   },
@@ -87,19 +81,43 @@
         "baseline": {
           "overall": {
             "esm": 51.353965183752415,
+            "ex": 59.57446808510638
+          },
+          "by_difficulty": {
+            "easy": {
+              "esm": 73.79032258064517,
+              "ex": 79.03225806451613
+            },
+            "medium": {
+              "esm": 50.44843049327354,
+              "ex": 57.847533632286996
+            },
+            "hard": {
+              "esm": 36.7816091954023,
+              "ex": 47.12643678160919
+            },
+            "extra": {
+              "esm": 35.54216867469879,
+              "ex": 48.19277108433735
+            }
+          }
+        },
+        "graphrag": {
+          "overall": {
+            "esm": 50.483558994197296,
             "ex": 59.767891682785304
           },
           "by_difficulty": {
             "easy": {
-              "esm": 74.59677419354838,
-              "ex": 79.43548387096774
+              "esm": 73.79032258064517,
+              "ex": 79.83870967741935
             },
             "medium": {
-              "esm": 50.0,
-              "ex": 57.847533632286996
+              "esm": 50.44843049327354,
+              "ex": 57.62331838565022
             },
             "hard": {
-              "esm": 37.35632183908046,
+              "esm": 32.18390804597701,
               "ex": 48.275862068965516
             },
             "extra": {
@@ -107,38 +125,14 @@
               "ex": 47.59036144578313
             }
           }
-        },
-        "graphrag": {
-          "overall": {
-            "esm": 46.61508704061896,
-            "ex": 55.02901353965184
-          },
-          "by_difficulty": {
-            "easy": {
-              "esm": 67.74193548387096,
-              "ex": 73.79032258064517
-            },
-            "medium": {
-              "esm": 47.309417040358746,
-              "ex": 53.58744394618834
-            },
-            "hard": {
-              "esm": 29.88505747126437,
-              "ex": 44.827586206896555
-            },
-            "extra": {
-              "esm": 30.72289156626506,
-              "ex": 41.566265060240966
-            }
-          }
         }
       },
       "classification": {
-        "combination": "EX rendah, ESM rendah",
-        "interpretation": "Kegagalan menyeluruh -> lanjut ke Dimensi 5 (Bottleneck Analysis)",
-        "escalate_to_dimension_5": true,
-        "delta_ex": -4.738878143133462,
-        "delta_esm": -4.738878143133455
+        "combination": "EX naik, ESM turun",
+        "interpretation": "Penghematan token tidak merusak logika semantic meski struktur berbeda dari ground truth",
+        "escalate_to_dimension_5": false,
+        "delta_ex": 0.19342359767892248,
+        "delta_esm": -0.8704061895551192
       }
     }
   },
@@ -147,50 +141,50 @@
     "result": {
       "cm_per_clause": {
         "baseline": {
-          "select": 75.04835589941973,
-          "from": 66.7311411992263,
-          "where": 78.43326885880077,
-          "group_by": 85.00967117988395,
-          "order_by": 92.45647969052224,
-          "having": 84.04255319148936,
-          "keywords": 72.24371373307544,
+          "select": 74.85493230174082,
+          "from": 66.53771760154739,
+          "where": 78.72340425531915,
+          "group_by": 85.49323017408123,
+          "order_by": 92.74661508704062,
+          "having": 84.71953578336557,
+          "keywords": 72.63056092843327,
           "union": 99.12959381044487,
           "union_all": null,
-          "intersect": 97.38878143133462,
-          "except": 97.09864603481626
+          "intersect": 97.1953578336557,
+          "except": 96.90522243713733
         },
         "graphrag": {
-          "select": 73.21083172147002,
-          "from": 62.95938104448743,
-          "where": 76.9825918762089,
-          "group_by": 85.1063829787234,
-          "order_by": 91.77949709864603,
-          "having": 84.04255319148936,
-          "keywords": 71.47001934235976,
-          "union": 99.12959381044487,
+          "select": 75.8220502901354,
+          "from": 66.0541586073501,
+          "where": 77.6595744680851,
+          "group_by": 86.073500967118,
+          "order_by": 93.23017408123792,
+          "having": 84.91295938104449,
+          "keywords": 74.1779497098646,
+          "union": 99.32301740812379,
           "union_all": null,
-          "intersect": 96.90522243713733,
-          "except": 96.61508704061895
+          "intersect": 97.58220502901354,
+          "except": 96.71179883945842
         },
         "delta": {
-          "select": -1.8375241779497173,
-          "from": -3.771760154738871,
-          "where": -1.4506769825918724,
-          "group_by": 0.09671179883945058,
-          "order_by": -0.6769825918762109,
-          "having": 0.0,
-          "keywords": -0.7736943907156757,
-          "union": 0.0,
+          "select": 0.9671179883945769,
+          "from": -0.4835589941972813,
+          "where": -1.0638297872340559,
+          "group_by": 0.5802707930367603,
+          "order_by": 0.48355899419729553,
+          "having": 0.19342359767891537,
+          "keywords": 1.5473887814313372,
+          "union": 0.19342359767891537,
           "union_all": null,
-          "intersect": -0.48355899419729553,
-          "except": -0.48355899419730974
+          "intersect": 0.38684719535783074,
+          "except": -0.19342359767890116
         }
       },
       "biggest_drop": {
-        "clause": "from",
-        "delta": -3.771760154738871,
+        "clause": "where",
+        "delta": -1.0638297872340559,
         "is_actual_decrease": true,
-        "interpretation": "Penurunan terbesar ada di 'from' (-3.77 poin). GraphRAG 2-Stage kehilangan informasi relasi antar tabel."
+        "interpretation": "Penurunan terbesar ada di 'where' (-1.06 poin). Dampak pemangkasan konteks terasa di logika filtering."
       }
     }
   },
@@ -199,15 +193,14 @@
     "result": {
       "qvt": {
         "baseline": {
-          "qvt": 0.8859375,
-          "m_included": 320,
-          "n_excluded": 150,
+          "qvt": 0.8800623052959502,
+          "m_included": 321,
+          "n_excluded": 149,
           "n_total": 470,
           "inconsistent_query_ids": [
             "dev_0009",
             "dev_0021",
             "dev_0064",
-            "dev_0066",
             "dev_0076",
             "dev_0104",
             "dev_0106",
@@ -217,12 +210,11 @@
             "dev_0142",
             "dev_0148",
             "dev_0166",
-            "dev_0174",
+            "dev_0232",
             "dev_0240",
+            "dev_0242",
             "dev_0246",
             "dev_0248",
-            "dev_0250",
-            "dev_0256",
             "dev_0258",
             "dev_0286",
             "dev_0302",
@@ -230,8 +222,12 @@
             "dev_0338",
             "dev_0356",
             "dev_0362",
+            "dev_0368",
             "dev_0380",
+            "dev_0390",
             "dev_0448",
+            "dev_0452",
+            "dev_0454",
             "dev_0458",
             "dev_0488",
             "dev_0520",
@@ -257,206 +253,159 @@
             "dev_0707",
             "dev_0709",
             "dev_0711",
-            "dev_0713",
             "dev_0719",
             "dev_0727",
             "dev_0729",
             "dev_0731",
+            "dev_0749",
             "dev_0763",
+            "dev_0799",
             "dev_0841",
             "dev_0851",
             "dev_0859",
             "dev_0861",
             "dev_0869",
-            "dev_0889",
-            "dev_0893",
+            "dev_0907",
             "dev_0909",
             "dev_0911",
+            "dev_0917",
             "dev_0931",
             "dev_0933",
             "dev_0993",
             "dev_0997",
-            "dev_1007"
+            "dev_1007",
+            "dev_1023"
           ]
         },
         "graphrag": {
-          "qvt": 0.8622950819672132,
-          "m_included": 305,
-          "n_excluded": 165,
+          "qvt": 0.8742331288343558,
+          "m_included": 326,
+          "n_excluded": 144,
           "n_total": 470,
           "inconsistent_query_ids": [
             "dev_0005",
-            "dev_0021",
-            "dev_0038",
+            "dev_0019",
+            "dev_0029",
             "dev_0076",
-            "dev_0084",
-            "dev_0102",
             "dev_0108",
             "dev_0118",
             "dev_0128",
-            "dev_0142",
             "dev_0148",
+            "dev_0162",
             "dev_0166",
             "dev_0170",
-            "dev_0214",
-            "dev_0232",
-            "dev_0248",
+            "dev_0250",
+            "dev_0252",
+            "dev_0254",
             "dev_0256",
-            "dev_0276",
             "dev_0280",
             "dev_0302",
-            "dev_0314",
             "dev_0322",
-            "dev_0334",
+            "dev_0338",
             "dev_0346",
             "dev_0348",
+            "dev_0356",
             "dev_0362",
+            "dev_0364",
+            "dev_0374",
             "dev_0376",
+            "dev_0380",
             "dev_0390",
+            "dev_0392",
             "dev_0398",
-            "dev_0442",
-            "dev_0444",
-            "dev_0448",
-            "dev_0452",
             "dev_0464",
             "dev_0468",
             "dev_0470",
-            "dev_0512",
-            "dev_0520",
+            "dev_0484",
+            "dev_0488",
+            "dev_0518",
+            "dev_0522",
             "dev_0526",
             "dev_0538",
-            "dev_0540",
             "dev_0544",
-            "dev_0552",
-            "dev_0556",
             "dev_0560",
             "dev_0562",
             "dev_0572",
-            "dev_0574",
             "dev_0578",
-            "dev_0592",
+            "dev_0582",
+            "dev_0588",
             "dev_0598",
+            "dev_0600",
             "dev_0602",
             "dev_0610",
+            "dev_0614",
             "dev_0618",
-            "dev_0626",
+            "dev_0630",
+            "dev_0634",
             "dev_0638",
+            "dev_0642",
             "dev_0646",
-            "dev_0686",
-            "dev_0707",
+            "dev_0703",
             "dev_0709",
+            "dev_0711",
+            "dev_0719",
             "dev_0729",
-            "dev_0751",
+            "dev_0731",
+            "dev_0757",
+            "dev_0783",
+            "dev_0789",
             "dev_0791",
             "dev_0803",
-            "dev_0805",
-            "dev_0837",
+            "dev_0841",
             "dev_0851",
-            "dev_0855",
             "dev_0859",
             "dev_0869",
             "dev_0873",
-            "dev_0893",
             "dev_0895",
             "dev_0915",
             "dev_0917",
             "dev_0931",
             "dev_0933",
-            "dev_0963",
-            "dev_0973",
-            "dev_0977",
-            "dev_0981",
-            "dev_0995",
+            "dev_0937",
+            "dev_0993",
             "dev_1007",
             "dev_1011"
           ]
         }
       },
-      "delta_qvt": -0.023642418032786883,
+      "delta_qvt": -0.005829176461594421,
       "interpretation": {
-        "band": "delta_QVT < -2%",
-        "category": "menurun",
-        "interpretation": "GraphRAG 2-Stage menurunkan konsistensi -- indikasi pemangkasan berlebih",
-        "delta_qvt": -0.023642418032786883
+        "band": "-2% <= delta_QVT < +2%",
+        "category": "stabil",
+        "interpretation": "Konsistensi relatif stabil, pemangkasan token tidak merusak robustness",
+        "delta_qvt": -0.005829176461594421
       },
       "esm_cross": {
         "baseline": {
-          "n_consistent": 247,
-          "n_inconsistent": 73,
-          "consistent_esm_ok": 192,
-          "consistent_esm_problem": 55,
-          "inconsistent_esm_ok": 5,
-          "inconsistent_esm_problem": 68,
-          "esm_problem_rate_consistent": 0.22267206477732793,
-          "esm_problem_rate_inconsistent": 0.9315068493150684,
+          "n_consistent": 244,
+          "n_inconsistent": 77,
+          "consistent_esm_ok": 191,
+          "consistent_esm_problem": 53,
+          "inconsistent_esm_ok": 6,
+          "inconsistent_esm_problem": 71,
+          "esm_problem_rate_consistent": 0.21721311475409835,
+          "esm_problem_rate_inconsistent": 0.922077922077922,
           "n_missing_in_logs": 0,
-          "note": "Query TIDAK konsisten lebih sering bermasalah di ESM (93.15% vs 22.27%) -- ketidakstabilan terhadap parafrase sejalan dengan kegagalan struktur SQL, bukan dua masalah terpisah."
+          "note": "Query TIDAK konsisten lebih sering bermasalah di ESM (92.21% vs 21.72%) -- ketidakstabilan terhadap parafrase sejalan dengan kegagalan struktur SQL, bukan dua masalah terpisah."
         },
         "graphrag": {
-          "n_consistent": 221,
-          "n_inconsistent": 84,
-          "consistent_esm_ok": 171,
-          "consistent_esm_problem": 50,
+          "n_consistent": 244,
+          "n_inconsistent": 82,
+          "consistent_esm_ok": 191,
+          "consistent_esm_problem": 53,
           "inconsistent_esm_ok": 5,
-          "inconsistent_esm_problem": 79,
-          "esm_problem_rate_consistent": 0.22624434389140272,
-          "esm_problem_rate_inconsistent": 0.9404761904761905,
+          "inconsistent_esm_problem": 77,
+          "esm_problem_rate_consistent": 0.21721311475409835,
+          "esm_problem_rate_inconsistent": 0.9390243902439024,
           "n_missing_in_logs": 0,
-          "note": "Query TIDAK konsisten lebih sering bermasalah di ESM (94.05% vs 22.62%) -- ketidakstabilan terhadap parafrase sejalan dengan kegagalan struktur SQL, bukan dua masalah terpisah."
+          "note": "Query TIDAK konsisten lebih sering bermasalah di ESM (93.90% vs 21.72%) -- ketidakstabilan terhadap parafrase sejalan dengan kegagalan struktur SQL, bukan dua masalah terpisah."
         }
       }
     }
   },
   "dimension_5": {
-    "status": "ok",
-    "result": {
-      "baseline": {
-        "condition_label": "GraphRAG 1-Stage",
-        "ex_score": 0.597678916827853,
-        "table_level": {
-          "f1_score_sla": 0.6610778969579743,
-          "precision": 0.56615854594578,
-          "recall": 0.9087685364281108,
-          "f1_meets_threshold": false,
-          "ex_meets_threshold": false,
-          "diagnosis": "Kegagalan di tahap retrieval -- schema gagal diambil sejak awal",
-          "precision_recall_note": "Precision (56.62%) lebih rendah dari recall (90.88%) -- masih bisa ditoleransi, ini soal noise/JOIN redundan, bukan elemen hilang."
-        },
-        "column_level": {
-          "f1_score_sla": 0.31501940755738217,
-          "precision": 0.2052492544639328,
-          "recall": 0.9093165699548679,
-          "f1_meets_threshold": false,
-          "ex_meets_threshold": false,
-          "diagnosis": "Kegagalan di tahap retrieval -- schema gagal diambil sejak awal",
-          "precision_recall_note": "Precision (20.52%) lebih rendah dari recall (90.93%) -- masih bisa ditoleransi, ini soal noise/JOIN redundan, bukan elemen hilang."
-        },
-        "levels_agree": true
-      },
-      "graphrag": {
-        "condition_label": "GraphRAG 2-Stage",
-        "ex_score": 0.5502901353965184,
-        "table_level": {
-          "f1_score_sla": 0.6890437415582483,
-          "precision": 0.5925648443540126,
-          "recall": 0.9370567375886525,
-          "f1_meets_threshold": false,
-          "ex_meets_threshold": false,
-          "diagnosis": "Kegagalan di tahap retrieval -- schema gagal diambil sejak awal",
-          "precision_recall_note": "Precision (59.26%) lebih rendah dari recall (93.71%) -- masih bisa ditoleransi, ini soal noise/JOIN redundan, bukan elemen hilang."
-        },
-        "column_level": {
-          "f1_score_sla": 0.5332860515381803,
-          "precision": 0.42543307007311426,
-          "recall": 0.8947453255963894,
-          "f1_meets_threshold": false,
-          "ex_meets_threshold": false,
-          "diagnosis": "Kegagalan di tahap retrieval -- schema gagal diambil sejak awal",
-          "precision_recall_note": "Precision (42.54%) lebih rendah dari recall (89.47%) -- masih bisa ditoleransi, ini soal noise/JOIN redundan, bukan elemen hilang."
-        },
-        "levels_agree": true
-      }
-    }
+    "status": "skipped",
+    "reason": "Dimensi 2 tidak escalate (kombinasi: EX naik, ESM turun). Guide: Dimensi 5 dijalankan HANYA saat kondisi 'EX rendah, ESM rendah'. Pakai --always-dim5 untuk menjalankannya tanpa gating."
   },
   "dimension_6": {
     "status": "skipped",
