@@ -174,7 +174,7 @@ def test_excel_fallback_and_zip_priority():
         _pipeline_zip(models, "7B")
         runs, notes = ts.find_runs([models, tables], DEFAULT_K)
         assert runs["7B"][("graphrag", 0)].kind == "json" and runs["7B"][("dail", 9)].kind == "excel"
-        assert any("memakai" in n for n in notes)
+        assert not any("memakai" in n for n in notes)   # sumber terpilih tidak dicatat (ada di tabel sumber)
 
         # Dua Excel dengan k yang sama (tanpa akhiran = 9, dan _K9) bertabrakan: DAIL k = 9 dilewati
         _excel(tables / "hasil_dail_7B_K9.xlsx", [_dail_per_query(DAIL)])

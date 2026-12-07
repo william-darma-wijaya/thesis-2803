@@ -1097,15 +1097,15 @@ WHERE T3.year = 2014</pre>
   <ul class="clean">
     <li><b>Yang diuji:</b> Jumlah contoh k = 0, 1, 3, 5 (k sama untuk 1-Stage dan 2-Stage), dengan dua cara memilih contoh: skeleton (dipakai run utama) dan pertanyaan apa adanya tanpa masking (pembanding). Threshold memakai hasil trial threshold.</li>
     <li><b>Diukur dengan:</b> EX (utama), ESM, dan token.</li>
-    <li><b>Hasilnya dipakai untuk:</b> Jumlah contoh k. Run utama GraphRAG memakai <b>k = 0</b>. Untuk perbandingan dengan DAIL-SQL yang aslinya k = 9, GraphRAG juga dijalankan dengan k = 9, dan DAIL dengan k = 0.</li>
+    <li><b>Hasilnya dipakai untuk:</b> Jumlah contoh k. Run utama GraphRAG memakai <b>k = 0</b>: dengan seleksi skeleton, EX hampir sama di semua k (k = 5 paling tinggi, tetapi hanya sekitar 2–3 pertanyaan di atas k = 0), sedangkan token terus naik, jadi dipilih k dengan token paling sedikit. Untuk perbandingan dengan DAIL-SQL yang aslinya k = 9, GraphRAG juga dijalankan dengan k = 9, dan DAIL dengan k = 0.</li>
   </ul>
   <p>Cara membaca grafiknya: kalau EX naik besar dari k = 0 ke k = 1 lalu datar, contoh tambahan tidak berguna lagi. Kalau EX turun di k besar, prompt terlalu panjang.</p>
   <div class="chart" id="ablChart">
-    <div class="chart-title">Ablation few-shot k (Qwen2.5-Coder-7B, run lama di dev penuh)</div>
+    <div class="chart-title">Ablation few-shot k (Qwen2.5-Coder-7B, sampel 51%, seleksi skeleton)</div>
     <div class="chart-sub">Kiri: Execution Accuracy (%). Kanan: token consumption T rata-rata per pertanyaan.</div>
     <div class="ckey"><span><i style="background:var(--one)"></i>GraphRAG 1-Stage</span><span><i style="background:var(--two)"></i>GraphRAG 2-Stage</span></div>
     <div class="grid2" id="ablSvgs"></div>
-    <p class="hint">Grafik ini dari run ablation lama (dev penuh, seleksi skeleton). Akan diganti dengan hasil run ulang pada sampel 51%.</p>
+    <p class="hint">Sampel 527 pertanyaan (51% dev, stratified per difficulty), threshold 0,65. Satu pertanyaan bernilai sekitar 0,19 pp.</p>
   </div>
 
   <h3>Konfigurasi akhir</h3>
@@ -1158,8 +1158,7 @@ WHERE T3.year = 2014</pre>
   <div class="eyebrow">Hasil eksperimen</div>
   <h2>Ringkasan hasil (1.034 pertanyaan dev)</h2>
   <p>Bagian ini menunjukkan bagaimana metrik di atas dipakai. Angka diambil dari hasil TEP penelitian (EX dalam %, T rata-rata per pertanyaan).</p>
-  <div class="callout warn"><b>Angka dari run lama.</b> Semua metode sedang dijalankan ulang. Angka di bagian ini akan diganti dengan hasil run ulang.</div>
-  <div class="callout"><b>Hasil lengkap.</b> Semua tabel, grafik, insight, dan jawaban per dimensi dari notebook <code>rangkuman_insight.ipynb</code> ada di <a href="hasil_eksperimen.html">halaman hasil eksperimen</a>.</div>
+  <div class="callout"><b>Hasil lengkap.</b> Semua tabel, grafik, insight, dan jawaban per dimensi dari notebook <code>insight_and_analysis.ipynb</code> ada di <a href="hasil_eksperimen.html">halaman hasil eksperimen</a>.</div>
   <div class="btnrow" id="cmpBtns"></div>
   <div class="grid2">
     <div class="chart"><div class="chart-title">Execution Accuracy (EX, %)</div><div class="chart-sub">Lebih tinggi lebih baik</div><div class="ckey" id="resKey1"></div><div id="resEx"></div></div>
@@ -1476,24 +1475,24 @@ function drawAbl(){
   const box=$("#ablSvgs");box.innerHTML="";
   const a=document.createElement("div"),b=document.createElement("div");box.append(a,b);
   const xs=[0,1,3,5];
-  lineChart(a,[{n:"1-Stage",c:css("--one"),v:[70.5,69.05,69.63,70.7]},{n:"2-Stage",c:css("--two"),v:[67.31,66.54,67.41,67.79]}],{xs,yMin:64,yMax:74,yFmt:v=>fmt(v,1),xLabel:"k (jumlah contoh)"});
-  lineChart(b,[{n:"1-Stage",c:css("--one"),v:[419.1,469.1,571.5,674.1]},{n:"2-Stage",c:css("--two"),v:[371.7,421.7,523.0,625.7]}],{xs,yMin:200,yMax:700,yFmt:v=>fmt(v,0),xLabel:"k (jumlah contoh)"});
+  lineChart(a,[{n:"1-Stage",c:css("--one"),v:[69.64,68.50,69.26,70.21]},{n:"2-Stage",c:css("--two"),v:[68.31,66.79,68.31,68.69]}],{xs,yMin:64,yMax:74,yFmt:v=>fmt(v,1),xLabel:"k (jumlah contoh)"});
+  lineChart(b,[{n:"1-Stage",c:css("--one"),v:[417.9,468.8,570.0,671.5]},{n:"2-Stage",c:css("--two"),v:[377.9,426.9,528.3,628.9]}],{xs,yMin:200,yMax:700,yFmt:v=>fmt(v,0),xLabel:"k (jumlah contoh)"});
 }
 
 /* ---------- results ---------- */
 const R={ // model -> comparison -> {dail:[EX,T], one:[EX,T], two:[EX,T], tep1, tep2}
  "K0 vs K9":{label:"GraphRAG K0 vs DAIL-SQL K9 (best vs best)",gk:0,dk:9,d:{
-  "3B":{dail:[66.05,1800.7],one:[59.77,427.9],two:[55.03,382.3],t1:0.1248,t2:0.2119},
-  "7B":{dail:[75.63,1796.0],one:[70.50,419.1],two:[65.86,370.2],t1:0.0884,t2:0.1627},
-  "14B":{dail:[80.66,1802.3],one:[74.66,430.0],two:[71.57,383.2],t1:0.0976,t2:0.1431}}},
+  "3B":{dail:[66.05,1800.7],one:[59.57,427.5],two:[59.77,385.9],t1:0.1286,t2:0.1211},
+  "7B":{dail:[75.63,1796.0],one:[70.02,416.3],two:[68.86,373.7],t1:0.0965,t2:0.1130},
+  "14B":{dail:[80.66,1802.3],one:[74.85,419.7],two:[74.18,377.9],t1:0.0938,t2:0.1017}}},
  "K0 vs K0":{label:"GraphRAG K0 vs DAIL-SQL K0 (sama-sama zero-shot)",gk:0,dk:0,d:{
-  "3B":{dail:[60.64,448.2],one:[59.77,427.9],two:[55.03,382.3],t1:0.3156,t2:0.6287},
-  "7B":{dail:[73.11,438.3],one:[70.50,419.1],two:[65.86,370.2],t1:0.8152,t2:0.6388},
-  "14B":{dail:[79.50,438.4],one:[74.66,430.0],two:[71.57,383.2],t1:3.1451,t2:0.7916}}},
+  "3B":{dail:[60.64,448.2],one:[59.57,427.5],two:[59.77,385.9],t1:0.3788,t2:0.1032},
+  "7B":{dail:[73.11,438.3],one:[70.02,416.3],two:[68.86,373.7],t1:0.8431,t2:0.3947},
+  "14B":{dail:[79.50,438.4],one:[74.85,419.7],two:[74.18,377.9],t1:1.3678,t2:0.4849}}},
  "K9 vs K9":{label:"GraphRAG K9 vs DAIL-SQL K9 (sama-sama 9 contoh)",gk:9,dk:9,d:{
-  "3B":{dail:[66.05,1800.7],one:[59.48,884.5],two:[58.61,835.9],t1:0.1957,t2:0.2104},
-  "7B":{dail:[75.63,1796.0],one:[71.28,873.2],two:[66.34,824.4],t1:0.1120,t2:0.2269},
-  "14B":{dail:[80.66,1802.3],one:[75.53,875.1],two:[72.73,828.1],t1:0.1235,t2:0.1819}}}
+  "3B":{dail:[66.05,1800.7],one:[59.77,884.0],two:[59.19,840.9],t1:0.1870,t2:0.1950},
+  "7B":{dail:[75.63,1796.0],one:[71.28,873.0],two:[68.76,829.6],t1:0.1120,t2:0.1687},
+  "14B":{dail:[80.66,1802.3],one:[75.44,875.1],two:[74.66,833.6],t1:0.1259,t2:0.1383}}}
 };
 let cmp="K0 vs K9";
 function barChart(box,idx,yMax,yFmt){
@@ -1525,9 +1524,9 @@ function drawRes(){
     return `<tr><td>${m}</td><td class="num">${fmt(d.dail[0],2)}</td><td class="num">${fmt(d.one[0],2)}</td><td class="num">${fmt(d.two[0],2)}</td><td class="num">${red("one")}</td><td class="num">${red("two")}</td><td class="num"><b>${d.t1.toFixed(3).replace(".",",")}</b></td><td class="num"><b>${d.t2.toFixed(3).replace(".",",")}</b></td></tr>`;}).join("");
   $("#tepTable").innerHTML=`<table><tr><th>Model</th><th class="num">EX DAIL</th><th class="num">EX 1-Stage</th><th class="num">EX 2-Stage</th><th class="num">Hemat T 1-Stage</th><th class="num">Hemat T 2-Stage</th><th class="num">TEP 1-Stage</th><th class="num">TEP 2-Stage</th></tr>${rows}</table>`;
   const notes={
-   "K0 vs K9":"<b>Cara membaca:</b> dibanding DAIL-SQL (k = 9), GraphRAG zero-shot memakai sekitar 76–79% lebih sedikit token, dengan EX lebih rendah 5–11 pp. TEP positif dan kecil (0,09–0,21): setiap 1% token yang dihemat dibayar dengan penurunan EX relatif sekitar 0,1–0,2%. Penghematan sebesar ini terutama karena DAIL mengirim 9 contoh dan memanggil LLM dua kali.",
-   "K0 vs K0":"<b>Cara membaca:</b> tanpa contoh di kedua sisi, selisih token hanya berasal dari skema (DAIL mengirim seluruh skema). Penghematannya jauh lebih kecil (2–16%), sehingga TEP membesar: penurunan EX relatif lebih besar daripada penghematan tokennya. Perbandingan ini memperlihatkan efek memangkas skema saja.",
-   "K9 vs K9":"<b>Cara membaca:</b> dengan jumlah contoh yang sama (9), GraphRAG tetap menghemat sekitar 51–54% token karena skema lebih ringkas dan hanya satu panggilan LLM. EX lebih rendah 4–9 pp, TEP 0,11–0,23."
+   "K0 vs K9":"<b>Cara membaca:</b> dibanding DAIL-SQL (k = 9), GraphRAG zero-shot memakai sekitar 76–79% lebih sedikit token, dengan EX lebih rendah 5,6–6,8 pp. TEP positif dan kecil (0,09–0,13): setiap 1% token yang dihemat dibayar dengan penurunan EX relatif sekitar 0,1%. Penghematan sebesar ini terutama karena DAIL mengirim 9 contoh dan memanggil LLM dua kali.",
+   "K0 vs K0":"<b>Cara membaca:</b> tanpa contoh di kedua sisi, selisih token hanya berasal dari skema (DAIL mengirim seluruh skema). Penghematannya jauh lebih kecil (4–15%), sedangkan EX tetap lebih rendah 0,9–5,3 pp, sehingga TEP membesar (sampai 1,37 untuk 1-Stage 14B, yang tokennya hanya hemat 4%). TEP besar di sini terjadi karena pembaginya (penghematan token) kecil, jadi selalu baca bersama selisih EX dan token. Perbandingan ini memperlihatkan efek memangkas skema saja.",
+   "K9 vs K9":"<b>Cara membaca:</b> dengan jumlah contoh yang sama (9), GraphRAG tetap menghemat sekitar 51–54% token karena skema lebih ringkas dan hanya satu panggilan LLM. EX lebih rendah 4,4–6,9 pp, TEP 0,11–0,20."
   };
   $("#resNote").innerHTML=notes[cmp];
   $$("#cmpBtns .btn").forEach(b=>b.setAttribute("aria-pressed",b.dataset.c===cmp));

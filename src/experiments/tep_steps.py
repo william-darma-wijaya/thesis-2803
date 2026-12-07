@@ -265,10 +265,8 @@ def find_runs(input_dirs: Iterable[Path] = DEFAULT_INPUT_DIRS, excel_default_k: 
                     notes.append(f"{model} {LABELS[cond]} k = {k}: ditemukan {len(same)} hasil "
                                  f"({', '.join(str(r.source) for r in same)}); sisakan satu, run ini dilewati")
                 else:
+                    # Sumber yang dipakai sudah terlihat di tabel sumber, jadi tidak dicatat lagi
                     runs.setdefault(model, {})[(cond, k)] = same[0]
-                    unused = [r for r in candidates if r.kind != kind]
-                    if unused:
-                        notes.append(f"{model} {LABELS[cond]} k = {k}: memakai {same[0].source}, bukan {unused[0].source}")
                 break
     return dict(sorted(runs.items(), key=lambda kv: _size_key(kv[0]))), notes
 

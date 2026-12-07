@@ -1,11 +1,15 @@
 """
-Halaman HTML hasil eksperimen untuk bimbingan, dibangun dari notebook rangkuman_insight.ipynb.
+Halaman HTML hasil eksperimen untuk bimbingan, dibangun dari notebook insight_and_analysis.ipynb.
 
-Isi halaman = isi notebook apa adanya: teks markdown (pertanyaan, insight, jawaban), tabel
-(output DataFrame), dan grafik (output PNG). Kode tidak ditampilkan. Tidak ada angka yang
+Isi halaman = isi notebook apa adanya: teks markdown (cara membaca, pertanyaan, insight, jawaban),
+tabel (output DataFrame), dan grafik (output PNG). Kode tidak ditampilkan. Tidak ada angka yang
 dihitung atau ditulis ulang di sini, jadi angka di halaman selalu sama dengan output notebook
 saat terakhir dijalankan. Setelah rerun: jalankan ulang notebook, isi insight-nya, lalu
 jalankan script ini lagi.
+
+Struktur notebook yang dibaca: Bagian A (persiapan data, sebagian jadi lampiran), Bagian B
+("Cara membaca" lalu D1-D7, tiap dimensi punya subbagian ###), dan Bagian C (C1, C2, ...,
+analisis tambahan). Satu sel markdown boleh berisi beberapa heading.
 
     python src/experiments/insight_html.py
     python src/experiments/insight_html.py --banner "Angka dari run lama."
@@ -23,17 +27,17 @@ from pathlib import Path
 from markdown_it import MarkdownIt
 
 ROOT = Path(__file__).resolve().parents[2]
-NOTEBOOK = ROOT / "notebooks" / "analysis" / "rangkuman_insight.ipynb"
+NOTEBOOK = ROOT / "notebooks" / "analysis" / "insight_and_analysis.ipynb"
 OUT = ROOT / "reports" / "hasil_eksperimen.html"
 METODOLOGI = "metodologi_graphrag.html"   # halaman metodologi di folder yang sama
 
 # Bagian A notebook (persiapan data) yang ikut ditampilkan sebagai lampiran, by nomor heading.
-APPENDIX = ("3", "4.2", "4.3", "5", "6", "8")
+APPENDIX = ("3", "4.2", "4.3", "5", "6", "7", "8")
 
 MD = MarkdownIt("commonmark", {"html": True}).enable("table")
 MATH = re.compile(r"\$\$(.+?)\$\$|\$(.+?)\$", re.S)
 HEADING = re.compile(r"^(#{1,3})\s+(.*)$")
-NUMBER = re.compile(r"^(D?\d+(?:\.\d+)?)\.?\s")
+NUMBER = re.compile(r"^([CD]?\d+(?:\.\d+)?)\.?\s")
 NUM_CELL = re.compile(r"<td>\s*([-−]?[\d.,]+%?|nan|NaN|True|False|-)\s*</td>")
 PENDING = re.compile(r"<p><em>\(([^<]*setelah hasil rerun ada[^<]*)\)</em></p>")
 
@@ -53,6 +57,7 @@ def md(text: str) -> str:
         return f"MATHPH{len(store) - 1}X"
 
     out = MD.render(MATH.sub(keep, text))
+    out = out.replace("<table>", '<div class="tbl-wrap md-table"><table>').replace("</table>", "</table></div>")
     for i, (tex, display) in enumerate(store):
         rep = f'<div class="math">\\[{html.escape(tex)}\\]</div>' if display else f"\\({html.escape(tex)}\\)"
         out = out.replace(f"<p>MATHPH{i}X</p>", rep).replace(f"MATHPH{i}X", rep)
@@ -79,25 +84,40 @@ def render_output(o: dict) -> str:
     return ""
 
 
-def parse(nb: dict) -> list[dict]:
-    """Potong notebook jadi blok per heading (## atau ###). Tiap blok: level, judul, isi (HTML)."""
-    blocks, part = [], "A"
+def chunks(text: str) -> list[tuple[int, str, str]]:
+    """Pecah satu sel markdown di tiap baris heading: [(level, judul, isi)]. Level 0 = teks sebelum heading pertama."""
+    out, level, title, buf, fence = [], 0, "", [], False
+    for ln in text.strip().splitlines():
+        if ln.strip().startswith("```"):
+            fence = not fence
+        m = None if fence else HEADING.match(ln.strip())
+        if m:
+            out.append((level, title, "\n".join(buf).strip()))
+            level, title, buf = len(m.group(1)), m.group(2).strip(), []
+        elif ln.strip() != "---":
+            buf.append(ln)
+    out.append((level, title, "\n".join(buf).strip()))
+    return [c for c in out if c[0] or c[2]]
+
+
+def parse(nb: dict) -> tuple[list[dict], dict]:
+    """Potong notebook jadi blok per heading (## atau ###). Tiap blok: level, judul, bagian (A/B/C), isi.
+    Juga mengembalikan teks pembuka tiap bagian (teks di bawah heading '# Bagian ...')."""
+    blocks, part, intro = [], "A", {}
     for cell in nb["cells"]:
         if cell["cell_type"] == "markdown":
-            lines = [ln for ln in src(cell).strip().splitlines() if ln.strip() != "---"]
-            first = lines[0].strip() if lines else ""
-            m = HEADING.match(first)
-            if m and len(m.group(1)) == 1:
-                if "Bagian B" in first:
-                    part = "B"
-                continue
-            if m:
-                blocks.append({"level": len(m.group(1)), "title": m.group(2).strip(), "part": part,
-                               "body": [], "md": "\n".join(lines[1:]).strip(), "code": 0, "outs": 0})
-                if blocks[-1]["md"]:
-                    blocks[-1]["body"].append(("md", blocks[-1]["md"]))
-            elif blocks:
-                blocks[-1]["body"].append(("md", "\n".join(lines)))
+            for level, title, text in chunks(src(cell)):
+                if level == 1:
+                    for p in "ABC":
+                        if f"Bagian {p}" in title:
+                            part = p
+                    if text:
+                        intro[part] = text
+                elif level:
+                    blocks.append({"level": level, "title": title, "part": part, "md": text,
+                                   "body": [("md", text)] if text else [], "code": 0, "outs": 0})
+                elif blocks and text:
+                    blocks[-1]["body"].append(("md", text))
         elif blocks:
             blocks[-1]["code"] += 1
             for o in cell.get("outputs", []):
@@ -105,7 +125,7 @@ def parse(nb: dict) -> list[dict]:
                 if h:
                     blocks[-1]["body"].append(("out", h))
                     blocks[-1]["outs"] += 1
-    return blocks
+    return blocks, intro
 
 
 def number(title: str) -> str:
@@ -152,25 +172,34 @@ def answer_card(dim: dict, ans: dict | None) -> str:
 
 
 def build(nb: dict, banner: str | None) -> str:
-    blocks = parse(nb)
-    dims, appendix, current = [], [], None
+    blocks, intro = parse(nb)
+    dims, guide, extras, appendix, current = [], [], [], [], None
     for b in blocks:
         n = number(b["title"])
         if b["part"] == "B" and b["level"] == 2 and n.startswith("D"):
             current = {"block": b, "subs": []}
             dims.append(current)
+        elif b["part"] == "B" and b["level"] == 2:   # mis. "Cara membaca Bagian B"
+            guide.append(b)
         elif b["part"] == "B" and b["level"] == 3 and current:
             current["subs"].append(b)
+        elif b["part"] == "C" and b["level"] == 2:   # C1, C2, ...: analisis tambahan
+            extras.append(b)
         elif b["part"] == "A" and n in APPENDIX:
             appendix.append(b)
 
+    def nav_group(href: str, label: str, subs: list[dict]) -> str:
+        items = "".join(f'<li><a href="#{slug(s["title"])}">{html.escape(s["title"])}</a></li>' for s in subs)
+        return (f'<li class="has-sub"><div class="row"><a href="#{href}">{html.escape(label)}</a>'
+                f'<button class="tog" type="button" aria-label="Buka/tutup subbagian" aria-expanded="false">▸</button></div>'
+                f'<ol class="subnav">{items}</ol></li>')
+
     nav = ['<li><a href="#ringkasan">Jawaban singkat</a></li>']
+    nav += [f'<li><a href="#{slug(g["title"])}">{html.escape(g["title"])}</a></li>' for g in guide]
     for d in dims:
-        subs = "".join(f'<li><a href="#{slug(s["title"])}">{html.escape(s["title"])}</a></li>' for s in d["subs"])
-        nav.append(f'<li class="has-sub"><div class="row"><a href="#{slug(d["block"]["title"])}">'
-                   f'{html.escape(short_title(d["block"]["title"]))}</a>'
-                   f'<button class="tog" type="button" aria-label="Buka/tutup subbagian" aria-expanded="false">▸</button></div>'
-                   f'<ol class="subnav">{subs}</ol></li>')
+        nav.append(nav_group(slug(d["block"]["title"]), short_title(d["block"]["title"]), d["subs"]))
+    if extras:
+        nav.append(nav_group("analisis-tambahan", "Analisis tambahan", extras))
     if appendix:
         nav.append('<li><a href="#lampiran">Lampiran data</a></li>')
 
@@ -179,7 +208,11 @@ def build(nb: dict, banner: str | None) -> str:
         ans = next((s for s in d["subs"] if "jawaban" in s["title"].lower()), None)
         cards.append(answer_card(d["block"], ans))
 
-    sections = []
+    sections = [f'''<section id="{slug(g["title"])}">
+  <div class="eyebrow">Bagian B</div>
+  <h2>{html.escape(g["title"])}</h2>
+  {body_html(g)}
+</section>''' for g in guide]
     for d in dims:
         b = d["block"]
         n = number(b["title"])
@@ -192,6 +225,17 @@ def build(nb: dict, banner: str | None) -> str:
   <h2>{html.escape(NUMBER.sub("", b["title"]))}</h2>
   <div class="subtoc">{toc}</div>
   {body_html(b)}
+  {subs}
+</section>''')
+
+    if extras:
+        toc = "".join(f'<a href="#{slug(e["title"])}">{html.escape(number(e["title"]))}</a>' for e in extras)
+        subs = "\n".join(f'<h3 id="{slug(e["title"])}">{html.escape(e["title"])}</h3>\n{body_html(e)}' for e in extras)
+        sections.append(f'''<section id="analisis-tambahan">
+  <div class="eyebrow">Bagian C</div>
+  <h2>Analisis tambahan</h2>
+  <div class="subtoc">{toc}</div>
+  {md(intro.get("C", ""))}
   {subs}
 </section>''')
 
@@ -315,7 +359,8 @@ tbody th{{color:var(--ink);font-weight:600;background:var(--surface)}}
 tr:last-child td,tr:last-child th{{border-bottom:0}}
 td.num{{text-align:right;font-variant-numeric:tabular-nums}}
 tbody tr:hover td,tbody tr:hover th{{background:var(--surface-2)}}
-.md-table table{{white-space:normal}}
+.md-table th,.md-table td{{white-space:normal}}
+code{{overflow-wrap:anywhere}}
 figure.plot{{margin:14px 0}}
 figure.plot img{{max-width:100%;height:auto;background:#fff;border-radius:12px;border:1px solid var(--line)}}
 .math{{overflow-x:auto;margin:10px 0;padding:8px 12px;background:var(--surface);border:1px solid var(--line);border-radius:10px}}
@@ -418,7 +463,7 @@ addEventListener("scroll",onScroll,{{passive:true}});onScroll();
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser(description="Bangun reports/hasil_eksperimen.html dari rangkuman_insight.ipynb.")
+    ap = argparse.ArgumentParser(description="Bangun reports/hasil_eksperimen.html dari insight_and_analysis.ipynb.")
     ap.add_argument("--notebook", type=Path, default=NOTEBOOK)
     ap.add_argument("--out", type=Path, default=OUT)
     ap.add_argument("--banner", default=None, help="catatan kuning di atas halaman, mis. 'Angka dari run lama.'")
