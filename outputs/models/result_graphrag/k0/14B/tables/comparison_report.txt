@@ -4,8 +4,8 @@
 ======================================================================
   Metric                             2S          1S  Delta (2S-1S)
 ----------------------------------------------------------------------
-  Recall (proxy)                 95.46%      95.43%        +0.03%
-  Precision (proxy)              38.64%      20.10%       +18.54%
+  Recall (proxy)                 96.42%      95.43%        +0.99%
+  Precision (proxy)              33.05%      20.10%       +12.95%
 ----------------------------------------------------------------------
   (proxy = name-matching internal; SLA resmi dihitung dari raw_logs via sla.py)
 ======================================================================
@@ -21,8 +21,8 @@
     GraphRAG 1-Stage predictions       :    1  (ESM=1 & EX=0: 0)
 
   EX order-sensitivity  (official EX=0 but order-insensitive row multiset matches gold)
-    GraphRAG 2-Stage :   40   (gold has ORDER BY: 5, gold without ORDER BY: 35)
-    GraphRAG 1-Stage :   45   (gold has ORDER BY: 5, gold without ORDER BY: 40)
-    difference (GraphRAG 2-Stage - GraphRAG 1-Stage), gold without ORDER BY : -5
+    GraphRAG 2-Stage :   40   (gold has ORDER BY: 4, gold without ORDER BY: 36)
+    GraphRAG 1-Stage :   43   (gold has ORDER BY: 5, gold without ORDER BY: 38)
+    difference (GraphRAG 2-Stage - GraphRAG 1-Stage), gold without ORDER BY : -2
     gold SQL unexecutable (excluded)   : 0
 ======================================================================
