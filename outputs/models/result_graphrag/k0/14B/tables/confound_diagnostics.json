@@ -7,7 +7,7 @@
   "outer_join_norm_masked_baseline": 0,
   "gold_unexecutable": 0,
   "ex0_orderinsensitive_match_graphrag": 40,
-  "ex0_orderinsensitive_match_baseline": 45,
-  "ex0_orderinsensitive_match_graphrag_gold_orderby": 5,
+  "ex0_orderinsensitive_match_baseline": 43,
+  "ex0_orderinsensitive_match_graphrag_gold_orderby": 4,
   "ex0_orderinsensitive_match_baseline_gold_orderby": 5
 }

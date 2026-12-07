@@ -5,70 +5,70 @@
       "token_consumption": {
         "baseline": {
           "overall": {
-            "mean": 875.1131528046421,
+            "mean": 875.0667311411992,
             "median": 851.0
           },
           "by_difficulty": {
             "easy": {
-              "mean": 727.0887096774194,
+              "mean": 726.0725806451613,
               "median": 696.5
             },
             "medium": {
-              "mean": 869.6345291479821,
+              "mean": 869.7690582959641,
               "median": 850.0
             },
             "hard": {
-              "mean": 930.1896551724138,
+              "mean": 931.1034482758621,
               "median": 892.0
             },
             "extra": {
-              "mean": 1053.2469879518073,
+              "mean": 1053.1566265060242,
               "median": 999.5
             }
           }
         },
         "graphrag": {
           "overall": {
-            "mean": 828.1489361702128,
-            "median": 806.5
+            "mean": 833.6411992263056,
+            "median": 815.5
           },
           "by_difficulty": {
             "easy": {
-              "mean": 668.6290322580645,
-              "median": 655.0
+              "mean": 674.1653225806451,
+              "median": 662.0
             },
             "medium": {
-              "mean": 830.5538116591928,
-              "median": 817.0
+              "mean": 835.5044843049327,
+              "median": 821.0
             },
             "hard": {
-              "mean": 877.9310344827586,
-              "median": 831.0
+              "mean": 887.1264367816092,
+              "median": 860.0
             },
             "extra": {
-              "mean": 1007.8253012048193,
-              "median": 973.5
+              "mean": 1010.8253012048193,
+              "median": 975.5
             }
           }
         }
       },
       "ex": {
         "baseline": {
-          "overall": 75.53191489361703,
+          "overall": 75.43520309477756,
           "by_difficulty": {
             "easy": 86.29032258064517,
             "medium": 78.9237668161435,
-            "hard": 66.66666666666666,
+            "hard": 66.0919540229885,
             "extra": 59.63855421686747
           }
         },
         "graphrag": {
-          "overall": 72.72727272727273,
+          "overall": 74.6615087040619,
           "by_difficulty": {
-            "easy": 85.48387096774194,
-            "medium": 74.2152466367713,
-            "hard": 67.24137931034483,
-            "extra": 55.42168674698795
+            "easy": 87.09677419354838,
+            "medium": 75.56053811659193,
+            "hard": 70.11494252873564,
+            "extra": 58.43373493975904
           }
         }
       }
@@ -80,8 +80,8 @@
       "esm_ex": {
         "baseline": {
           "overall": {
-            "esm": 71.37330754352031,
-            "ex": 75.53191489361703
+            "esm": 71.47001934235976,
+            "ex": 75.43520309477756
           },
           "by_difficulty": {
             "easy": {
@@ -94,35 +94,35 @@
             },
             "hard": {
               "esm": 59.77011494252874,
-              "ex": 66.66666666666666
+              "ex": 66.0919540229885
             },
             "extra": {
-              "esm": 51.204819277108435,
+              "esm": 51.80722891566265,
               "ex": 59.63855421686747
             }
           }
         },
         "graphrag": {
           "overall": {
-            "esm": 67.98839458413927,
-            "ex": 72.72727272727273
+            "esm": 69.63249516441006,
+            "ex": 74.6615087040619
           },
           "by_difficulty": {
             "easy": {
-              "esm": 83.46774193548387,
-              "ex": 85.48387096774194
+              "esm": 85.08064516129032,
+              "ex": 87.09677419354838
             },
             "medium": {
-              "esm": 68.83408071748879,
-              "ex": 74.2152466367713
+              "esm": 71.0762331838565,
+              "ex": 75.56053811659193
             },
             "hard": {
-              "esm": 62.06896551724138,
-              "ex": 67.24137931034483
+              "esm": 60.91954022988506,
+              "ex": 70.11494252873564
             },
             "extra": {
-              "esm": 48.795180722891565,
-              "ex": 55.42168674698795
+              "esm": 51.80722891566265,
+              "ex": 58.43373493975904
             }
           }
         }
@@ -131,8 +131,8 @@
         "combination": "EX rendah, ESM rendah",
         "interpretation": "Kegagalan menyeluruh -> lanjut ke Dimensi 5 (Bottleneck Analysis)",
         "escalate_to_dimension_5": true,
-        "delta_ex": -2.804642166344294,
-        "delta_esm": -3.3849129593810403
+        "delta_ex": -0.7736943907156615,
+        "delta_esm": -1.8375241779497031
       }
     }
   },
@@ -141,50 +141,50 @@
     "result": {
       "cm_per_clause": {
         "baseline": {
-          "select": 87.71760154738878,
-          "from": 83.84912959381045,
-          "where": 85.58994197292068,
-          "group_by": 93.81044487427465,
+          "select": 87.62088974854933,
+          "from": 83.65570599613153,
+          "where": 85.49323017408123,
+          "group_by": 93.90715667311412,
           "order_by": 95.84139264990328,
-          "having": 92.64990328820116,
-          "keywords": 84.62282398452611,
+          "having": 92.74661508704062,
+          "keywords": 84.33268858800773,
           "union": 98.45261121856866,
           "union_all": null,
           "intersect": 98.54932301740811,
-          "except": 97.29206963249516
+          "except": 97.38878143133462
         },
         "graphrag": {
-          "select": 86.46034816247582,
-          "from": 82.88201160541587,
-          "where": 84.81624758220502,
-          "group_by": 93.7137330754352,
-          "order_by": 94.48742746615088,
-          "having": 92.74661508704062,
-          "keywords": 84.13926499032883,
+          "select": 87.33075435203095,
+          "from": 84.33268858800773,
+          "where": 86.36363636363636,
+          "group_by": 93.90715667311412,
+          "order_by": 95.55125725338492,
+          "having": 92.84332688588007,
+          "keywords": 85.88007736943906,
           "union": 98.35589941972921,
           "union_all": null,
-          "intersect": 98.16247582205028,
+          "intersect": 98.35589941972921,
           "except": 97.87234042553192
         },
         "delta": {
-          "select": -1.257253384912957,
-          "from": -0.9671179883945769,
-          "where": -0.7736943907156615,
-          "group_by": -0.09671179883945058,
-          "order_by": -1.3539651837524076,
-          "having": 0.09671179883946479,
-          "keywords": -0.4835589941972813,
+          "select": -0.29013539651838016,
+          "from": 0.6769825918761967,
+          "where": 0.8704061895551263,
+          "group_by": 0.0,
+          "order_by": -0.29013539651836595,
+          "having": 0.09671179883945058,
+          "keywords": 1.5473887814313372,
           "union": -0.09671179883945058,
           "union_all": null,
-          "intersect": -0.38684719535783074,
-          "except": 0.5802707930367603
+          "intersect": -0.19342359767890116,
+          "except": 0.48355899419729553
         }
       },
       "biggest_drop": {
-        "clause": "order_by",
-        "delta": -1.3539651837524076,
+        "clause": "select",
+        "delta": -0.29013539651838016,
         "is_actual_decrease": true,
-        "interpretation": "Penurunan terbesar ada di 'order_by' (-1.35 poin). Guide tidak menyediakan interpretasi kualitatif khusus untuk klausa ini di luar WHERE/FROM."
+        "interpretation": "Penurunan terbesar ada di 'select' (-0.29 poin). Guide tidak menyediakan interpretasi kualitatif khusus untuk klausa ini di luar WHERE/FROM."
       }
     }
   },
@@ -193,9 +193,9 @@
     "result": {
       "qvt": {
         "baseline": {
-          "qvt": 0.9086294416243654,
-          "m_included": 394,
-          "n_excluded": 76,
+          "qvt": 0.9096692111959288,
+          "m_included": 393,
+          "n_excluded": 77,
           "n_total": 470,
           "inconsistent_query_ids": [
             "dev_0007",
@@ -219,7 +219,6 @@
             "dev_0182",
             "dev_0214",
             "dev_0226",
-            "dev_0228",
             "dev_0242",
             "dev_0246",
             "dev_0308",
@@ -261,10 +260,10 @@
             "dev_0875",
             "dev_0895",
             "dev_0901",
-            "dev_0915",
             "dev_0917",
             "dev_0921",
             "dev_0923",
+            "dev_0937",
             "dev_0969",
             "dev_0997",
             "dev_1007",
@@ -273,25 +272,20 @@
           ]
         },
         "graphrag": {
-          "qvt": 0.8868894601542416,
-          "m_included": 389,
-          "n_excluded": 81,
+          "qvt": 0.8954659949622166,
+          "m_included": 397,
+          "n_excluded": 73,
           "n_total": 470,
           "inconsistent_query_ids": [
             "dev_0005",
             "dev_0007",
-            "dev_0021",
             "dev_0023",
             "dev_0032",
             "dev_0036",
-            "dev_0038",
-            "dev_0042",
-            "dev_0048",
             "dev_0054",
-            "dev_0072",
+            "dev_0084",
             "dev_0098",
             "dev_0118",
-            "dev_0124",
             "dev_0128",
             "dev_0132",
             "dev_0138",
@@ -299,6 +293,7 @@
             "dev_0150",
             "dev_0158",
             "dev_0166",
+            "dev_0170",
             "dev_0180",
             "dev_0182",
             "dev_0184",
@@ -310,56 +305,55 @@
             "dev_0246",
             "dev_0280",
             "dev_0282",
-            "dev_0292",
             "dev_0308",
             "dev_0312",
             "dev_0338",
             "dev_0348",
             "dev_0356",
+            "dev_0392",
             "dev_0398",
+            "dev_0402",
             "dev_0404",
-            "dev_0442",
-            "dev_0444",
+            "dev_0448",
+            "dev_0450",
             "dev_0464",
             "dev_0468",
             "dev_0470",
+            "dev_0488",
             "dev_0512",
+            "dev_0520",
             "dev_0526",
             "dev_0538",
-            "dev_0540",
             "dev_0542",
             "dev_0560",
             "dev_0562",
             "dev_0572",
             "dev_0578",
-            "dev_0590",
+            "dev_0588",
             "dev_0598",
+            "dev_0600",
             "dev_0610",
             "dev_0618",
+            "dev_0630",
             "dev_0636",
+            "dev_0642",
             "dev_0646",
-            "dev_0713",
-            "dev_0715",
-            "dev_0725",
+            "dev_0711",
+            "dev_0717",
+            "dev_0719",
             "dev_0727",
             "dev_0729",
             "dev_0731",
-            "dev_0741",
-            "dev_0757",
-            "dev_0763",
-            "dev_0769",
-            "dev_0791",
-            "dev_0837",
+            "dev_0771",
+            "dev_0799",
             "dev_0845",
             "dev_0851",
             "dev_0867",
             "dev_0873",
             "dev_0875",
             "dev_0891",
-            "dev_0899",
             "dev_0905",
             "dev_0917",
-            "dev_0921",
             "dev_0923",
             "dev_0937",
             "dev_1007",
@@ -369,37 +363,37 @@
           ]
         }
       },
-      "delta_qvt": -0.021739981470123793,
+      "delta_qvt": -0.014203216233712235,
       "interpretation": {
-        "band": "delta_QVT < -2%",
-        "category": "menurun",
-        "interpretation": "GraphRAG 2-Stage menurunkan konsistensi -- indikasi pemangkasan berlebih",
-        "delta_qvt": -0.021739981470123793
+        "band": "-2% <= delta_QVT < +2%",
+        "category": "stabil",
+        "interpretation": "Konsistensi relatif stabil, pemangkasan token tidak merusak robustness",
+        "delta_qvt": -0.014203216233712235
       },
       "esm_cross": {
         "baseline": {
           "n_consistent": 322,
-          "n_inconsistent": 72,
+          "n_inconsistent": 71,
           "consistent_esm_ok": 282,
           "consistent_esm_problem": 40,
           "inconsistent_esm_ok": 12,
-          "inconsistent_esm_problem": 60,
+          "inconsistent_esm_problem": 59,
           "esm_problem_rate_consistent": 0.12422360248447205,
-          "esm_problem_rate_inconsistent": 0.8333333333333334,
+          "esm_problem_rate_inconsistent": 0.8309859154929577,
           "n_missing_in_logs": 0,
-          "note": "Query TIDAK konsisten lebih sering bermasalah di ESM (83.33% vs 12.42%) -- ketidakstabilan terhadap parafrase sejalan dengan kegagalan struktur SQL, bukan dua masalah terpisah."
+          "note": "Query TIDAK konsisten lebih sering bermasalah di ESM (83.10% vs 12.42%) -- ketidakstabilan terhadap parafrase sejalan dengan kegagalan struktur SQL, bukan dua masalah terpisah."
         },
         "graphrag": {
-          "n_consistent": 301,
-          "n_inconsistent": 88,
-          "consistent_esm_ok": 261,
-          "consistent_esm_problem": 40,
-          "inconsistent_esm_ok": 8,
-          "inconsistent_esm_problem": 80,
-          "esm_problem_rate_consistent": 0.132890365448505,
-          "esm_problem_rate_inconsistent": 0.9090909090909091,
+          "n_consistent": 314,
+          "n_inconsistent": 83,
+          "consistent_esm_ok": 271,
+          "consistent_esm_problem": 43,
+          "inconsistent_esm_ok": 9,
+          "inconsistent_esm_problem": 74,
+          "esm_problem_rate_consistent": 0.13694267515923567,
+          "esm_problem_rate_inconsistent": 0.891566265060241,
           "n_missing_in_logs": 0,
-          "note": "Query TIDAK konsisten lebih sering bermasalah di ESM (90.91% vs 13.29%) -- ketidakstabilan terhadap parafrase sejalan dengan kegagalan struktur SQL, bukan dua masalah terpisah."
+          "note": "Query TIDAK konsisten lebih sering bermasalah di ESM (89.16% vs 13.69%) -- ketidakstabilan terhadap parafrase sejalan dengan kegagalan struktur SQL, bukan dua masalah terpisah."
         }
       }
     }
@@ -409,15 +403,15 @@
     "result": {
       "baseline": {
         "condition_label": "GraphRAG 1-Stage",
-        "ex_score": 0.7553191489361702,
+        "ex_score": 0.7543520309477756,
         "table_level": {
-          "f1_score_sla": 0.6610778969579743,
-          "precision": 0.56615854594578,
-          "recall": 0.9087685364281108,
+          "f1_score_sla": 0.6884795732958209,
+          "precision": 0.5887891068742133,
+          "recall": 0.9493874919406834,
           "f1_meets_threshold": false,
           "ex_meets_threshold": true,
           "diagnosis": "Jarang terjadi -- kemungkinan query sederhana atau LLM berhasil menalar dari schema parsial",
-          "precision_recall_note": "Precision (56.62%) lebih rendah dari recall (90.88%) -- masih bisa ditoleransi, ini soal noise/JOIN redundan, bukan elemen hilang."
+          "precision_recall_note": "Precision (58.88%) lebih rendah dari recall (94.94%) -- masih bisa ditoleransi, ini soal noise/JOIN redundan, bukan elemen hilang."
         },
         "column_level": {
           "f1_score_sla": 0.31501940755738217,
@@ -432,24 +426,24 @@
       },
       "graphrag": {
         "condition_label": "GraphRAG 2-Stage",
-        "ex_score": 0.7272727272727273,
+        "ex_score": 0.746615087040619,
         "table_level": {
-          "f1_score_sla": 0.6890437415582483,
-          "precision": 0.5925648443540126,
-          "recall": 0.9370567375886525,
+          "f1_score_sla": 0.7258169565229526,
+          "precision": 0.6225307789137576,
+          "recall": 0.975177304964539,
           "f1_meets_threshold": false,
           "ex_meets_threshold": true,
           "diagnosis": "Jarang terjadi -- kemungkinan query sederhana atau LLM berhasil menalar dari schema parsial",
-          "precision_recall_note": "Precision (59.26%) lebih rendah dari recall (93.71%) -- masih bisa ditoleransi, ini soal noise/JOIN redundan, bukan elemen hilang."
+          "precision_recall_note": "Precision (62.25%) lebih rendah dari recall (97.52%) -- masih bisa ditoleransi, ini soal noise/JOIN redundan, bukan elemen hilang."
         },
         "column_level": {
-          "f1_score_sla": 0.5332860515381803,
-          "precision": 0.42543307007311426,
-          "recall": 0.8947453255963894,
+          "f1_score_sla": 0.47879599156382535,
+          "precision": 0.3537989965475527,
+          "recall": 0.9109998157870499,
           "f1_meets_threshold": false,
           "ex_meets_threshold": true,
           "diagnosis": "Jarang terjadi -- kemungkinan query sederhana atau LLM berhasil menalar dari schema parsial",
-          "precision_recall_note": "Precision (42.54%) lebih rendah dari recall (89.47%) -- masih bisa ditoleransi, ini soal noise/JOIN redundan, bukan elemen hilang."
+          "precision_recall_note": "Precision (35.38%) lebih rendah dari recall (91.10%) -- masih bisa ditoleransi, ini soal noise/JOIN redundan, bukan elemen hilang."
         },
         "levels_agree": true
       }

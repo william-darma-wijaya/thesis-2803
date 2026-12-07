@@ -4,8 +4,8 @@
 ======================================================================
   Metric                             2S          1S  Delta (2S-1S)
 ----------------------------------------------------------------------
-  Recall (proxy)                 95.46%      95.43%        +0.03%
-  Precision (proxy)              38.64%      20.10%       +18.54%
+  Recall (proxy)                 96.42%      95.43%        +0.99%
+  Precision (proxy)              33.05%      20.10%       +12.95%
 ----------------------------------------------------------------------
   (proxy = name-matching internal; SLA resmi dihitung dari raw_logs via sla.py)
 ======================================================================
@@ -17,12 +17,12 @@
 
   Outer JOIN usage  (LEFT/RIGHT/FULL — normalized to JOIN for parsing, poin 11)
     gold queries with outer JOIN       :    0  (0.0%)
-    GraphRAG 2-Stage predictions       :    3  (ESM=1 & EX=0: 0)
+    GraphRAG 2-Stage predictions       :    4  (ESM=1 & EX=0: 0)
     GraphRAG 1-Stage predictions       :    4  (ESM=1 & EX=0: 0)
 
   EX order-sensitivity  (official EX=0 but order-insensitive row multiset matches gold)
-    GraphRAG 2-Stage :   41   (gold has ORDER BY: 7, gold without ORDER BY: 34)
-    GraphRAG 1-Stage :   43   (gold has ORDER BY: 11, gold without ORDER BY: 32)
-    difference (GraphRAG 2-Stage - GraphRAG 1-Stage), gold without ORDER BY : +2
+    GraphRAG 2-Stage :   42   (gold has ORDER BY: 7, gold without ORDER BY: 35)
+    GraphRAG 1-Stage :   45   (gold has ORDER BY: 11, gold without ORDER BY: 34)
+    difference (GraphRAG 2-Stage - GraphRAG 1-Stage), gold without ORDER BY : +1
     gold SQL unexecutable (excluded)   : 0
 ======================================================================
