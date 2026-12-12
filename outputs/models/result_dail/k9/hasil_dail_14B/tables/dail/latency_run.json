@@ -1,0 +1,18 @@
+{
+  "steps": {
+    "load_data": 0.10993517499997552,
+    "load_llm": 246.299820173,
+    "dail_load_databases": 1.7839885379999032,
+    "dail_load_dev": 3.832565061999958,
+    "dail_index_pass1": 229.50415041299993,
+    "dail_index_pass2": 224.43571242300004,
+    "dail_setup": 460.27259381199997,
+    "evaluator_setup": 0.04543002599984902,
+    "main_loop_dail": 13857.715428744,
+    "metrics_dail": 0.04774989799989271,
+    "spider_official/DAIL-SQL": 32.62698352799998
+  },
+  "elapsed_s": 15437.871129242,
+  "gpu": "2 x Tesla T4",
+  "peak_vram_gb": 12.08139705657959
+}

@@ -1,0 +1,147 @@
+{
+  "meta": {
+    "llm_model": "Qwen/Qwen2.5-Coder-3B-Instruct",
+    "sample_ratio": 1.0,
+    "is_full_run": true,
+    "commit": "17fde92",
+    "seed": 42,
+    "few_shot_k": 3,
+    "few_shot_selection": "skeleton",
+    "table_threshold": 0.6,
+    "baseline_table_threshold": 0.65,
+    "column_threshold": 0.7,
+    "baseline_table_similarity_threshold": 0.65,
+    "baseline_embed_columns": false,
+    "use_value_linking": true,
+    "value_link_numbers": false,
+    "query_stopword_mode": "edge",
+    "traversal_mode": "fk_only",
+    "connect_no_pk_tables": true,
+    "embed_natural_names": true,
+    "max_ngram": 2,
+    "gpu": "2 x Tesla T4",
+    "generated_at": "2026-12-12 12:48",
+    "alpha": 3.0,
+    "condition_labels": {
+      "dail": "DAIL-SQL"
+    },
+    "queries": {
+      "dail": 1034
+    },
+    "comparison_notes": [
+      "1-stage: data/raw_logs/Qwen2.5-Coder-3B-Instruct/baseline_log.json belum ada (jalankan eval_pipeline.ipynb dengan MODEL dan SAMPLE_RATIO yang sama)",
+      "2-stage: data/raw_logs/Qwen2.5-Coder-3B-Instruct/graphrag_log.json belum ada (jalankan eval_pipeline.ipynb dengan MODEL dan SAMPLE_RATIO yang sama)"
+    ],
+    "dail": {
+      "dail_dir": "external/dail_sql",
+      "dail_data_dir": "data/dail",
+      "dail_prompt_repr": "SQL",
+      "dail_example_type": "QA",
+      "dail_pre_selector": "EUCDISQUESTIONMASK",
+      "dail_selector": "EUCDISMASKPRESKLSIMTHR",
+      "dail_k_shot": 9,
+      "dail_max_seq_len": 4096,
+      "dail_max_ans_len": 200,
+      "dail_scope_factor": 100,
+      "dail_stop_strings": [
+        ";",
+        "/*",
+        "```"
+      ]
+    },
+    "tep_definition": "TEP of each condition with DAIL-SQL as B: (EX_c - EX_DAIL)/EX_DAIL / ((T_c - T_DAIL)/T_DAIL)"
+  },
+  "conditions": {
+    "dail": {
+      "sla": {
+        "table": {
+          "precision": 0.3863929429693453,
+          "recall": 0.9593810444874274,
+          "f1": 0.5208209263334989
+        },
+        "column": {
+          "precision": 0.1488135362579617,
+          "recall": 0.9593810444874274,
+          "f1": 0.24248087865118828
+        },
+        "column_non_empty_gold": {
+          "precision": 0.15511410936565767,
+          "recall": 1.0,
+          "f1": 0.2527472061747265
+        },
+        "column_by_difficulty": {
+          "easy": {
+            "precision": 0.07198803094062269,
+            "recall": 0.8306451612903226,
+            "f1": 0.12775763599563153
+          },
+          "medium": {
+            "precision": 0.15682205322862475,
+            "recall": 1.0,
+            "f1": 0.25844511605957216
+          },
+          "hard": {
+            "precision": 0.19081886189152178,
+            "recall": 1.0,
+            "f1": 0.2970546802833733
+          },
+          "extra": {
+            "precision": 0.19804245246003954,
+            "recall": 1.0,
+            "f1": 0.3137789076297345
+          }
+        }
+      },
+      "esm": {
+        "overall": 0.586073500967118,
+        "by_difficulty": {
+          "easy": 0.8064516129032258,
+          "medium": 0.57847533632287,
+          "hard": 0.46551724137931033,
+          "extra": 0.4036144578313253
+        }
+      },
+      "ex": {
+        "overall": 0.6576402321083172,
+        "by_difficulty": {
+          "easy": 0.8306451612903226,
+          "medium": 0.6771300448430493,
+          "hard": 0.5402298850574713,
+          "extra": 0.46987951807228917
+        }
+      },
+      "cm": {
+        "select": 0.804642166344294,
+        "from": 0.6982591876208898,
+        "where": 0.7940038684719536,
+        "group_by": 0.9119922630560928,
+        "order_by": 0.925531914893617,
+        "having": 0.8974854932301741,
+        "keywords": 0.7882011605415861,
+        "union": 0.9932301740812379,
+        "union_all": null,
+        "intersect": 0.9787234042553191,
+        "except": 0.9787234042553191
+      },
+      "token": {
+        "t_in": 1612.357833655706,
+        "t_out": 63.02804642166344,
+        "t_mean": 1801.4419729206963,
+        "t_median": 1711.0,
+        "t_mean_by_difficulty": {
+          "easy": 1514.5524193548388,
+          "medium": 1754.8834080717488,
+          "hard": 1850.1954022988505,
+          "extra": 2304.0361445783133
+        }
+      },
+      "qvt": {
+        "status": "ok",
+        "qvt": 0.8625,
+        "queries_included": 360,
+        "queries_total": 470
+      }
+    }
+  },
+  "tep": {}
+}

@@ -1,0 +1,35 @@
+Section,Metric,Easy,Medium,Hard,Extra hard,All,Pipeline
+Count,count,248.0,446.0,174.0,166.0,1034.0,DAIL-SQL
+Exact match,exact match,0.859,0.735,0.569,0.452,0.691,DAIL-SQL
+Partial match accuracy,select,0.971,0.924,0.963,0.914,0.94,DAIL-SQL
+Partial match accuracy,select(no AGG),0.979,0.933,0.963,0.927,0.949,DAIL-SQL
+Partial match accuracy,where,0.917,0.909,0.624,0.506,0.78,DAIL-SQL
+Partial match accuracy,where(no OP),0.917,0.914,0.693,0.646,0.821,DAIL-SQL
+Partial match accuracy,group(no Having),0.905,0.816,0.833,0.851,0.836,DAIL-SQL
+Partial match accuracy,group,0.905,0.752,0.81,0.784,0.782,DAIL-SQL
+Partial match accuracy,order,0.826,0.841,0.92,0.85,0.86,DAIL-SQL
+Partial match accuracy,and/or,1.0,0.975,0.988,0.954,0.98,DAIL-SQL
+Partial match accuracy,IUEN,0.0,0.0,0.611,0.833,0.656,DAIL-SQL
+Partial match accuracy,keywords,0.941,0.933,0.794,0.788,0.881,DAIL-SQL
+Partial match recall,select,0.94,0.872,0.891,0.831,0.885,DAIL-SQL
+Partial match recall,select(no AGG),0.948,0.881,0.891,0.843,0.893,DAIL-SQL
+Partial match recall,where,0.926,0.874,0.67,0.426,0.757,DAIL-SQL
+Partial match recall,where(no OP),0.926,0.879,0.745,0.543,0.797,DAIL-SQL
+Partial match recall,group(no Having),0.95,0.767,0.897,0.797,0.808,DAIL-SQL
+Partial match recall,group,0.95,0.707,0.872,0.734,0.756,DAIL-SQL
+Partial match recall,order,0.864,0.92,0.836,0.861,0.874,DAIL-SQL
+Partial match recall,and/or,0.996,0.993,0.988,0.912,0.98,DAIL-SQL
+Partial match recall,IUEN,0.0,0.0,0.262,0.294,0.276,DAIL-SQL
+Partial match recall,keywords,0.96,0.886,0.73,0.717,0.835,DAIL-SQL
+Partial match F1,select,0.955,0.897,0.925,0.871,0.912,DAIL-SQL
+Partial match F1,select(no AGG),0.963,0.907,0.925,0.883,0.92,DAIL-SQL
+Partial match F1,where,0.922,0.891,0.646,0.462,0.769,DAIL-SQL
+Partial match F1,where(no OP),0.922,0.896,0.718,0.59,0.809,DAIL-SQL
+Partial match F1,group(no Having),0.927,0.791,0.864,0.824,0.822,DAIL-SQL
+Partial match F1,group,0.927,0.729,0.84,0.758,0.769,DAIL-SQL
+Partial match F1,order,0.844,0.879,0.876,0.855,0.867,DAIL-SQL
+Partial match F1,and/or,0.998,0.984,0.988,0.933,0.98,DAIL-SQL
+Partial match F1,IUEN,1.0,1.0,0.367,0.435,0.389,DAIL-SQL
+Partial match F1,keywords,0.95,0.909,0.76,0.751,0.857,DAIL-SQL
+Count,count,248.0,446.0,174.0,166.0,1034.0,DAIL-SQL
+Execution accuracy,execution,0.859,0.744,0.661,0.578,0.731,DAIL-SQL
