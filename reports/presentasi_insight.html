@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Presentasi Hasil Eksperimen GraphRAG Text-to-SQL</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{
+--bg:#e9e7e1;--surface:#ffffff;--surface-2:#f3f2ee;--ink:#17181c;--ink-2:#3a3d46;--muted:#646a78;
+--line:#e2e0d8;--line-2:#d1cfc6;--accent:#3651c9;--accent-soft:#e7ebfb;
+--dail:#b26a00;--dail-soft:#fbefdc;--one:#2563c9;--one-soft:#e3ecfb;--two:#0b8a66;--two-soft:#dcf3ea;
+--p-schema:#d6409f;--p-prompt:#7048e8;--p-out:#2f9fb8;
+--bad:#b42318;--bad-soft:#fdecea;--good:#0b7a50;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);overflow:hidden}
+body{font-family:Inter,"Segoe UI",system-ui,-apple-system,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
+.mono{font-family:"JetBrains Mono",Consolas,monospace}
+#stage{position:absolute;left:50%;top:50%;width:1280px;height:720px;transform-origin:0 0}
+.slide{position:absolute;inset:0;background:var(--surface);border-radius:6px;box-shadow:0 10px 40px rgba(20,20,30,.12);
+  padding:46px 64px 58px;display:none;flex-direction:column;overflow:hidden}
+.slide.active{display:flex}
+.eyebrow{font:700 13px/1 Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin-bottom:10px}
+h1{font-size:54px;line-height:1.08;margin:0 0 18px;letter-spacing:-.02em}
+h2{font-size:33px;line-height:1.15;margin:0 0 18px;letter-spacing:-.015em}
+h3{font-size:19px;margin:0 0 10px}
+p,li{font-size:19px;line-height:1.5;color:var(--ink-2)}
+p{margin:0 0 12px}
+ul{margin:0;padding-left:22px}
+li{margin:0 0 8px}
+b,strong{color:var(--ink)}
+.small{font-size:15px;color:var(--muted)}
+.row{display:flex;gap:28px;flex:1;min-height:0}
+.col{flex:1;min-width:0;display:flex;flex-direction:column}
+.col.w4{flex:1.4}
+.msg{margin-top:auto;background:var(--accent-soft);border-left:5px solid var(--accent);border-radius:8px;padding:14px 20px;
+  font-size:19px;line-height:1.45;color:var(--ink)}
+.msg b{color:var(--accent)}
+.card{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:18px 20px}
+.foot{position:absolute;left:64px;right:64px;bottom:20px;display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}
+.pill{display:inline-block;font:600 13px/1 Inter,sans-serif;padding:6px 10px;border-radius:99px;background:var(--surface-2);border:1px solid var(--line);color:var(--ink-2);margin-right:6px}
+.pill.opt{background:#fff6e0;border-color:#f0d9a0;color:#7a5200}
+/* method colors */
+.c-dail{color:var(--dail)}.c-one{color:var(--one)}.c-two{color:var(--two)}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:14px;color:var(--ink-2);margin:0 0 6px}
+.legend .dash{display:inline-block;width:22px;border-top:2.5px dashed var(--muted);margin-right:6px;vertical-align:4px}
+.legend .solid{display:inline-block;width:22px;border-top:2.5px solid var(--muted);margin-right:6px;vertical-align:4px}
+.chart-title{font-size:15px;font-weight:600;color:var(--ink);margin:0 0 4px}
+svg text{font-family:Inter,"Segoe UI",sans-serif}
+/* tables */
+table.t{border-collapse:collapse;width:100%;font-size:16px}
+table.t th{font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:600;text-align:left;padding:7px 10px;border-bottom:2px solid var(--line-2)}
+table.t td{padding:7px 10px;border-bottom:1px solid var(--line);color:var(--ink-2)}
+table.t td.n,table.t th.n{text-align:right;font-variant-numeric:tabular-nums}
+table.t tr.hl td{background:#f4f6fe}
+table.t td.neg{color:var(--bad);font-weight:600}
+table.t td.pos{color:var(--good);font-weight:600}
+table.t td.strong{color:var(--ink);font-weight:700}
+table.t tr.sep td{border-top:2px solid var(--line-2)}
+table.t td.c-dail,table.t td.c-one,table.t td.c-two{white-space:nowrap}
+table.cm{font-size:15px}
+table.cm th,table.cm td{padding:6px 8px}
+table.cm th.grp{text-align:center;color:var(--ink);font-size:13px;border-bottom:1px solid var(--line-2)}
+table.cm .gap{width:18px;border:none;padding:0}
+table.t th.c-dail{color:var(--dail)}table.t th.c-one{color:var(--one)}table.t th.c-two{color:var(--two)}
+.bign{font-size:46px;font-weight:800;letter-spacing:-.02em;line-height:1}
+.stat{display:flex;flex-direction:column;gap:6px}
+.stat .lab{font-size:15px;color:var(--muted)}
+/* summary cards */
+.grid5{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.kcard{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.kcard .k{font:700 12px/1 Inter;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin-bottom:8px}
+.kcard p{font-size:17px;margin:0;line-height:1.42}
+/* method cards */
+.mcard{border-radius:12px;padding:18px 20px;border:1.5px solid;flex:1}
+.mcard h3{font-size:21px}
+.mcard li{font-size:16px;margin-bottom:6px}
+.mcard.dail{border-color:var(--dail);background:var(--dail-soft)}
+.mcard.one{border-color:var(--one);background:var(--one-soft)}
+.mcard.two{border-color:var(--two);background:var(--two-soft)}
+/* title slide */
+.title-slide{justify-content:center;padding:80px 96px}
+.title-slide .sub{font-size:24px;color:var(--ink-2);max-width:900px;margin-bottom:34px}
+.meta{display:flex;gap:10px;flex-wrap:wrap}
+.keys{position:absolute;left:96px;bottom:40px;font-size:14px;color:var(--muted)}
+kbd{font:600 12px/1 "JetBrains Mono",monospace;border:1px solid var(--line-2);border-bottom-width:2px;border-radius:5px;padding:3px 6px;background:var(--surface-2);color:var(--ink-2)}
+/* tooltip */
+#tip{position:fixed;pointer-events:none;background:#17181c;color:#fff;font-size:13px;padding:7px 10px;border-radius:7px;opacity:0;transition:opacity .1s;z-index:50;white-space:nowrap}
+/* notes + controls */
+#notes{position:fixed;left:0;right:0;bottom:0;background:rgba(23,24,28,.94);color:#eee;font-size:16px;line-height:1.5;padding:14px 24px 16px;display:none;z-index:40;max-height:34vh;overflow:auto}
+#notes b{color:#fff}
+body.show-notes #notes{display:block}
+#ctrl{position:fixed;right:14px;top:10px;display:flex;gap:6px;z-index:45;opacity:.35;transition:opacity .2s}
+#ctrl:hover{opacity:1}
+#ctrl button{font:600 13px Inter,sans-serif;border:1px solid var(--line-2);background:var(--surface);color:var(--ink-2);border-radius:7px;padding:6px 10px;cursor:pointer}
+#ctrl button[aria-pressed="true"]{background:var(--accent);color:#fff;border-color:var(--accent)}
+#progress{position:fixed;left:0;top:0;height:4px;background:var(--accent);z-index:45;transition:width .2s}
+aside.notes{display:none}
+@media print{
+  html,body{overflow:visible;background:#fff}
+  #stage{position:static;transform:none!important;width:auto;height:auto}
+  .slide{display:flex!important;position:relative;width:1280px;height:720px;page-break-after:always;box-shadow:none;border-radius:0}
+  #ctrl,#progress,#notes,#tip{display:none!important}
+}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<div id="stage">
+
+<!-- 1 -->
+<section class="slide title-slide" data-sec="Pembuka">
+  <div class="eyebrow">Hasil eksperimen skripsi</div>
+  <h1>Graph-Based RAG untuk Text-to-SQL</h1>
+  <div class="sub">Seberapa banyak token yang bisa dihemat GraphRAG, dan berapa akurasi yang dikorbankan, dibandingkan dengan DAIL-SQL (state of the art)?</div>
+  <div class="meta">
+    <span class="pill">Spider dev, 1034 pertanyaan</span>
+    <span class="pill">Qwen2.5-Coder 3B / 7B / 14B (4-bit)</span>
+    <span class="pill">2 x Tesla T4</span>
+  </div>
+  <div class="keys"><kbd>←</kbd> <kbd>→</kbd> pindah slide &nbsp;·&nbsp; <kbd>N</kbd> catatan &nbsp;·&nbsp; <kbd>S</kbd> versi singkat &nbsp;·&nbsp; <kbd>F</kbd> layar penuh</div>
+  <aside class="notes">Buka dengan pertanyaan inti penelitian: trade-off token vs akurasi. Semua angka di presentasi ini dari notebook <b>insight_and_analysis.ipynb</b> (run GraphRAG 2026-12-07, run DAIL-SQL 2026-11-26).</aside>
+</section>
+
+<!-- 3 -->
+<section class="slide" data-sec="Metode">
+  <div class="eyebrow">Metode</div>
+  <h2>Tiga metode yang dibandingkan</h2>
+  <div class="row" style="flex:0 0 auto;gap:18px">
+    <div class="mcard dail"><h3 class="c-dail">DAIL-SQL <span class="small">(baseline)</span></h3><ul>
+      <li>Schema: <b>seluruh database</b></li>
+      <li>Contoh few-shot: <b>9</b> (konfigurasi asli)</li>
+      <li>Panggilan LLM: <b>2</b> (SQL awal, lalu SQL final)</li></ul></div>
+    <div class="mcard one"><h3 class="c-one">GraphRAG 1-Stage</h3><ul>
+      <li>Pilih <b>tabel</b> yang mirip dengan pertanyaan (BGE-M3, threshold 0.65)</li>
+      <li>Kirim <b>semua kolom</b> dari tabel terpilih + tabel penghubung lewat foreign key</li></ul></div>
+    <div class="mcard two"><h3 class="c-two">GraphRAG 2-Stage</h3><ul>
+      <li>Pilih tabel, lalu pilih <b>kolom</b> (threshold 0.65) + value linking</li>
+      <li><b>Graph traversal</b> menambahkan kolom penghubung untuk JOIN</li>
+      <li>Kirim <b>hanya kolom terpilih</b></li></ul></div>
+  </div>
+  <div style="margin-top:22px">
+    <div class="chart-title">Token blok schema (CREATE TABLE) dalam satu prompt, rata-rata per pertanyaan <span class="small" style="font-weight:400">· sama di k=0 dan k=9, karena jumlah contoh few-shot tidak mengubah schema</span></div>
+    <div id="ch-schema"></div>
+  </div>
+  <div class="msg">Ketiganya memakai LLM, format evaluasi, dan 1034 pertanyaan yang sama. Yang berbeda hanya <b>isi prompt</b>: berapa banyak schema dan contoh yang dikirim.</div>
+  <aside class="notes">Angka token schema: DAIL-SQL 316.7, 1-Stage 133.1, 2-Stage 90.3 token per prompt (notebook bagian 4.3; GraphRAG dari sheet Token Reduction baris "Schema tokens (DDL only)", DAIL-SQL rata-rata kolom "Schema tokens" di sheet Per Query). Hanya blok schema, tanpa instruksi, pertanyaan, atau contoh. DAIL-SQL k=9 punya dua prompt, jadi schema-nya terkirim dua kali (633.4). Perhatikan: schema lengkap database Spider ternyata kecil, rata-rata hanya 316.7 token. Ini penting untuk membaca hasil D2.</aside>
+</section>
+
+<!-- 4 -->
+<section class="slide" data-sec="Setup">
+  <div class="eyebrow">Setup eksperimen</div>
+  <h2>Cara membaca hasil: tiga pasangan perbandingan</h2>
+  <div class="row">
+    <div class="col" style="flex:.8">
+      <h3>Yang diukur</h3>
+      <ul style="font-size:17px">
+        <li><b>EX</b>: hasil eksekusi SQL sama dengan gold (metrik utama)</li>
+        <li><b>ESM / CM</b>: struktur SQL, keseluruhan dan per klausa</li>
+        <li><b>T</b> = T<sub>in</sub> + 3 × T<sub>out</sub> (token consumption)</li>
+        <li><b>TEP</b>: perubahan EX relatif per perubahan token relatif</li>
+        <li><b>QVT</b>: konsistensi saat pertanyaan diparafrase</li>
+        <li><b>SLA</b>: ketepatan kolom yang dikirim ke prompt</li>
+      </ul>
+    </div>
+    <div class="col w4">
+      <table class="t">
+        <tr><th>GraphRAG vs DAIL-SQL</th><th>Sudut pandang</th><th>Pertanyaannya</th></tr>
+        <tr class="hl"><td class="strong">k=0 vs k=9</td><td>Konfigurasi terbaik</td><td>Berapa token dihemat, berapa EX dikorbankan?</td></tr>
+        <tr><td class="strong">k=0 vs k=0</td><td>Efek schema</td><td>Pengaruh pemangkasan schema saja, tanpa contoh</td></tr>
+        <tr><td class="strong">k=9 vs k=9</td><td>Efek contoh few-shot</td><td>Dengan 9 contoh di kedua sisi, selisihnya mengecil atau membesar?</td></tr>
+      </table>
+      <p class="small" style="margin-top:14px">k = jumlah contoh few-shot. k=0 adalah konfigurasi terbaik GraphRAG (hasil D1), k=9 konfigurasi asli DAIL-SQL. D3–D6 hanya memakai k=0 vs k=0 dan k=9 vs k=9, karena di k=0 vs k=9 schema dan jumlah contoh berbeda sekaligus.</p>
+    </div>
+  </div>
+  <div class="msg">Angka di slide berikutnya dari model <b>7B</b>, kecuali disebut lain. Signifikansi diuji dengan <b>McNemar</b> (per pertanyaan, p &lt; 0.05).</div>
+  <aside class="notes">Jelaskan kenapa ada tiga pasangan: kalau hanya membandingkan konfigurasi terbaik, kita tidak tahu apakah selisih datang dari schema atau dari contoh few-shot. k=0 vs k=0 mengisolasi schema, k=9 vs k=9 mengisolasi efek contoh.</aside>
+</section>
+
+<!-- 5 -->
+<section class="slide" data-sec="Ringkasan">
+  <div class="eyebrow">Ringkasan temuan</div>
+  <h2>Lima hal yang perlu diingat</h2>
+  <div class="grid5">
+    <div class="kcard"><div class="k">1 · Trade-off</div><p>Pada konfigurasi terbaik, GraphRAG memakai <b>77–79% lebih sedikit token</b>, dengan EX <b>5.61–6.77 pp lebih rendah</b> dan signifikan.</p></div>
+    <div class="kcard"><div class="k">2 · Asal penghematan</div><p>Penghematan terbesar datang dari <b>tidak adanya contoh few-shot dan tahap kedua DAIL-SQL</b>, bukan dari pemangkasan schema.</p></div>
+    <div class="kcard"><div class="k">3 · Titik lemah</div><p>Kelemahan utama ada di <b>kolom yang tidak terkirim</b> (recall). Kalau kolomnya lengkap, EX GraphRAG k=0 hampir setara DAIL-SQL.</p></div>
+    <div class="kcard"><div class="k">4 · Contoh few-shot</div><p>Contoh few-shot <b>lebih membantu DAIL-SQL</b> daripada GraphRAG, jadi selisih EX membesar di k=9.</p></div>
+    <div class="kcard"><div class="k">5 · Waktu respon</div><p>GraphRAG k=0 sekitar <b>2× lebih cepat</b> dari DAIL-SQL k=9. Retrieval GraphRAG kurang dari 0.1 detik.</p></div>
+    <div class="kcard" style="background:var(--accent-soft);border-color:#c9d2f5"><div class="k">Alur presentasi</div><p>D1 pilih k → D2 token dan EX → D3–D4 struktur SQL → D5 konsistensi → D6 sumber kegagalan → D7 latensi → kesimpulan</p></div>
+  </div>
+  <aside class="notes">Slide ini jawaban singkat. Kalau waktu sangat sempit, slide ini + kesimpulan sudah cukup. Detail tiap poin ada di slide berikutnya.</aside>
+</section>
+
+<!-- 6 -->
+<section class="slide" data-sec="D1 · Ablation few-shot">
+  <div class="eyebrow">D1 · Memilih jumlah contoh (k)</div>
+  <h2>Contoh few-shot hampir tidak menaikkan EX GraphRAG</h2>
+  <div class="legend"><span><i class="sw" style="background:var(--one)"></i>1-Stage</span><span><i class="sw" style="background:var(--two)"></i>2-Stage</span><span><i class="solid"></i>skeleton (dipakai)</span><span><i class="dash"></i>question</span></div>
+  <div class="row" style="flex:0 0 auto">
+    <div class="col"><div class="chart-title">EX (%) per k</div><div id="ch-d1-ex"></div></div>
+    <div class="col"><div class="chart-title">ESM (%) per k</div><div id="ch-d1-esm"></div></div>
+    <div class="col"><div class="chart-title">Token consumption T per k (skeleton)</div><div id="ch-d1-t"></div></div>
+  </div>
+  <div class="msg"><b>k=0 dipilih.</b> Dengan skeleton, EX k=5 paling tinggi tetapi hanya sekitar 2–3 pertanyaan di atas k=0. ESM naik sekitar 1.5 pp di k=3 dan k=5. Kenaikan ini tidak sebanding dengan token yang naik dari 377.9 ke 628.9 (2-Stage).</div>
+  <div class="foot"><span>Sampel 51% dev (527 pertanyaan, stratified per difficulty), model 7B. 1 pertanyaan ≈ 0.19 pp.</span><span class="num"></span></div>
+  <aside class="notes">Skeleton = pertanyaan yang kata khusus domainnya disamarkan sebelum mencari contoh. ESM skeleton: 1-Stage 65.65 di k=0 menjadi 67.17 di k=3 dan k=5, 2-Stage 64.33 menjadi 65.84 di k=5. Artinya contoh lebih berpengaruh pada struktur SQL daripada pada hasil eksekusinya. Dengan question (pertanyaan asli), EX justru turun terus sampai k=5. Dengan skeleton, EX datar. Karena EX hampir sama, k=0 dipilih atas dasar token. GraphRAG k=9 tetap dijalankan untuk pasangan k=9 vs k=9.</aside>
+</section>
+
+<!-- 7 -->
+<section class="slide" data-sec="D2 · Token dan EX">
+  <div class="eyebrow">D2 · Efisiensi token dan performa (RM-1)</div>
+  <h2>Token turun hampir 80%, EX turun 5–7 pp</h2>
+  <div class="legend"><span><i class="sw" style="background:var(--dail)"></i>DAIL-SQL k=9</span><span><i class="sw" style="background:var(--one)"></i>1-Stage k=0</span><span><i class="sw" style="background:var(--two)"></i>2-Stage k=0</span></div>
+  <div class="row" style="flex:0 0 auto">
+    <div class="col"><div class="chart-title">Token consumption T per pertanyaan</div><div id="ch-d2-t"></div></div>
+    <div class="col"><div class="chart-title">EX (%)</div><div id="ch-d2-ex"></div></div>
+  </div>
+  <div class="msg"><b>Konfigurasi terbaik:</b> GraphRAG hanya butuh seperlima sampai seperempat token DAIL-SQL. DAIL-SQL membayar sekitar 1.400 token tambahan per pertanyaan untuk EX yang lebih tinggi 5–7 pp.
+    <br><span style="font-size:16px;color:var(--ink-2)">Tanpa contoh di kedua sisi (k=0 vs k=0): token hanya hemat 5–15%, tetapi EX sudah lebih rendah 3.09–4.26 pp.</span></div>
+  <aside class="notes">T: DAIL-SQL k=9 1795.99, 1-Stage 416.31, 2-Stage 373.69. EX: 75.63, 70.02, 68.86. Pada k=0 vs k=0, DAIL-SQL k=0 memakai 438.32 token dengan EX 73.11, jadi GraphRAG hanya sedikit lebih hemat.</aside>
+</section>
+
+<!-- 8 -->
+<section class="slide" data-sec="D2 · TEP dan signifikansi">
+  <div class="eyebrow">D2 · TEP dan uji McNemar</div>
+  <h2>Semua pasangan adalah trade-off, dan selisihnya nyata</h2>
+  <table class="t">
+    <tr><th>Pasangan</th><th>Metode</th><th class="n">Hemat token</th><th class="n">ΔEX (pp)</th><th class="n">TEP</th><th class="n">Hanya DAIL benar</th><th class="n">Hanya GraphRAG benar</th><th class="n">p McNemar</th></tr>
+    <tr class="hl"><td class="strong">k=0 vs k=9</td><td class="c-one">1-Stage</td><td class="n">76.82%</td><td class="n neg">−5.61</td><td class="n strong">0.10</td><td class="n">119</td><td class="n">61</td><td class="n">&lt; 0.0001</td></tr>
+    <tr class="hl"><td></td><td class="c-two">2-Stage</td><td class="n">79.19%</td><td class="n neg">−6.77</td><td class="n strong">0.11</td><td class="n">139</td><td class="n">69</td><td class="n">&lt; 0.0001</td></tr>
+    <tr class="sep"><td class="strong">k=0 vs k=0</td><td class="c-one">1-Stage</td><td class="n">5.02%</td><td class="n neg">−3.09</td><td class="n">0.84</td><td class="n">101</td><td class="n">69</td><td class="n">0.017</td></tr>
+    <tr><td></td><td class="c-two">2-Stage</td><td class="n">14.74%</td><td class="n neg">−4.26</td><td class="n">0.39</td><td class="n">118</td><td class="n">74</td><td class="n">0.002</td></tr>
+    <tr class="sep"><td class="strong">k=9 vs k=9</td><td class="c-one">1-Stage</td><td class="n">51.39%</td><td class="n neg">−4.35</td><td class="n">0.11</td><td class="n">110</td><td class="n">65</td><td class="n">0.0008</td></tr>
+    <tr><td></td><td class="c-two">2-Stage</td><td class="n">53.81%</td><td class="n neg">−6.87</td><td class="n">0.17</td><td class="n">132</td><td class="n">61</td><td class="n">&lt; 0.0001</td></tr>
+  </table>
+  <p class="small" style="margin-top:12px">TEP = (ΔEX / EX<sub>DAIL</sub>) / (ΔT / T<sub>DAIL</sub>). TEP &gt; 0.05 = trade-off (token turun, EX ikut turun). Makin kecil, makin sedikit EX yang hilang per token yang dihemat. TEP k=0 vs k=0 besar karena penghematan tokennya (pembagi) kecil.</p>
+  <div class="msg"><b>k=0 vs k=9 adalah trade-off paling ringan:</b> setiap 1% token yang dihemat dibayar dengan penurunan EX relatif sekitar 0.1%. Tetapi penurunan EX di semua pasangan <b>signifikan</b>, jadi bukan kebetulan.</div>
+  <aside class="notes">McNemar hanya memakai pertanyaan yang hasilnya berbeda. Pada konfigurasi terbaik, pertanyaan yang hanya benar di DAIL-SQL sekitar dua kali lipat yang hanya benar di GraphRAG. Tetapi GraphRAG tetap menjawab benar 61–74 pertanyaan yang salah di DAIL-SQL.</aside>
+</section>
+
+<!-- 9 -->
+<section class="slide" data-sec="D2 · Asal penghematan">
+  <div class="eyebrow">D2 · Dari mana penghematan token?</div>
+  <h2>Penghematan terbesar bukan dari pemangkasan schema</h2>
+  <div class="legend"><span><i class="sw" style="background:var(--p-schema)"></i>Schema</span><span><i class="sw" style="background:var(--p-prompt)"></i>Prompt selain schema (instruksi, pertanyaan, contoh)</span><span><i class="sw" style="background:var(--p-out)"></i>Output (3 × T<sub>out</sub>)</span></div>
+  <div id="ch-d2-parts"></div>
+  <div class="msg" style="font-size:17px">
+    <b>k=0 vs k=9:</b> prompt selain schema turun sekitar 792 token (979.5 ke 187.6), sedangkan pemangkasan schema hanya menghemat sekitar 184 (1-Stage) dan 226 token (2-Stage) per prompt.<br>
+    <b>k=0 vs k=0:</b> schema Spider kecil (316.7 token), dan penghematan schema 1-Stage hampir habis oleh template instruksi GraphRAG yang lebih panjang (187.6 dibanding 30.6).<br>
+    <b>k=9 vs k=9:</b> dengan jumlah contoh yang sama, penghematan GraphRAG paling banyak dari schema (sekitar 500–543 token, termasuk tahap kedua DAIL).</div>
+  <aside class="notes">DAIL-SQL k=9 punya dua tahap, jadi schema-nya masuk dua kali (633.4). 2-Stage vs 1-Stage hanya berbeda di schema: pemangkasan kolom menghemat sekitar 43 token per pertanyaan.</aside>
+</section>
+
+<!-- 10 -->
+<section class="slide" data-sec="D2 · Per tingkat kesulitan">
+  <div class="eyebrow">D2 · Di soal apa EX dikorbankan?</div>
+  <h2>Soal Easy hampir tidak terpengaruh, soal Medium ke atas tertinggal</h2>
+  <div class="legend"><span><i class="sw" style="background:var(--one)"></i>1-Stage k=0</span><span><i class="sw" style="background:var(--two)"></i>2-Stage k=0</span><span><i class="sw" style="background:#e6c48f;outline:1.5px solid var(--dail)"></i>DAIL-SQL k=0</span><span><i class="sw" style="background:var(--dail)"></i>DAIL-SQL k=9</span></div>
+  <div id="ch-d2-diff"></div>
+  <div class="msg" style="font-size:17px"><b>Easy:</b> GraphRAG k=0 hampir setara DAIL-SQL k=9 (−0.40 dan −1.21 pp). <b>Hard:</b> hampir semua ketertinggalan sudah ada tanpa contoh (8.04 dari 8.62 pp). <b>Medium:</b> dari dua arah: GraphRAG sudah lebih rendah di k=0 (2.92 dan 5.38 pp), lalu DAIL-SQL masih naik 4.04 pp berkat contoh.</div>
+  <aside class="notes">Jumlah pertanyaan: Easy 248, Medium 446, Hard 174, Extra hard 166. Extra hard: sebagian besar ketertinggalan juga sudah ada tanpa contoh (5.42 dari 6.63 pp untuk 1-Stage, 4.82 dari 6.03 pp untuk 2-Stage).</aside>
+</section>
+
+<!-- 11 -->
+<section class="slide" data-sec="D3 · Struktur SQL">
+  <div class="eyebrow">D3 · Akurasi struktur SQL (RM-2)</div>
+  <h2>Yang bertambah di GraphRAG adalah SQL yang salah total</h2>
+  <div class="row" style="flex:0 0 auto">
+    <div class="col" style="flex:.85">
+      <div class="chart-title">ESM (%) dan selisih terhadap DAIL-SQL</div>
+      <table class="t">
+        <tr><th>k</th><th>Metode</th><th class="n">ESM</th><th class="n">ΔESM</th></tr>
+        <tr><td>0</td><td class="c-dail">DAIL-SQL</td><td class="n">69.15</td><td class="n"></td></tr>
+        <tr><td></td><td class="c-one">1-Stage</td><td class="n">64.70</td><td class="n neg">−4.45</td></tr>
+        <tr><td></td><td class="c-two">2-Stage</td><td class="n">64.70</td><td class="n neg">−4.45</td></tr>
+        <tr class="sep"><td>9</td><td class="c-dail">DAIL-SQL</td><td class="n">72.73</td><td class="n"></td></tr>
+        <tr><td></td><td class="c-one">1-Stage</td><td class="n">68.28</td><td class="n neg">−4.45</td></tr>
+        <tr><td></td><td class="c-two">2-Stage</td><td class="n">64.80</td><td class="n neg">−7.93</td></tr>
+      </table>
+      <p class="small" style="margin-top:8px">Semua selisih ESM signifikan (McNemar).</p>
+    </div>
+    <div class="col w4">
+      <div class="chart-title">Jenis hasil per pertanyaan (jumlah pertanyaan)</div>
+      <table class="t">
+        <tr><th>k</th><th>Metode</th><th class="n">Benar total</th><th class="n">Benar, struktur lain</th><th class="n">Salah nilai literal</th><th class="n">Salah total</th></tr>
+        <tr><td>0</td><td class="c-dail">DAIL-SQL</td><td class="n">679</td><td class="n">77</td><td class="n">36</td><td class="n strong">242</td></tr>
+        <tr><td></td><td class="c-one">1-Stage</td><td class="n">634</td><td class="n">90</td><td class="n">35</td><td class="n neg">275</td></tr>
+        <tr><td></td><td class="c-two">2-Stage</td><td class="n">631</td><td class="n">81</td><td class="n">38</td><td class="n neg">284</td></tr>
+        <tr class="sep"><td>9</td><td class="c-dail">DAIL-SQL</td><td class="n">724</td><td class="n">58</td><td class="n">28</td><td class="n strong">224</td></tr>
+        <tr><td></td><td class="c-one">1-Stage</td><td class="n">666</td><td class="n">71</td><td class="n">40</td><td class="n neg">257</td></tr>
+        <tr><td></td><td class="c-two">2-Stage</td><td class="n">632</td><td class="n">79</td><td class="n">38</td><td class="n neg">285</td></tr>
+      </table>
+      <p class="small" style="margin-top:8px">Benar total = EX 1 & ESM 1 · Struktur lain = EX 1 & ESM 0 · Nilai literal = EX 0 & ESM 1 · Salah total = EX 0 & ESM 0</p>
+    </div>
+  </div>
+  <div class="msg"><b>EX GraphRAG turun karena SQL-nya salah secara keseluruhan, bukan karena salah menulis nilai</b> (salah nilai literal 28–40 di ketiga metode). Contoh few-shot mengurangi salah total di DAIL-SQL dan 1-Stage (−18), tetapi tidak di 2-Stage (284 ke 285).</div>
+  <aside class="notes">Selisih ESM 4.45 pp yang sama di tiga baris bukan salah hitung: di ketiganya ESM GraphRAG sama-sama tertinggal 46 pertanyaan. Kategori Tabel 3.11 proposal: semua baris masuk "EX turun, ESM turun", yang ditelusuri di D6.</aside>
+</section>
+
+<!-- 12 -->
+<section class="slide" data-sec="D4 · Komponen SQL" data-opt>
+  <div class="eyebrow">D4 · Komponen SQL (RM-2)</div>
+  <h2>FROM paling sulit untuk semua metode, SELECT paling tertinggal</h2>
+  <table class="t cm">
+    <tr><th></th><th class="n grp" colspan="5">k=0 vs k=0 (tanpa contoh)</th><th class="gap"></th><th class="n grp" colspan="5">k=9 vs k=9 (9 contoh)</th></tr>
+    <tr><th>Klausa</th><th class="n c-dail">DAIL-SQL</th><th class="n c-one">1-Stage</th><th class="n c-two">2-Stage</th><th class="n">Δ 1-Stage</th><th class="n">Δ 2-Stage</th><th class="gap"></th><th class="n c-dail">DAIL-SQL</th><th class="n c-one">1-Stage</th><th class="n c-two">2-Stage</th><th class="n">Δ 1-Stage</th><th class="n">Δ 2-Stage</th></tr>
+    <tr class="hl"><td class="strong">SELECT</td><td class="n">88.49</td><td class="n">84.04</td><td class="n">82.69</td><td class="n neg">−4.45</td><td class="n neg">−5.80</td><td class="gap"></td><td class="n">88.78</td><td class="n">84.53</td><td class="n">83.17</td><td class="n neg">−4.25</td><td class="n neg">−5.61</td></tr>
+    <tr><td class="strong">FROM</td><td class="n strong">84.24</td><td class="n strong">80.17</td><td class="n strong">80.46</td><td class="n neg">−4.07</td><td class="n neg">−3.78</td><td class="gap"></td><td class="n strong">85.78</td><td class="n strong">82.59</td><td class="n strong">82.30</td><td class="n neg">−3.19</td><td class="n neg">−3.48</td></tr>
+    <tr><td class="strong">WHERE</td><td class="n">85.69</td><td class="n">83.75</td><td class="n">85.40</td><td class="n">−1.94</td><td class="n">−0.29</td><td class="gap"></td><td class="n">87.62</td><td class="n">85.59</td><td class="n">83.56</td><td class="n">−2.03</td><td class="n neg">−4.06</td></tr>
+    <tr><td class="strong">GROUP BY</td><td class="n">93.81</td><td class="n">90.62</td><td class="n">90.04</td><td class="n neg">−3.19</td><td class="n neg">−3.77</td><td class="gap"></td><td class="n">93.71</td><td class="n">92.36</td><td class="n">91.88</td><td class="n">−1.35</td><td class="n">−1.83</td></tr>
+    <tr><td class="strong">ORDER BY</td><td class="n">95.45</td><td class="n">93.71</td><td class="n">94.49</td><td class="n">−1.74</td><td class="n">−0.96</td><td class="gap"></td><td class="n">95.36</td><td class="n">95.94</td><td class="n">95.26</td><td class="n pos">+0.58</td><td class="n">−0.10</td></tr>
+    <tr><td class="strong">Keywords</td><td class="n">85.40</td><td class="n">81.53</td><td class="n">81.62</td><td class="n neg">−3.87</td><td class="n neg">−3.78</td><td class="gap"></td><td class="n">87.62</td><td class="n">85.49</td><td class="n">82.88</td><td class="n">−2.13</td><td class="n neg">−4.74</td></tr>
+  </table>
+  <p class="small" style="margin-top:10px">CM = % pertanyaan yang isi klausanya sama dengan gold (evaluator resmi Spider), model 7B. <b>Δ = CM GraphRAG dikurangi CM DAIL-SQL di blok yang sama</b> (pp), contoh: Δ 1-Stage SELECT k=0 = 84.04 − 88.49 = −4.45. Merah = tertinggal lebih dari 3 pp. Tebal = CM terendah tiap metode. JOIN dinilai di FROM. Sumber: notebook D4.1.</p>
+  <div class="msg" style="font-size:17px"><b>FROM adalah kesulitan umum</b>: CM terendah di ketiga metode, termasuk DAIL-SQL yang mendapat seluruh schema. <b>SELECT</b> paling tertinggal dari DAIL-SQL, dan contoh few-shot tidak memperbaikinya (berubah kurang dari 0.5 pp dari k=0 ke k=9). Dengan contoh, 2-Stage makin tertinggal di WHERE dan Keywords. Pola proposal "CM WHERE paling rendah" tidak terlihat.</div>
+  <aside class="notes">Fokus ke 6 klausa yang sering dipakai di SQL gold dev Spider (HAVING, INTERSECT, EXCEPT, UNION hanya 1–8%). Pola proposal kedua, "kehilangan informasi hubungan antar tabel", dibaca dari FROM: terlihat, tetapi bukan selisih terbesar.</aside>
+</section>
+
+<!-- 13 -->
+<section class="slide" data-sec="D5 · Konsistensi" data-opt>
+  <div class="eyebrow">D5 · Robustness terhadap parafrase (RM-2)</div>
+  <h2>1-Stage sekonsisten DAIL-SQL, 2-Stage lebih sensitif</h2>
+  <div class="row" style="flex:0 0 auto">
+    <div class="col w4">
+      <table class="t">
+        <tr><th>Pasangan</th><th>Metode</th><th class="n">QVT DAIL-SQL</th><th class="n">QVT GraphRAG</th><th class="n">ΔQVT</th><th>Kategori</th></tr>
+        <tr><td class="strong">k=0 vs k=0</td><td class="c-one">1-Stage</td><td class="n">92.88</td><td class="n">91.32</td><td class="n">−1.56</td><td>Stabil</td></tr>
+        <tr><td></td><td class="c-two">2-Stage</td><td class="n">92.88</td><td class="n">90.03</td><td class="n neg">−2.85</td><td>Kurang konsisten</td></tr>
+        <tr class="sep"><td class="strong">k=9 vs k=9</td><td class="c-one">1-Stage</td><td class="n">91.07</td><td class="n">88.71</td><td class="n neg">−2.36</td><td>Kurang konsisten</td></tr>
+        <tr><td></td><td class="c-two">2-Stage</td><td class="n">91.07</td><td class="n">88.08</td><td class="n neg">−2.99</td><td>Kurang konsisten</td></tr>
+      </table>
+    </div>
+    <div class="col" style="flex:.8">
+      <div class="card"><p style="font-size:16px;margin:0"><b>QVT</b>: pertanyaan dengan SQL gold identik tetapi kalimat berbeda dikelompokkan (470 grup). Skor grup = proporsi yang EX-nya benar. Grup yang semuanya salah tidak dihitung.</p>
+      <p style="font-size:16px;margin:10px 0 0"><b>Batas proposal:</b> ΔQVT &lt; −2 pp = kurang konsisten, −2 sampai +2 pp = stabil.</p></div>
+    </div>
+  </div>
+  <div class="msg" style="margin-top:22px"><b>Tanpa contoh, 1-Stage sekonsisten DAIL-SQL, sedangkan 2-Stage lebih sensitif terhadap parafrase.</b> Karena keduanya hanya berbeda di pemangkasan kolom, tambahan sensitivitas 2-Stage (1.29 pp) sejalan dengan pemangkasan kolom. Di k=9, keduanya sedikit di atas batas 2 pp.</div>
+  <aside class="notes">Jumlah grup yang dihitung (k=0): DAIL-SQL 372, 1-Stage 363, 2-Stage 361 dari 470. Di k=9 kumpulan grupnya berbeda (392, 381, 369), jadi penurunan QVT dari k=0 ke k=9 tidak dibaca sebagai efek contoh few-shot.</aside>
+</section>
+
+<!-- 14 -->
+<section class="slide" data-sec="D6 · Schema linking">
+  <div class="eyebrow">D6 · Bottleneck: retrieval atau generation?</div>
+  <h2>Yang menentukan adalah recall, bukan precision</h2>
+  <div class="row" style="flex:0 0 auto">
+    <div class="col w4">
+      <div class="chart-title">Schema linking level kolom (992 pertanyaan yang punya kolom gold)</div>
+      <table class="t">
+        <tr><th>Metode</th><th class="n">Precision</th><th class="n">Recall</th><th class="n">F1</th><th class="n">EX k=0</th></tr>
+        <tr><td class="c-dail strong">DAIL-SQL</td><td class="n">15.51</td><td class="n strong">100.00</td><td class="n">25.27</td><td class="n strong">73.11</td></tr>
+        <tr><td class="c-one strong">1-Stage</td><td class="n">21.39</td><td class="n neg">94.78</td><td class="n">32.84</td><td class="n">70.02</td></tr>
+        <tr><td class="c-two strong">2-Stage</td><td class="n">36.88</td><td class="n neg">94.96</td><td class="n">49.91</td><td class="n">68.86</td></tr>
+      </table>
+      <p class="small" style="margin-top:8px">Retrieval berjalan sebelum LLM, jadi SLA sama untuk semua model dan k. Batas proposal: F1 ≥ 80% dan EX ≥ 65%.</p>
+    </div>
+    <div class="col" style="flex:.8;gap:12px">
+      <div class="card stat"><span class="lab">F1 semua metode</span><span class="bign">&lt; 80%</span><span class="lab">tetapi EX semua metode di atas 65%</span></div>
+      <div class="card stat"><span class="lab">DAIL-SQL</span><span style="font-size:20px;font-weight:700">F1 terendah, EX tertinggi</span></div>
+    </div>
+  </div>
+  <div class="msg"><b>F1 rendah bukan tanda retrieval gagal.</b> Mengirim kolom yang tidak dibutuhkan (precision rendah) tidak menghalangi LLM menjawab benar. Yang membedakan GraphRAG dari DAIL-SQL adalah <b>recall</b>: kolom yang dibutuhkan tetapi tidak terkirim.</div>
+  <aside class="notes">2-Stage jauh lebih presisi dari 1-Stage (36.88 dibanding 21.39), tetapi recall-nya hampir sama. Karena 1-Stage selalu mengirim semua kolom tabel terpilih, kolom yang hilang di 1-Stage berasal dari tabel yang tidak terpilih. Di level tabel, recall 1-Stage 94.94% dan 2-Stage 97.52%.</aside>
+</section>
+
+<!-- 15 -->
+<section class="slide" data-sec="D6 · Kolom hilang">
+  <div class="eyebrow">D6 · Kolom hilang</div>
+  <h2>Kalau kolomnya hilang, jawabannya hampir pasti salah</h2>
+  <div class="row" style="flex:0 0 auto">
+    <div class="col" style="flex:.62">
+      <div class="chart-title">EX (%) k=0, dipisah berdasarkan kolom yang terkirim</div>
+      <table class="t">
+        <tr><th>Metode</th><th class="n">Pertanyaan kolom hilang</th><th class="n">EX kolom lengkap</th><th class="n">EX kolom hilang</th></tr>
+        <tr><td class="c-one strong">1-Stage</td><td class="n">70 dari 992</td><td class="n">73.43</td><td class="n neg">8.57</td></tr>
+        <tr><td class="c-two strong">2-Stage</td><td class="n">99 dari 992</td><td class="n">73.01</td><td class="n neg">19.19</td></tr>
+      </table>
+      <p class="small" style="margin-top:10px">Kolom hilang = minimal satu kolom yang dibutuhkan SQL gold tidak ada di prompt. Pada pertanyaan yang sama, DAIL-SQL k=0 masih benar 52.86% dan 52.53%.</p>
+    </div>
+    <div class="col">
+      <div class="chart-title">Jumlah jawaban benar, GraphRAG vs DAIL-SQL (7B, 992 pertanyaan)</div>
+      <table class="t cm">
+        <tr><th></th><th></th><th class="grp" colspan="2">Kolom hilang di GraphRAG</th><th class="gap"></th><th class="grp" colspan="2">Kolom lengkap di GraphRAG</th><th class="gap"></th><th class="grp" colspan="2">Total selisih</th></tr>
+        <tr><th>k</th><th>Metode</th><th class="n">Benar</th><th class="n">Selisih</th><th class="gap"></th><th class="n">Benar</th><th class="n">Selisih</th><th class="gap"></th><th class="n">Jawaban</th><th class="n" style="white-space:nowrap">EX (pp)</th></tr>
+        <tr><td>0</td><td class="c-one strong">1-Stage</td><td class="n">6 vs 37</td><td class="n neg">−31</td><td class="gap"></td><td class="n">677 vs 680</td><td class="n">−3</td><td class="gap"></td><td class="n strong">−34</td><td class="n strong">−3.43</td></tr>
+        <tr><td></td><td class="c-two strong">2-Stage</td><td class="n">19 vs 52</td><td class="n neg">−33</td><td class="gap"></td><td class="n">652 vs 665</td><td class="n">−13</td><td class="gap"></td><td class="n strong">−46</td><td class="n strong">−4.64</td></tr>
+        <tr class="sep"><td>9</td><td class="c-one strong">1-Stage</td><td class="n">6 vs 37</td><td class="n neg">−31</td><td class="gap"></td><td class="n">689 vs 704</td><td class="n neg">−15</td><td class="gap"></td><td class="n strong">−46</td><td class="n strong">−4.64</td></tr>
+        <tr><td></td><td class="c-two strong">2-Stage</td><td class="n">16 vs 59</td><td class="n neg">−43</td><td class="gap"></td><td class="n">654 vs 682</td><td class="n neg">−28</td><td class="gap"></td><td class="n strong">−71</td><td class="n strong">−7.16</td></tr>
+      </table>
+      <p class="small" style="margin-top:8px">Pertanyaan dikelompokkan menurut prompt GraphRAG: 70 pertanyaan (1-Stage) dan 99 (2-Stage) kolomnya hilang di GraphRAG, sisanya lengkap. DAIL-SQL selalu mengirim schema penuh, jadi tidak pernah kehilangan kolom; angkanya adalah jawaban DAIL-SQL pada pertanyaan yang sama. Benar = jawaban benar GraphRAG vs DAIL-SQL. Total EX (pp) = total selisih jawaban ÷ 992 × 100. Sumber: notebook D6.3.</p>
+    </div>
+  </div>
+  <div class="msg" style="font-size:17px"><b>k=0 vs k=0:</b> sebagian besar selisih berasal dari kolom hilang. Kalau semua kolom terkirim, EX GraphRAG hampir setara DAIL-SQL (73.43 dibanding 73.75). <b>k=9 vs k=9:</b> tambahan ketertinggalan sebagian besar muncul di pertanyaan yang kolomnya sudah lengkap, yaitu di tahap pembuatan SQL.</div>
+  <aside class="notes">Dilihat dari semua jawaban salah: hanya sekitar 21% (1-Stage) dan 25–26% (2-Stage) yang kolomnya hilang. Sisanya salah walaupun kolom lengkap, dan sekitar 65–71% di antaranya juga salah di DAIL-SQL. Jadi sebagian besar kesalahan ada di generation, tetapi yang membuat GraphRAG kalah dari DAIL-SQL di k=0 adalah kolom hilang.<br><br>Jumlah jawaban benar dihitung balik dari EX per kelompok di tabel D6.3 (mis. 8.57% dari 70 = 6). Notebook menampilkan sumbangan dalam pp: kolom hilang −3.12/−3.33/−3.12/−4.33, kolom lengkap −0.30/−1.31/−1.51/−2.82. Totalnya di notebook (−3.42, −4.64, −4.63, −7.15) adalah jumlah dua angka yang sudah dibulatkan, jadi bisa beda 0.01 dari total di slide (−34 ÷ 992 = −3.43).</aside>
+</section>
+
+<!-- 16 -->
+<section class="slide" data-sec="D6 · Ukuran model" data-opt>
+  <div class="eyebrow">D6 · Efek ukuran model (k=0)</div>
+  <h2>Model lebih besar terutama memperbaiki pembuatan SQL</h2>
+  <table class="t cm">
+    <tr><th></th><th class="n grp" colspan="5">EX (%) dan selisih terhadap DAIL-SQL</th><th class="gap"></th><th class="n grp" colspan="2">1-Stage: jumlah jawaban salah</th><th class="gap"></th><th class="n grp" colspan="2">2-Stage: jumlah jawaban salah</th></tr>
+    <tr><th>Model</th><th class="n c-dail">DAIL-SQL</th><th class="n c-one">1-Stage</th><th class="n">Selisih</th><th class="n c-two">2-Stage</th><th class="n">Selisih</th><th class="gap"></th><th class="n">Kolom lengkap</th><th class="n">Kolom hilang</th><th class="gap"></th><th class="n">Kolom lengkap</th><th class="n">Kolom hilang</th></tr>
+    <tr><td class="strong">3B</td><td class="n">59.17</td><td class="n">57.86</td><td class="n">−1.31</td><td class="n">58.17</td><td class="n">−1.01</td><td class="gap"></td><td class="n">353</td><td class="n">65</td><td class="gap"></td><td class="n">324</td><td class="n">91</td></tr>
+    <tr><td class="strong">7B</td><td class="n">72.28</td><td class="n">68.85</td><td class="n neg">−3.43</td><td class="n">67.64</td><td class="n neg">−4.64</td><td class="gap"></td><td class="n">245</td><td class="n">64</td><td class="gap"></td><td class="n">241</td><td class="n">80</td></tr>
+    <tr><td class="strong">14B</td><td class="n">78.73</td><td class="n">73.89</td><td class="n neg">−4.84</td><td class="n">73.19</td><td class="n neg">−5.54</td><td class="gap"></td><td class="n">199</td><td class="n">60</td><td class="gap"></td><td class="n">192</td><td class="n">74</td></tr>
+  </table>
+  <p class="small" style="margin-top:10px">k=0, 992 pertanyaan yang punya kolom gold (karena itu EX sedikit berbeda dari EX 1034 pertanyaan di slide D2). Selisih = EX GraphRAG dikurangi EX DAIL-SQL (pp). Sumber: notebook D6.4.</p>
+  <div class="msg"><b>Salah dengan kolom lengkap turun jauh</b> seiring ukuran model (1-Stage 353 ke 199), sedangkan <b>salah karena kolom hilang turun jauh lebih sedikit</b> (1-Stage 65 ke 60, 2-Stage 91 ke 74). DAIL-SQL, yang selalu mengirim seluruh schema, naik paling banyak (59.17 ke 78.73), jadi selisihnya melebar di model besar.</div>
+  <aside class="notes">Porsi kesalahan karena kolom hilang naik seiring ukuran model: 1-Stage 15.55% ke 23.17%, 2-Stage 21.93% ke 27.82%. Pada 2-Stage, EX di pertanyaan kolom hilang naik (8.08, 19.19, 25.25), tetapi tetap jauh di bawah kolom lengkap.</aside>
+</section>
+
+<!-- 17 -->
+<section class="slide" data-sec="D7 · Latensi">
+  <div class="eyebrow">D7 · Waktu respon</div>
+  <h2>GraphRAG k=0 sekitar 2× lebih cepat dari DAIL-SQL k=9</h2>
+  <div class="row" style="flex:0 0 auto">
+    <div class="col">
+      <div class="chart-title">Rata-rata detik per pertanyaan (end-to-end)</div>
+      <div class="legend"><span><i class="sw" style="background:var(--dail)"></i>DAIL-SQL k=9</span><span><i class="sw" style="background:var(--one)"></i>1-Stage k=0</span><span><i class="sw" style="background:var(--two)"></i>2-Stage k=0</span></div>
+      <div id="ch-d7"></div>
+    </div>
+    <div class="col">
+      <div class="chart-title">Rincian per tahap, model 7B (detik)</div>
+      <table class="t">
+        <tr><th>Metode</th><th class="n">Retrieval</th><th class="n">Few-shot</th><th class="n">LLM</th><th class="n">Panggilan LLM</th><th class="n">Total</th></tr>
+        <tr><td class="c-dail strong">DAIL-SQL k=9</td><td class="n">0.011</td><td class="n">0.329</td><td class="n">7.136</td><td class="n strong">2</td><td class="n strong">7.486</td></tr>
+        <tr><td class="c-one strong">1-Stage k=0</td><td class="n">0.042</td><td class="n">0</td><td class="n">3.532</td><td class="n">1</td><td class="n strong">3.576</td></tr>
+        <tr><td class="c-two strong">2-Stage k=0</td><td class="n">0.087</td><td class="n">0</td><td class="n">3.495</td><td class="n">1</td><td class="n strong">3.583</td></tr>
+      </table>
+      <p class="small" style="margin-top:10px">LLM generation memakan 95.3–99.8% waktu end-to-end di semua metode. Semua run memakai GPU yang sama (2 x Tesla T4). Pertanyaan pertama tiap run (pemanasan) dibuang.</p>
+    </div>
+  </div>
+  <div class="msg"><b>Retrieval GraphRAG menambah kurang dari 0.1 detik per pertanyaan.</b> Waktu respon ditentukan oleh panggilan LLM, dan DAIL-SQL k=9 memanggil LLM dua kali. Hipotesis "GraphRAG lebih lambat" tidak terbukti untuk konfigurasi yang akan dipakai.</div>
+  <aside class="notes">Median 7B: GraphRAG 2.97 dan 3.04 detik dibanding DAIL-SQL 6.51. P95: 6.96 dan 6.97 dibanding 14.21. Pada k yang sama (k=0), GraphRAG sedikit lebih lama dari DAIL-SQL (3.58 dibanding 3.48 detik di 7B).</aside>
+</section>
+
+<!-- 18 -->
+<section class="slide" data-sec="Kesimpulan">
+  <div class="eyebrow">Kesimpulan</div>
+  <h2>Token hemat besar, tetapi EX turun secara nyata</h2>
+  <div class="row">
+    <div class="col" style="gap:14px">
+      <div class="card"><h3>RM-1 · Efisiensi</h3><p style="font-size:17px;margin:0">Token berhasil ditekan <b>77–79%</b> pada konfigurasi terbaik, tetapi EX turun <b>5.61–6.77 pp</b> dan signifikan. Ini trade-off paling ringan (TEP 0.10–0.11). Tanpa contoh di kedua sisi, penghematan hanya 5–15% sementara EX sudah turun.</p></div>
+      <div class="card"><h3>RM-2 · Kualitas SQL</h3><p style="font-size:17px;margin:0">Struktur SQL ikut turun (ESM −4.45 pp, lebih banyak salah total). FROM sulit untuk semua metode, SELECT paling tertinggal. 2-Stage lebih sensitif terhadap parafrase. Sumber selisih: <b>kolom hilang</b> di k=0, <b>pembuatan SQL</b> di k=9.</p></div>
+    </div>
+    <div class="col" style="gap:14px">
+      <div class="card"><h3>Praktis</h3><p style="font-size:17px;margin:0">GraphRAG k=0 sekitar 2× lebih cepat dari DAIL-SQL k=9. Retrieval berbasis graf murah (kurang dari 0.1 detik).</p></div>
+      <div class="card" style="background:#fff6e0;border-color:#f0d9a0"><h3>Diskusi</h3><p style="font-size:17px;margin:0">Schema Spider kecil: rata-rata hanya 316.7 token di prompt DAIL-SQL, jadi manfaat pemangkasan schema terbatas di sini. Pada database produksi dengan schema jauh lebih besar, potensi penghematannya bisa lebih besar, tetapi risiko kolom hilang juga bisa naik. <i>Belum diuji di penelitian ini.</i></p></div>
+    </div>
+  </div>
+  <div class="msg"><b>Tuas perbaikan yang terlihat dari data: recall retrieval.</b> Di pertanyaan yang kolomnya hilang, EX GraphRAG hanya 8.57–19.19%, sedangkan dengan kolom lengkap EX-nya hampir setara DAIL-SQL.</div>
+  <aside class="notes">Tutup dengan pesan trade-off: GraphRAG cocok saat budget token atau waktu respon jadi prioritas, dengan konsekuensi EX turun sekitar 5–7 pp di Spider. Poin diskusi Spider vs produksi disebut sebagai batasan, bukan hasil.</aside>
+</section>
+
+<!-- 19 -->
+<section class="slide title-slide" data-sec="Penutup">
+  <div class="eyebrow">Terima kasih</div>
+  <h1>Diskusi dan masukan</h1>
+  <div class="sub">Detail lengkap tiap dimensi: <span class="mono" style="font-size:20px">reports/hasil_eksperimen.html</span> dan notebook <span class="mono" style="font-size:20px">insight_and_analysis.ipynb</span></div>
+  <div class="meta"><span class="pill">D1 pilih k</span><span class="pill">D2 token &amp; EX</span><span class="pill">D3 struktur</span><span class="pill">D4 komponen</span><span class="pill">D5 konsistensi</span><span class="pill">D6 bottleneck</span><span class="pill">D7 latensi</span></div>
+  <aside class="notes">Lampiran (slide berikutnya) berisi analisis tambahan C1, dipakai kalau ada pertanyaan soal efek few-shot per difficulty.</aside>
+</section>
+
+<!-- 20 -->
+<section class="slide" data-sec="Lampiran" data-opt>
+  <div class="eyebrow">Lampiran · Analisis tambahan</div>
+  <h2>Efek contoh few-shot per tingkat kesulitan</h2>
+  <div class="row" style="flex:0 0 auto">
+    <div class="col w4">
+      <div class="chart-title">C1 · Perubahan EX dari k=0 ke k=9 (pp), model 7B</div>
+      <table class="t">
+        <tr><th>Difficulty</th><th class="n">DAIL-SQL</th><th class="n">1-Stage</th><th class="n">2-Stage</th></tr>
+        <tr><td>Easy</td><td class="n">+2.01</td><td class="n neg">−3.23</td><td class="n neg">−3.63</td></tr>
+        <tr><td>Medium</td><td class="n">+4.04</td><td class="n pos">+2.02</td><td class="n pos">+1.12</td></tr>
+        <tr><td>Hard</td><td class="n">+0.58</td><td class="n">+5.17</td><td class="n">+4.02</td></tr>
+        <tr><td>Extra hard</td><td class="n">+1.21</td><td class="n">+1.81</td><td class="n">−2.41</td></tr>
+      </table>
+    </div>
+    <div class="col">
+      <ul style="font-size:17px">
+        <li><b>C1:</b> di ketiga model, contoh few-shot konsisten membantu GraphRAG di soal Medium, tetapi tidak di soal Easy. Hard dan Extra hard tidak punya pola konsisten.</li>
+      </ul>
+    </div>
+  </div>
+  <aside class="notes">Slide cadangan, tampilkan hanya kalau ditanya.</aside>
+</section>
+
+</div>
+
+<div id="ctrl">
+  <button id="b-prev" type="button" aria-label="Slide sebelumnya">←</button>
+  <button id="b-next" type="button" aria-label="Slide berikutnya">→</button>
+  <button id="b-notes" type="button" aria-pressed="false">Catatan (N)</button>
+  <button id="b-short" type="button" aria-pressed="false">Versi singkat (S)</button>
+  <button id="b-full" type="button">Layar penuh (F)</button>
+</div>
+<div id="notes"></div>
+<div id="tip"></div>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const NS="http://www.w3.org/2000/svg";
+function el(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;}
+function txt(parent,x,y,s,o={}){const t=el("text",{x,y,"text-anchor":o.anchor||"middle",fill:o.fill||css("--ink-2"),"font-size":o.size||13,"font-weight":o.weight||500},parent);t.textContent=s;return t;}
+const f2=v=>v.toFixed(2), f1=v=>v.toFixed(1), f0=v=>Math.round(v).toLocaleString("id-ID");
+// bar with rounded data end (top for vertical, right for horizontal)
+function vbarPath(x,y,w,h,r){r=Math.min(r,w/2,h);return `M${x},${y+h}V${y+r}Q${x},${y} ${x+r},${y}H${x+w-r}Q${x+w},${y} ${x+w},${y+r}V${y+h}Z`;}
+function hbarPath(x,y,w,h,r){r=Math.min(r,h/2,w);return `M${x},${y}H${x+w-r}Q${x+w},${y} ${x+w},${y+r}V${y+h-r}Q${x+w},${y+h} ${x+w-r},${y+h}H${x}Z`;}
+
+/* tooltip */
+const tip=$("#tip");
+document.addEventListener("mousemove",e=>{const t=e.target.closest&&e.target.closest("[data-tip]");
+  if(t){tip.innerHTML=t.getAttribute("data-tip");tip.style.opacity=1;tip.style.left=(e.clientX+14)+"px";tip.style.top=(e.clientY+14)+"px";}else tip.style.opacity=0;});
+
+/* grouped vertical bars */
+function vbars(box,{cats,series,yMax,ticks,fmt,w=560,h=270,labelFmt}){
+  const L=46,R=8,T=24,B=34,svg=el("svg",{viewBox:`0 0 ${w} ${h}`,width:"100%"},$(box));
+  const y=v=>T+(1-v/yMax)*(h-T-B);
+  ticks.forEach(v=>{el("line",{x1:L,x2:w-R,y1:y(v),y2:y(v),stroke:css("--line"),"stroke-width":1},svg);txt(svg,L-8,y(v)+4,fmt(v),{anchor:"end",size:12,fill:css("--muted")});});
+  const gw=(w-L-R)/cats.length,n=series.length,bw=Math.min(64,(gw*0.78)/n);
+  cats.forEach((c,ci)=>{
+    const gx=L+ci*gw+gw/2;txt(svg,gx,h-10,c,{size:14,weight:600,fill:css("--ink")});
+    series.forEach((s,si)=>{
+      const v=s.vals[ci],x=gx+(si-n/2)*bw+1,bh=y(0)-y(v);
+      const p=el("path",{d:vbarPath(x,y(v),bw-2,bh,4),fill:s.colors?s.colors[ci]:(s.fill||s.color),stroke:s.stroke||"none","stroke-width":s.stroke?1.5:0},svg);
+      p.setAttribute("data-tip",`${c} · ${s.name}: <b>${(labelFmt||fmt)(v)}</b>`);
+      if(!s.nolabel)txt(svg,x+(bw-2)/2,y(v)-6,(labelFmt||fmt)(v),{size:n>3?11:13,weight:600,fill:css("--ink-2")});
+    });
+  });
+  el("line",{x1:L,x2:w-R,y1:y(0),y2:y(0),stroke:css("--line-2"),"stroke-width":1.5},svg);
+}
+
+/* horizontal stacked bars */
+function hstack(box,{rows,parts,w=1150,rowH=34,gap=14,labelW=170,max,fmt=f1,totalFmt,axisNote,inner=true}){
+  const R=70,T=6,h=T+rows.length*(rowH+gap)+(axisNote?18:0),svg=el("svg",{viewBox:`0 0 ${w} ${h}`,width:"100%"},$(box));
+  const sx=v=>v/max*(w-labelW-R);
+  rows.forEach((r,ri)=>{
+    const y=T+ri*(rowH+gap);
+    if(r.sep)el("line",{x1:0,x2:w,y1:y-gap/2,y2:y-gap/2,stroke:css("--line"),"stroke-dasharray":"4 4"},svg);
+    txt(svg,labelW-14,y+rowH/2+5,r.label,{anchor:"end",size:15,weight:600,fill:r.color||css("--ink")});
+    let x=labelW;
+    r.vals.forEach((v,pi)=>{
+      if(v<=0)return;const wd=sx(v),last=pi===r.vals.length-1||r.vals.slice(pi+1).every(u=>u<=0);
+      const p=el("path",{d:last?hbarPath(x,y,Math.max(wd-2,1),rowH,4):`M${x},${y}h${Math.max(wd-2,1)}v${rowH}h-${Math.max(wd-2,1)}Z`,fill:parts[pi].color},svg);
+      p.setAttribute("data-tip",`${r.label} · ${parts[pi].name}: <b>${fmt(v)}</b>`);
+      if(inner&&wd>46)txt(svg,x+wd/2-1,y+rowH/2+5,fmt(v),{size:13,weight:600,fill:"#fff"});
+      x+=wd;
+    });
+    const tot=r.vals.reduce((a,b)=>a+b,0);
+    txt(svg,x+8,y+rowH/2+5,(totalFmt||fmt)(r.total??tot),{anchor:"start",size:15,weight:700,fill:css("--ink")});
+  });
+  if(axisNote)txt(svg,labelW,h-2,axisNote,{anchor:"start",size:12,fill:css("--muted")});
+}
+
+/* line chart */
+function lines(box,{xs,series,yMin,yMax,ticks,fmt,w=560,h=250,xLabel}){
+  const L=50,R=16,T=16,B=40,svg=el("svg",{viewBox:`0 0 ${w} ${h}`,width:"100%"},$(box));
+  const x=i=>L+i/(xs.length-1)*(w-L-R),y=v=>T+(1-(v-yMin)/(yMax-yMin))*(h-T-B);
+  ticks.forEach(v=>{el("line",{x1:L,x2:w-R,y1:y(v),y2:y(v),stroke:css("--line")},svg);txt(svg,L-8,y(v)+4,fmt(v),{anchor:"end",size:12,fill:css("--muted")});});
+  xs.forEach((k,i)=>txt(svg,x(i),h-20,String(k),{size:13,weight:600,fill:css("--ink")}));
+  txt(svg,(L+w-R)/2,h-3,xLabel,{size:12,fill:css("--muted")});
+  series.forEach(s=>{
+    el("polyline",{points:s.vals.map((v,i)=>`${x(i)},${y(v)}`).join(" "),fill:"none",stroke:s.color,"stroke-width":2.5,"stroke-dasharray":s.dash?"6 5":"none","stroke-linejoin":"round"},svg);
+    s.vals.forEach((v,i)=>{const c=el("circle",{cx:x(i),cy:y(v),r:s.dash?4:5,fill:s.dash?"#fff":s.color,stroke:s.color,"stroke-width":2},svg);c.setAttribute("data-tip",`k=${xs[i]} · ${s.name}: <b>${fmt(v)}</b>`);});
+    if(s.endLabel)txt(svg,x(xs.length-1)-6,y(s.vals[s.vals.length-1])+(s.below?22:-10),fmt(s.vals[s.vals.length-1]),{anchor:"end",size:13,weight:700,fill:s.color});
+  });
+}
+
+/* ---------- data (notebook insight_and_analysis.ipynb) ---------- */
+function drawCharts(){
+  const D=css("--dail"),O=css("--one"),W=css("--two"),PS=css("--p-schema"),PP=css("--p-prompt"),PO=css("--p-out");
+  // slide 3: schema tokens
+  hstack("#ch-schema",{rows:[{label:"DAIL-SQL",color:D,vals:[316.7]},{label:"1-Stage",color:O,vals:[133.1]},{label:"2-Stage",color:W,vals:[90.3]}],
+    parts:[{name:"Token schema",color:PS}],max:330,rowH:26,gap:8,w:1150,labelW:120,inner:false,totalFmt:v=>f1(v)+" token"});
+  $$("#ch-schema path").forEach((p,i)=>p.setAttribute("fill",[D,O,W][i]));
+  // D1
+  lines("#ch-d1-esm",{xs:[0,1,3,5],yMin:62,yMax:68,ticks:[62,64,66,68],fmt:f2,xLabel:"k (jumlah contoh)",w:380,h:270,series:[
+    {name:"1-Stage skeleton",color:O,vals:[65.65,65.65,67.17,67.17],endLabel:1},
+    {name:"2-Stage skeleton",color:W,vals:[64.33,63.19,65.46,65.84],endLabel:1,below:1},
+    {name:"1-Stage question",color:O,dash:1,vals:[65.65,65.84,64.71,63.76]},
+    {name:"2-Stage question",color:W,dash:1,vals:[64.33,63.57,63.00,62.81]}]});
+  lines("#ch-d1-ex",{xs:[0,1,3,5],yMin:64,yMax:72,ticks:[64,66,68,70,72],fmt:f2,xLabel:"k (jumlah contoh)",w:380,h:270,series:[
+    {name:"1-Stage skeleton",color:O,vals:[69.64,68.50,69.26,70.21],endLabel:1},
+    {name:"2-Stage skeleton",color:W,vals:[68.31,66.79,68.31,68.69],endLabel:1},
+    {name:"1-Stage question",color:O,dash:1,vals:[69.64,68.50,67.74,66.60]},
+    {name:"2-Stage question",color:W,dash:1,vals:[68.31,67.74,67.17,65.28]}]});
+  lines("#ch-d1-t",{xs:[0,1,3,5],yMin:300,yMax:700,ticks:[300,400,500,600,700],fmt:f1,xLabel:"k (jumlah contoh)",w:380,h:270,series:[
+    {name:"1-Stage",color:O,vals:[417.9,468.8,570.0,671.5],endLabel:1},
+    {name:"2-Stage",color:W,vals:[377.9,426.9,528.3,628.9],endLabel:1,below:1}]});
+  // D2 best config
+  vbars("#ch-d2-t",{cats:["Token consumption T"],series:[{name:"DAIL-SQL k=9",color:D,vals:[1795.99]},{name:"1-Stage k=0",color:O,vals:[416.31]},{name:"2-Stage k=0",color:W,vals:[373.69]}],
+    yMax:2000,ticks:[0,500,1000,1500,2000],fmt:f0,labelFmt:f2,h:260});
+  vbars("#ch-d2-ex",{cats:["EX (%)"],series:[{name:"DAIL-SQL k=9",color:D,vals:[75.63]},{name:"1-Stage k=0",color:O,vals:[70.02]},{name:"2-Stage k=0",color:W,vals:[68.86]}],
+    yMax:100,ticks:[0,25,50,75,100],fmt:f0,labelFmt:f2,h:260});
+  // D2.4 token parts
+  hstack("#ch-d2-parts",{parts:[{name:"Schema",color:PS},{name:"Prompt selain schema",color:PP},{name:"Output (3 × T_out)",color:PO}],max:2080,rowH:30,gap:10,
+    rows:[{label:"DAIL-SQL k=9",color:D,vals:[633.4,979.5,183.1],total:1796.0},{label:"1-Stage k=0",color:O,vals:[133.1,187.6,95.6],total:416.3},{label:"2-Stage k=0",color:W,vals:[90.3,187.6,95.8],total:373.7},
+          {label:"DAIL-SQL k=0",color:D,vals:[316.7,30.6,91.0],total:438.3,sep:1},
+          {label:"1-Stage k=9",color:O,vals:[133.1,649.2,90.7],total:873.0,sep:1},{label:"2-Stage k=9",color:W,vals:[90.3,649.2,90.1],total:829.6}],
+    totalFmt:v=>"T = "+f1(v)});
+  // D2.5 difficulty
+  vbars("#ch-d2-diff",{cats:["Easy (248)","Medium (446)","Hard (174)","Extra hard (166)"],w:1150,h:285,yMax:100,ticks:[0,25,50,75,100],fmt:f0,labelFmt:f2,series:[
+    {name:"1-Stage k=0",color:O,vals:[87.50,71.52,58.05,52.41]},{name:"2-Stage k=0",color:W,vals:[86.69,69.06,58.05,53.01]},
+    {name:"DAIL-SQL k=0",fill:"#e6c48f",stroke:D,vals:[85.89,74.44,66.09,57.83]},{name:"DAIL-SQL k=9",color:D,vals:[87.90,78.48,66.67,59.04]}]});
+  // D7
+  vbars("#ch-d7",{cats:["3B","7B","14B"],h:255,yMax:15,ticks:[0,5,10,15],fmt:f0,labelFmt:f2,series:[
+    {name:"DAIL-SQL k=9",color:D,vals:[8.27,7.49,13.38]},{name:"1-Stage k=0",color:O,vals:[4.30,3.58,5.99]},{name:"2-Stage k=0",color:W,vals:[4.37,3.58,6.00]}]});
+}
+
+/* ---------- deck ---------- */
+const slides=$$(".slide");let cur=0;
+function visible(){return slides.filter(s=>!(document.body.classList.contains("short")&&s.hasAttribute("data-opt")));}
+// skala slide 1280x720 agar pas di layar mana pun, tetap di tengah
+function fit(){const s=Math.min(innerWidth/1300,innerHeight/740);const st=$("#stage");st.style.transformOrigin="center center";st.style.transform=`translate(-50%,-50%) scale(${s})`;}
+function show(i){
+  const vis=visible();i=Math.max(0,Math.min(vis.length-1,i));
+  slides.forEach(s=>s.classList.remove("active"));const s=vis[i];s.classList.add("active");cur=i;
+  $$(".foot .num").forEach(n=>n.textContent="");
+  let f=s.querySelector(".foot");
+  if(!f&&!s.classList.contains("title-slide")){f=document.createElement("div");f.className="foot";f.innerHTML='<span></span><span class="num"></span>';s.appendChild(f);}
+  if(f){if(!f.firstElementChild.textContent)f.firstElementChild.textContent=s.dataset.sec||"";f.querySelector(".num").textContent=`${i+1} / ${vis.length}`;}
+  $("#progress").style.width=((i+1)/vis.length*100)+"%";
+  const n=s.querySelector("aside.notes");$("#notes").innerHTML=`<b>${i+1}. ${s.dataset.sec||""}</b> · `+(n?n.innerHTML:"");
+  history.replaceState(null,"","#"+(slides.indexOf(s)+1));
+}
+function toggleShort(){const cs=visible()[cur];document.body.classList.toggle("short");$("#b-short").setAttribute("aria-pressed",document.body.classList.contains("short"));
+  const vis=visible();let i=vis.indexOf(cs);if(i<0){i=vis.findIndex(s=>slides.indexOf(s)>slides.indexOf(cs));if(i<0)i=vis.length-1;}show(i);}
+function toggleNotes(){document.body.classList.toggle("show-notes");$("#b-notes").setAttribute("aria-pressed",document.body.classList.contains("show-notes"));}
+function full(){if(!document.fullscreenElement)document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();else document.exitFullscreen();}
+document.addEventListener("keydown",e=>{
+  if(["ArrowRight","PageDown"," ","Enter"].includes(e.key)){e.preventDefault();show(cur+1);}
+  else if(["ArrowLeft","PageUp","Backspace"].includes(e.key)){e.preventDefault();show(cur-1);}
+  else if(e.key==="Home")show(0);else if(e.key==="End")show(visible().length-1);
+  else if(e.key==="n"||e.key==="N")toggleNotes();else if(e.key==="s"||e.key==="S")toggleShort();else if(e.key==="f"||e.key==="F")full();
+});
+$("#b-prev").onclick=()=>show(cur-1);$("#b-next").onclick=()=>show(cur+1);$("#b-notes").onclick=toggleNotes;$("#b-short").onclick=toggleShort;$("#b-full").onclick=full;
+addEventListener("resize",fit);
+addEventListener("hashchange",()=>{const i=visible().indexOf(slides[(parseInt(location.hash.slice(1))||1)-1]);if(i>=0&&i!==cur)show(i);});
+drawCharts();fit();
+const start=parseInt(location.hash.slice(1))||1;show(Math.max(0,visible().indexOf(slides[start-1])));
+</script>
+</body>
+</html>

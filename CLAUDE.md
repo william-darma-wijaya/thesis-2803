@@ -24,7 +24,7 @@ Token efficiency GraphRAG 2-Stage berasal dari selektivitas retrieval — bukan 
 
 ```
 thesis-2803/
-├── tests/                   — test_few_shot_selection.py (butuh data/spider_data/), test_token_reduction.py, test_sampling.py, test_trial_tracing.py, test_trial_steps.py, test_metrics_summary.py, dan test_tep_vs_dail.py (sintetis, tanpa data Spider/GPU)
+├── tests/                   — test_few_shot_selection.py (butuh data/spider_data/), test_token_reduction.py, test_sampling.py, test_trial_tracing.py, test_trial_steps.py, test_metrics_summary.py, test_tep_vs_dail.py, dan test_cm_from_f1.py (sintetis, tanpa data Spider/GPU)
 ├── src/
 │   ├── core/
 │   │   ├── config.py       — semua hyperparameter dan path (sumber kebenaran tunggal)
@@ -59,7 +59,7 @@ thesis-2803/
 │   │   ├── build_qvt_variations.py — bangun data/qvt_variations/*.json dari paraphrase alami dev.json + raw_logs (lihat IMPLEMENTATION_DECISIONS.md poin 21)
 │   │   └── run_all_dimensions.py — entry point evaluasi: baca raw_logs, jalankan 6 dimensi analisis
 │   ├── utils/               — timing.py (latensi per tahap, hanya mencatat waktu, poin 37); helper evaluasi: schema_utils.py (load/validasi db_schema), sql_execution.py (eksekusi SQLite aman), prompt_stats.py (kolom & token schema per prompt, sama untuk kedua pipeline, poin 33), sampling.py (sampel stratified per difficulty, satu-satunya sampler dev set, poin 34)
-│   ├── metrics/             — metrik skripsi level query: sla.py, esm_ex_cm.py, token_consumption.py, tep.py, qvt.py, token_reduction.py (reduksi kolom/token GraphRAG vs Baseline berpasangan, poin 33)
+│   ├── metrics/             — metrik skripsi level query: sla.py, esm_ex_cm.py, token_consumption.py, tep.py, qvt.py, token_reduction.py (reduksi kolom/token GraphRAG vs Baseline berpasangan, poin 33), cm_from_f1.py (KODE CUSTOM: F1 Component Matching klausa FROM dengan aturan acc/rec/F1 evaluator resmi Spider, yang tidak punya F1 FROM; dipakai D4 `insight_and_analysis.ipynb`, 2026-12-12)
 │   └── dimensions/          — 6 dimensi analisis (agregasi + interpretasi dari metrics/): dim1_efficiency.py … dim6_ablation.py
 ├── external/
 │   ├── spider_eval/        — official SPIDER evaluation.py + process_sql.py (di-wget manual, dipakai juga oleh src/metrics/)
