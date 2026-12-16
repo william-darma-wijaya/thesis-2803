@@ -43,6 +43,7 @@ from evaluation import (  # noqa: E402
     rebuild_sql_col,
     rebuild_sql_val,
 )
+from nltk import word_tokenize  # noqa: E402
 from process_sql import Schema, get_sql  # noqa: E402
 
 from src.metrics.sla import _schema_dict_for_spider_parser  # noqa: E402
@@ -54,6 +55,9 @@ class FromScorer:
     """Hitung skor FROM per query. Schema dan foreign-key map dibangun sekali dari tables.json."""
 
     def __init__(self, tables_json: str):
+        # Tokenizer parser resmi butuh data nltk (punkt_tab). Kalau tidak ada, error di sini, karena
+        # di _table_units() semua query akan gagal parse tanpa pesan dan F1 FROM jadi 100.
+        word_tokenize("select 1")
         self.db_schema = load_db_schema(tables_json)
         self.kmaps = build_foreign_key_map_from_json(tables_json)
         self._schemas: Dict[str, Schema] = {}

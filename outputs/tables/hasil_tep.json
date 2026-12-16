@@ -29,17 +29,17 @@
       "Few-shot k": 0,
       "DAIL k": 9,
       "Source pipeline": "outputs\\models\\result_graphrag\\k0\\3B\\tables\\metrics_results.json",
-      "Source DAIL": "outputs\\tables\\result_dail\\k9\\hasil_dail_3B_k9.xlsx",
+      "Source DAIL": "outputs\\models\\result_dail\\k9\\hasil_dail_3B\\tables\\dail\\dail_metrics_results.json",
       "Queries": 1034,
-      "EX DAIL-SQL": 0.660541586073501,
+      "EX DAIL-SQL": 0.6576402321083172,
       "EX pipeline": 0.5957446808510638,
-      "ΔEX (pp)": -6.47969052224372,
-      "T DAIL-SQL": 1800.6914893617022,
+      "ΔEX (pp)": -6.189555125725343,
+      "T DAIL-SQL": 1801.4419729206963,
       "T pipeline": 427.47485493230175,
-      "ΔT": -1373.2166344294005,
-      "Relative ΔT": -0.7626051672605892,
-      "TEP": 0.12863357962291366,
-      "Note": "DAIL-SQL: dari Excel, k dari akhiran nama file, model lengkap tidak bisa dicek"
+      "ΔT": -1373.9671179883946,
+      "Relative ΔT": -0.7627040663212524,
+      "TEP": 0.1233999544709141,
+      "Note": ""
     },
     {
       "Model": "3B",
@@ -50,17 +50,17 @@
       "Few-shot k": 0,
       "DAIL k": 9,
       "Source pipeline": "outputs\\models\\result_graphrag\\k0\\3B\\tables\\metrics_results.json",
-      "Source DAIL": "outputs\\tables\\result_dail\\k9\\hasil_dail_3B_k9.xlsx",
+      "Source DAIL": "outputs\\models\\result_dail\\k9\\hasil_dail_3B\\tables\\dail\\dail_metrics_results.json",
       "Queries": 1034,
-      "EX DAIL-SQL": 0.660541586073501,
+      "EX DAIL-SQL": 0.6576402321083172,
       "EX pipeline": 0.597678916827853,
-      "ΔEX (pp)": -6.286266924564798,
-      "T DAIL-SQL": 1800.6914893617022,
+      "ΔEX (pp)": -5.996131528046423,
+      "T DAIL-SQL": 1801.4419729206963,
       "T pipeline": 385.9100580270793,
-      "ΔT": -1414.781431334623,
-      "Relative ΔT": -0.7856878536345645,
-      "TEP": 0.12112746095887615,
-      "Note": "DAIL-SQL: dari Excel, k dari akhiran nama file, model lengkap tidak bisa dicek"
+      "ΔT": -1415.531914893617,
+      "Relative ΔT": -0.7857771364117828,
+      "TEP": 0.11603349902058578,
+      "Note": ""
     },
     {
       "Model": "3B",
@@ -71,7 +71,7 @@
       "Few-shot k": 0,
       "DAIL k": 0,
       "Source pipeline": "outputs\\models\\result_graphrag\\k0\\3B\\tables\\metrics_results.json",
-      "Source DAIL": "outputs\\tables\\result_dail\\k0\\hasil_dail_3B_k0.xlsx",
+      "Source DAIL": "outputs\\models\\result_dail\\k0\\hasil_dail_3B_k0\\tables\\dail\\dail_metrics_results.json",
       "Queries": 1034,
       "EX DAIL-SQL": 0.6063829787234043,
       "EX pipeline": 0.5957446808510638,
@@ -81,7 +81,7 @@
       "ΔT": -20.76112185686651,
       "Relative ΔT": -0.046317392917864075,
       "TEP": 0.37877476567461255,
-      "Note": "DAIL-SQL: dari Excel, k dari akhiran nama file, model lengkap tidak bisa dicek"
+      "Note": ""
     },
     {
       "Model": "3B",
@@ -92,7 +92,7 @@
       "Few-shot k": 0,
       "DAIL k": 0,
       "Source pipeline": "outputs\\models\\result_graphrag\\k0\\3B\\tables\\metrics_results.json",
-      "Source DAIL": "outputs\\tables\\result_dail\\k0\\hasil_dail_3B_k0.xlsx",
+      "Source DAIL": "outputs\\models\\result_dail\\k0\\hasil_dail_3B_k0\\tables\\dail\\dail_metrics_results.json",
       "Queries": 1034,
       "EX DAIL-SQL": 0.6063829787234043,
       "EX pipeline": 0.597678916827853,
@@ -102,7 +102,7 @@
       "ΔT": -62.325918762088975,
       "Relative ΔT": -0.13904711355064772,
       "TEP": 0.10323167895475607,
-      "Note": "DAIL-SQL: dari Excel, k dari akhiran nama file, model lengkap tidak bisa dicek"
+      "Note": ""
     },
     {
       "Model": "3B",
@@ -113,17 +113,17 @@
       "Few-shot k": 9,
       "DAIL k": 9,
       "Source pipeline": "outputs\\models\\result_graphrag\\k9\\3B\\tables\\metrics_results.json",
-      "Source DAIL": "outputs\\tables\\result_dail\\k9\\hasil_dail_3B_k9.xlsx",
+      "Source DAIL": "outputs\\models\\result_dail\\k9\\hasil_dail_3B\\tables\\dail\\dail_metrics_results.json",
       "Queries": 1034,
-      "EX DAIL-SQL": 0.660541586073501,
+      "EX DAIL-SQL": 0.6576402321083172,
       "EX pipeline": 0.597678916827853,
-      "ΔEX (pp)": -6.286266924564798,
-      "T DAIL-SQL": 1800.6914893617022,
+      "ΔEX (pp)": -5.996131528046423,
+      "T DAIL-SQL": 1801.4419729206963,
       "T pipeline": 884.0377176015473,
-      "ΔT": -916.6537717601549,
-      "Relative ΔT": -0.5090565358783833,
-      "TEP": 0.1869505017802585,
-      "Note": "DAIL-SQL: dari Excel, k dari akhiran nama file, model lengkap tidak bisa dicek"
+      "ΔT": -917.404255319149,
+      "Relative ΔT": -0.5092610636976289,
+      "TEP": 0.17903679878100962,
+      "Note": ""
     },
     {
       "Model": "3B",
@@ -134,17 +134,17 @@
       "Few-shot k": 9,
       "DAIL k": 9,
       "Source pipeline": "outputs\\models\\result_graphrag\\k9\\3B\\tables\\metrics_results.json",
-      "Source DAIL": "outputs\\tables\\result_dail\\k9\\hasil_dail_3B_k9.xlsx",
+      "Source DAIL": "outputs\\models\\result_dail\\k9\\hasil_dail_3B\\tables\\dail\\dail_metrics_results.json",
       "Queries": 1034,
-      "EX DAIL-SQL": 0.660541586073501,
+      "EX DAIL-SQL": 0.6576402321083172,
       "EX pipeline": 0.5918762088974855,
-      "ΔEX (pp)": -6.866537717601551,
-      "T DAIL-SQL": 1800.6914893617022,
+      "ΔEX (pp)": -6.576402321083174,
+      "T DAIL-SQL": 1801.4419729206963,
       "T pipeline": 840.8510638297872,
-      "ΔT": -959.840425531915,
-      "Relative ΔT": -0.533039907836824,
-      "TEP": 0.1950194466655876,
-      "Note": "DAIL-SQL: dari Excel, k dari akhiran nama file, model lengkap tidak bisa dicek"
+      "ΔT": -960.5909090909091,
+      "Relative ΔT": -0.5332344441455936,
+      "TEP": 0.1875347721774255,
+      "Note": ""
     },
     {
       "Model": "7B",
@@ -155,7 +155,7 @@
       "Few-shot k": 0,
       "DAIL k": 9,
       "Source pipeline": "outputs\\models\\result_graphrag\\k0\\7B\\tables\\metrics_results.json",
-      "Source DAIL": "outputs\\tables\\result_dail\\k9\\hasil_dail_7B_k9.xlsx",
+      "Source DAIL": "outputs\\models\\result_dail\\k9\\hasil_dail_7B\\tables\\dail\\dail_metrics_results.json",
       "Queries": 1034,
       "EX DAIL-SQL": 0.7562862669245648,
       "EX pipeline": 0.7001934235976789,
@@ -165,7 +165,7 @@
       "ΔT": -1379.6808510638298,
       "Relative ΔT": -0.7681989469364985,
       "TEP": 0.0965489451004093,
-      "Note": "DAIL-SQL: dari Excel, k dari akhiran nama file, model lengkap tidak bisa dicek"
+      "Note": ""
     },
     {
       "Model": "7B",
@@ -176,7 +176,7 @@
       "Few-shot k": 0,
       "DAIL k": 9,
       "Source pipeline": "outputs\\models\\result_graphrag\\k0\\7B\\tables\\metrics_results.json",
-      "Source DAIL": "outputs\\tables\\result_dail\\k9\\hasil_dail_7B_k9.xlsx",
+      "Source DAIL": "outputs\\models\\result_dail\\k9\\hasil_dail_7B\\tables\\dail\\dail_metrics_results.json",
       "Queries": 1034,
       "EX DAIL-SQL": 0.7562862669245648,
       "EX pipeline": 0.688588007736944,
@@ -186,7 +186,7 @@
       "ΔT": -1422.3046421663444,
       "Relative ΔT": -0.7919316467229349,
       "TEP": 0.11303256646779897,
-      "Note": "DAIL-SQL: dari Excel, k dari akhiran nama file, model lengkap tidak bisa dicek"
+      "Note": ""
     },
     {
       "Model": "7B",
@@ -197,7 +197,7 @@
       "Few-shot k": 0,
       "DAIL k": 0,
       "Source pipeline": "outputs\\models\\result_graphrag\\k0\\7B\\tables\\metrics_results.json",
-      "Source DAIL": "outputs\\tables\\result_dail\\k0\\hasil_dail_7B_k0.xlsx",
+      "Source DAIL": "outputs\\models\\result_dail\\k0\\hasil_dail_7B_k0\\tables\\dail\\dail_metrics_results.json",
       "Queries": 1034,
       "EX DAIL-SQL": 0.7311411992263056,
       "EX pipeline": 0.7001934235976789,
@@ -207,7 +207,7 @@
       "ΔT": -22.0058027079304,
       "Relative ΔT": -0.05020497681048147,
       "TEP": 0.843104509097301,
-      "Note": "DAIL-SQL: dari Excel, k dari akhiran nama file, model lengkap tidak bisa dicek"
+      "Note": ""
     },
     {
       "Model": "7B",
@@ -218,7 +218,7 @@
       "Few-shot k": 0,
       "DAIL k": 0,
       "Source pipeline": "outputs\\models\\result_graphrag\\k0\\7B\\tables\\metrics_results.json",
-      "Source DAIL": "outputs\\tables\\result_dail\\k0\\hasil_dail_7B_k0.xlsx",
+      "Source DAIL": "outputs\\models\\result_dail\\k0\\hasil_dail_7B_k0\\tables\\dail\\dail_metrics_results.json",
       "Queries": 1034,
       "EX DAIL-SQL": 0.7311411992263056,
       "EX pipeline": 0.688588007736944,
@@ -228,7 +228,7 @@
       "ΔT": -64.62959381044487,
       "Relative ΔT": -0.14744871166889514,
       "TEP": 0.39472069672437743,
-      "Note": "DAIL-SQL: dari Excel, k dari akhiran nama file, model lengkap tidak bisa dicek"
+      "Note": ""
     },
     {
       "Model": "7B",
@@ -239,7 +239,7 @@
       "Few-shot k": 9,
       "DAIL k": 9,
       "Source pipeline": "outputs\\models\\result_graphrag\\k9\\7B\\tables\\metrics_results.json",
-      "Source DAIL": "outputs\\tables\\result_dail\\k9\\hasil_dail_7B_k9.xlsx",
+      "Source DAIL": "outputs\\models\\result_dail\\k9\\hasil_dail_7B\\tables\\dail\\dail_metrics_results.json",
       "Queries": 1034,
       "EX DAIL-SQL": 0.7562862669245648,
       "EX pipeline": 0.7127659574468085,
@@ -249,7 +249,7 @@
       "ΔT": -922.9787234042553,
       "Relative ΔT": -0.513909635563348,
       "TEP": 0.11197446603655821,
-      "Note": "DAIL-SQL: dari Excel, k dari akhiran nama file, model lengkap tidak bisa dicek"
+      "Note": ""
     },
     {
       "Model": "7B",
@@ -260,7 +260,7 @@
       "Few-shot k": 9,
       "DAIL k": 9,
       "Source pipeline": "outputs\\models\\result_graphrag\\k9\\7B\\tables\\metrics_results.json",
-      "Source DAIL": "outputs\\tables\\result_dail\\k9\\hasil_dail_7B_k9.xlsx",
+      "Source DAIL": "outputs\\models\\result_dail\\k9\\hasil_dail_7B\\tables\\dail\\dail_metrics_results.json",
       "Queries": 1034,
       "EX DAIL-SQL": 0.7562862669245648,
       "EX pipeline": 0.6876208897485493,
@@ -270,7 +270,7 @@
       "ΔT": -966.3597678916828,
       "Relative ΔT": -0.5380639699998601,
       "TEP": 0.16873985982503897,
-      "Note": "DAIL-SQL: dari Excel, k dari akhiran nama file, model lengkap tidak bisa dicek"
+      "Note": ""
     },
     {
       "Model": "14B",
@@ -281,7 +281,7 @@
       "Few-shot k": 0,
       "DAIL k": 9,
       "Source pipeline": "outputs\\models\\result_graphrag\\k0\\14B\\tables\\metrics_results.json",
-      "Source DAIL": "outputs\\tables\\result_dail\\k9\\hasil_dail_14B_k9.xlsx",
+      "Source DAIL": "outputs\\models\\result_dail\\k9\\hasil_dail_14B\\tables\\dail\\dail_metrics_results.json",
       "Queries": 1034,
       "EX DAIL-SQL": 0.8065764023210832,
       "EX pipeline": 0.7485493230174082,
@@ -291,7 +291,7 @@
       "ΔT": -1382.5618955512573,
       "Relative ΔT": -0.767113944862758,
       "TEP": 0.09378325935143368,
-      "Note": "DAIL-SQL: dari Excel, k dari akhiran nama file, model lengkap tidak bisa dicek"
+      "Note": ""
     },
     {
       "Model": "14B",
@@ -302,7 +302,7 @@
       "Few-shot k": 0,
       "DAIL k": 9,
       "Source pipeline": "outputs\\models\\result_graphrag\\k0\\14B\\tables\\metrics_results.json",
-      "Source DAIL": "outputs\\tables\\result_dail\\k9\\hasil_dail_14B_k9.xlsx",
+      "Source DAIL": "outputs\\models\\result_dail\\k9\\hasil_dail_14B\\tables\\dail\\dail_metrics_results.json",
       "Queries": 1034,
       "EX DAIL-SQL": 0.8065764023210832,
       "EX pipeline": 0.741779497098646,
@@ -312,7 +312,7 @@
       "ΔT": -1424.3471953578337,
       "Relative ΔT": -0.7902985026572683,
       "TEP": 0.10165238975494766,
-      "Note": "DAIL-SQL: dari Excel, k dari akhiran nama file, model lengkap tidak bisa dicek"
+      "Note": ""
     },
     {
       "Model": "14B",
@@ -323,7 +323,7 @@
       "Few-shot k": 0,
       "DAIL k": 0,
       "Source pipeline": "outputs\\models\\result_graphrag\\k0\\14B\\tables\\metrics_results.json",
-      "Source DAIL": "outputs\\tables\\result_dail\\k0\\hasil_dail_14B_k0.xlsx",
+      "Source DAIL": "outputs\\models\\result_dail\\k0\\hasil_dail_14B_k0\\tables\\dail\\dail_metrics_results.json",
       "Queries": 1034,
       "EX DAIL-SQL": 0.7949709864603481,
       "EX pipeline": 0.7485493230174082,
@@ -333,7 +333,7 @@
       "ΔT": -18.718568665377177,
       "Relative ΔT": -0.04269290664690287,
       "TEP": 1.367771959564568,
-      "Note": "DAIL-SQL: dari Excel, k dari akhiran nama file, model lengkap tidak bisa dicek"
+      "Note": ""
     },
     {
       "Model": "14B",
@@ -344,7 +344,7 @@
       "Few-shot k": 0,
       "DAIL k": 0,
       "Source pipeline": "outputs\\models\\result_graphrag\\k0\\14B\\tables\\metrics_results.json",
-      "Source DAIL": "outputs\\tables\\result_dail\\k0\\hasil_dail_14B_k0.xlsx",
+      "Source DAIL": "outputs\\models\\result_dail\\k0\\hasil_dail_14B_k0\\tables\\dail\\dail_metrics_results.json",
       "Queries": 1034,
       "EX DAIL-SQL": 0.7949709864603481,
       "EX pipeline": 0.741779497098646,
@@ -354,7 +354,7 @@
       "ΔT": -60.50386847195358,
       "Relative ΔT": -0.1379959148921152,
       "TEP": 0.4848692493644453,
-      "Note": "DAIL-SQL: dari Excel, k dari akhiran nama file, model lengkap tidak bisa dicek"
+      "Note": ""
     },
     {
       "Model": "14B",
@@ -365,7 +365,7 @@
       "Few-shot k": 9,
       "DAIL k": 9,
       "Source pipeline": "outputs\\models\\result_graphrag\\k9\\14B\\tables\\metrics_results.json",
-      "Source DAIL": "outputs\\tables\\result_dail\\k9\\hasil_dail_14B_k9.xlsx",
+      "Source DAIL": "outputs\\models\\result_dail\\k9\\hasil_dail_14B\\tables\\dail\\dail_metrics_results.json",
       "Queries": 1034,
       "EX DAIL-SQL": 0.8065764023210832,
       "EX pipeline": 0.7543520309477756,
@@ -375,7 +375,7 @@
       "ΔT": -927.2234042553191,
       "Relative ΔT": -0.5144695551758777,
       "TEP": 0.12585429164358236,
-      "Note": "DAIL-SQL: dari Excel, k dari akhiran nama file, model lengkap tidak bisa dicek"
+      "Note": ""
     },
     {
       "Model": "14B",
@@ -386,7 +386,7 @@
       "Few-shot k": 9,
       "DAIL k": 9,
       "Source pipeline": "outputs\\models\\result_graphrag\\k9\\14B\\tables\\metrics_results.json",
-      "Source DAIL": "outputs\\tables\\result_dail\\k9\\hasil_dail_14B_k9.xlsx",
+      "Source DAIL": "outputs\\models\\result_dail\\k9\\hasil_dail_14B\\tables\\dail\\dail_metrics_results.json",
       "Queries": 1034,
       "EX DAIL-SQL": 0.8065764023210832,
       "EX pipeline": 0.746615087040619,
@@ -396,7 +396,7 @@
       "ΔT": -968.6489361702127,
       "Relative ΔT": -0.5374544958917518,
       "TEP": 0.13831966826250258,
-      "Note": "DAIL-SQL: dari Excel, k dari akhiran nama file, model lengkap tidak bisa dicek"
+      "Note": ""
     }
   ]
 }
