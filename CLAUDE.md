@@ -174,7 +174,7 @@ Dibangun dari `tables.json` Spider via `schema.py`:
 - **Node attributes**: database, table, column, column_type, is_pk
 - **Edge type 1** `belongs_to_pk` — kolom non-PK → PK tabel yang sama
 - **Edge type 2** `foreign_key` — kolom FK → kolom PK di tabel lain
-- Total: 8.747 nodes, 2.854 edges
+- Total (`tables.json`, 166 DB): 4.503 nodes, 3.847 edges (3.055 `belongs_to_pk`, 792 `foreign_key`); dev 20 DB: 441 nodes, 379 edges. Dihitung di `notebooks/analysis/exploratory_data_analysis.ipynb` bagian 3 (angka lama 8.747/2.854 tidak bisa direproduksi)
 
 Graph baseline (`baseline.py`) berbeda — node-nya per tabel, bukan per kolom.
 

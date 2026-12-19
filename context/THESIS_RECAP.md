@@ -49,7 +49,7 @@ Dibangun dari `tables.json` Spider (`src/core/schema.py`):
   serta nama natural anotasi Spider (`table_natural`, `column_natural`, mis. `StuID` → "student id").
 - **Edge `belongs_to_pk`**: kolom non-PK → PK tabelnya sendiri.
 - **Edge `foreign_key`**: kolom FK → kolom PK di tabel lain.
-- Total 8.747 node, 2.854 edge (seluruh Spider).
+- Total 4.503 node, 3.847 edge (3.055 `belongs_to_pk`, 792 `foreign_key`) dari `tables.json` (166 database); database dev saja 441 node, 379 edge. Sumber: `notebooks/analysis/exploratory_data_analysis.ipynb` bagian 3.
 - Salinan untuk traversal (`traversal_graph()`): tabel tanpa PK (tabel penghubung, mis. `Has_Pet`)
   kolom-kolomnya disambung dengan edge `same_table`, supaya graph tidak putus. Graph asli tidak diubah.
 - 1-Stage memakai graph **level tabel** (`baseline.py`): node = tabel, edge = relasi FK (dengan arah dan semua FK antar pasangan tabel, poin 31).
