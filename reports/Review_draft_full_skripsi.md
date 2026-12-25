@@ -18,37 +18,6 @@ Yang belum dicek: isi tiap paper yang disitasi (kecuali yang disebut di sini), t
 - **Contoh Bab 1:** "Baseline RAG konvensional dalam penelitian ini mengambil contoh few-shot berdasarkan kemiripan embedding dan menyertakan seluruh schema database ke dalam prompt."
 - **Contoh Bab 2 (hal. 20):** "Dalam penelitian ini, DAIL-SQL digunakan sebagai baseline RAG konvensional karena contoh few-shot-nya diambil secara dinamis berdasarkan kemiripan embedding."
 
-### A2. Hipotesis 2 tidak menjawab rumusan masalah 2
-- **Masalah utama:** Rumusan masalah 2 menanyakan dampak pemangkasan token GraphRAG terhadap akurasi, latensi, dan ketahanan. Hipotesis 2 malah membandingkan 2-Stage dengan 1-Stage.
-- **Usulan Hipotesis 2:** "Pemangkasan token pada GraphRAG (1-Stage dan 2-Stage) tidak menurunkan ketepatan struktur query (ESM) secara signifikan dibandingkan baseline, menghasilkan CM dan QVT yang mendekati baseline, serta menurunkan latensi end-to-end." EX tidak diulang karena sudah ada di Hipotesis 1. Kata "signifikan" hanya untuk ESM karena CM dan QVT tidak diuji.
-- **Kalau diganti, 4.9.2 (hal. 70) disesuaikan begini:**
-  1. **Awal paragraf 1**, ganti kalimat pembuka: "Pada rumusan masalah kedua, Hipotesis 2 hanya terbukti sebagian. Bagian latensi terbukti pada konfigurasi terbaik: GraphRAG k = 0 membutuhkan 3,58 detik per pertanyaan, sedangkan DAIL-SQL k = 9 membutuhkan 7,49 detik, karena GraphRAG tidak melakukan pemilihan contoh few-shot dan panggilan LLM kedua. Sebaliknya, bagian ketepatan struktur query tidak terbukti."
-  2. **Sisa paragraf 1** (ESM, klausa, QVT) tetap, karena semuanya sudah lawan DAIL-SQL.
-  3. **Awal paragraf 2**, ganti "Jika GraphRAG 2-Stage dibandingkan langsung dengan 1-Stage, Hipotesis 2 juga hanya terbukti sebagian. Sesuai dugaan, 2-Stage mampu ..." menjadi "Sebagai analisis tambahan, GraphRAG 2-Stage juga dibandingkan langsung dengan 1-Stage. 2-Stage mampu ..."
-  4. **Akhir paragraf 2**, hapus "sekitar dua kali lebih cepat dibandingkan DAIL-SQL k = 9 yang butuh 7,49 detik" karena sudah dipindah ke paragraf 1.
-- Tabel uji di bawah menjadi opsional.
-
-**Kalau Hipotesis 2 tetap seperti sekarang:**
-- **Masalah:** Hipotesis 2 membandingkan 2-Stage dengan 1-Stage "tanpa penurunan yang signifikan". Semua uji McNemar di draft hanya melawan DAIL-SQL. Subbab 4.9.2 menyimpulkan "terbukti sebagian" dari selisih angka saja.
-- **Hasil uji yang gw hitung (McNemar exact, 1.034 pertanyaan, 2-Stage dikurangi 1-Stage):**
-
-| Model | k | Selisih EX (pp) | p EX | Selisih ESM (pp) | p ESM |
-|---|---|---|---|---|---|
-| 3B | 0 | +0,19 | 0,935 | -0,87 | 0,512 |
-| 7B | 0 | -1,16 | 0,299 | 0,00 | 1,000 |
-| 14B | 0 | -0,68 | 0,520 | -0,68 | 0,525 |
-| 3B | 9 | -0,58 | 0,646 | -0,10 | 1,000 |
-| 7B | 9 | -2,51 | 0,015 | -3,48 | < 0,001 |
-| 14B | 9 | -0,77 | 0,422 | -1,84 | 0,067 |
-
-- **Artinya:** Pada k = 0 (konfigurasi utama), penurunan EX dan ESM 2-Stage terhadap 1-Stage tidak signifikan di ketiga model. Bagian akurasi EX dan ESM pada Hipotesis 2 justru didukung di k = 0. Yang signifikan hanya 7B pada k = 9.
-- **Perbaikan:** Tambahkan tabel ini dan ubah 4.9.2. Saran di 4.9.4 ("1-Stage k = 0 lebih cocok saat akurasi EX ... diutamakan") juga perlu dilunakkan. CM dan QVT tetap dilaporkan sebagai selisih deskriptif karena tidak diuji.
-
-### A3. "Selalu diikuti penurunan EX yang signifikan" hanya berlaku di 7B
-- **Lokasi:** 4.9.1 (hal. 69), "penghematan ini selalu diikuti penurunan EX yang signifikan ... di seluruh pasangan uji".
-- **Masalah:** Tabel 4.5 hanya berisi 7B. Pada 3B dengan k = 0 lawan k = 0, penurunannya tidak signifikan: 1-Stage -1,06 pp (p = 0,539) dan 2-Stage -0,87 pp (p = 0,619). Pasangan lain di 3B dan 14B signifikan.
-- **Perbaikan:** Tulis "pada model 7B" atau masukkan uji ketiga model ke lampiran.
-
 ### A4. "Selisih melebar seiring ukuran model" tidak berlaku di k = 9
 - **Lokasi:** 4.7 (hal. 68) dan 4.9.4 (hal. 72) ("melebarnya jarak EX ... Tabel 4.14 dan Lampiran G.1").
 - **Masalah:** Lampiran G.1 (k = 9) tidak mendukungnya. Selisih 1-Stage: 6,25, lalu 4,64, lalu 5,44 pp. Selisih 2-Stage: 6,75, lalu 7,16, lalu 6,25 pp.
@@ -73,21 +42,100 @@ Yang belum dicek: isi tiap paper yang disitasi (kecuali yang disebut di sini), t
 - **Contoh untuk 4.7:** "Pola ini tidak muncul pada k = 9. Pada model 3B, konfigurasi k = 9 menaikkan EX DAIL-SQL sebesar 5,13 pp, sedangkan EX GraphRAG hampir tidak berubah, sehingga selisihnya sudah besar sejak model terkecil dan tidak terus melebar hingga 14B (Lampiran G.1)."
 
 ### A5. Penghematan schema tidak semuanya berasal dari pemangkasan
-- **Lokasi:** 4.4.2 dan 4.9.1, serta 3.8.1 ("mengisolasi dampak pemangkasan schema").
-- **Masalah 1, format DDL:** DAIL-SQL dan GraphRAG menulis DDL dengan format berbeda. Pada 527 pertanyaan yang sama, schema penuh memakan 323,0 token dalam format DAIL-SQL dan 211,5 token dalam format GraphRAG. Jadi 111,5 token hilang hanya karena format.
+- **Masalah:** DAIL-SQL dan GraphRAG menulis DDL dengan format berbeda, dan DAIL-SQL k = 9 mengirim schema dua kali. Draft menyebut semua selisihnya "pemangkasan skema".
+- **Lokasi yang diubah:** subbab baru di 3.7, lalu 3.8.1, 4.4.2, 4.9.1, 4.9.4, dan 4.9.5.
+- **Angka (1.034 pertanyaan, model 7B, sama dengan dasar Tabel 4.6):**
 
-| Varian (527 pertanyaan) | Total hemat vs DAIL-SQL | Karena format | Karena pemangkasan |
+| Asal penghematan skema per prompt (token) | 1-Stage | 2-Stage |
+|---|---|---|
+| Format DDL lebih ringkas (316,7 → 206,0) | 110,7 | 110,7 |
+| Pemangkasan skema (206,0 → 133,1 / 90,3) | 72,9 | 115,7 |
+| **Selisih per prompt** | **183,6** | **226,4** |
+
+- **Sumber angka:** 316,7, 133,1, dan 90,3 dari Tabel 4.6. Angka 206,0 dari Lampiran K (nomor 7 di bawah). Angka versi 527 pertanyaan (323,0 / 211,5) tidak dipakai supaya semua perbandingan setara.
+
+#### 1. Subbab baru di Bab 3: "Penyusunan DDL Schema"
+**Letak:** 3.7.6, setelah "DAIL-SQL sebagai Baseline" (3.7.5) dan sebelum "Konstruksi Prompt" (jadi 3.7.7). Inferensi LLM jadi 3.7.8 dan Post-Processing jadi 3.7.9.
+
+> Hasil retrieval GraphRAG berupa daftar tabel atau kolom, sehingga perlu diubah menjadi teks sebelum dimasukkan ke bagian Database Schema pada prompt. Teks tersebut ditulis sebagai DDL (Data Definition Language), yaitu perintah CREATE TABLE yang memuat nama tabel, nama kolom, tipe data, primary key, dan foreign key. GraphRAG menyusun sendiri DDL ini dari metadata tables.json Spider dengan langkah berikut.
+>
+> 1. Pengelompokan kolom. Kolom terpilih dikelompokkan menurut tabelnya, dan setiap tabel ditulis sebagai satu blok CREATE TABLE. Pada 1-Stage, blok memuat seluruh kolom tabel terpilih. Pada 2-Stage, blok hanya memuat kolom hasil retrieval dan graph traversal.
+> 2. Penulisan kolom. Setiap kolom ditulis dalam satu baris berisi nama asli kolom tanpa tanda kutip dan tipe datanya menurut tables.json (misalnya text dan number).
+> 3. Penandaan primary key. Penanda PRIMARY KEY ditulis langsung di baris kolomnya, bukan di baris terpisah.
+> 4. Penulisan foreign key. Baris FOREIGN KEY ditambahkan di akhir blok untuk kolom foreign key yang terpilih, agar LLM mengetahui kolom yang dipakai untuk JOIN.
+>
+> DAIL-SQL tidak menyusun DDL, tetapi menyalin perintah CREATE TABLE asli yang tersimpan di berkas SQLite untuk seluruh tabel. Pada DDL asli tersebut, nama tabel dan kolom umumnya diapit tanda kutip, primary key ditulis di baris terpisah, dan sebagian kolom memuat keterangan tambahan seperti NOT NULL dan DEFAULT. Tabel 3.x menunjukkan perbedaannya pada tabel concert dari database concert_singer.
+>
+> Tabel 3.x Contoh DDL tabel concert pada setiap metode
+
+| DAIL-SQL (60 token) | GraphRAG 1-Stage (45 token) | GraphRAG 2-Stage (16 token) |
+|---|---|---|
+| `CREATE TABLE "concert" (`<br>`"concert_ID" int,`<br>`"concert_Name" text,`<br>`"Theme" text,`<br>`"Stadium_ID" text,`<br>`"Year" text,`<br>`PRIMARY KEY ("concert_ID"),`<br>`FOREIGN KEY ("Stadium_ID") REFERENCES "stadium"("Stadium_ID")`<br>`)` | `CREATE TABLE concert (`<br>`concert_ID number PRIMARY KEY,`<br>`concert_Name text,`<br>`Theme text,`<br>`Stadium_ID text,`<br>`Year text,`<br>`FOREIGN KEY (Stadium_ID) REFERENCES stadium(Stadium_ID)`<br>`);` | `CREATE TABLE concert (`<br>`concert_ID number PRIMARY KEY,`<br>`Year text`<br>`);` |
+
+> Keterangan: contoh 2-Stage memakai kondisi ketika kolom yang terpilih dari tabel concert hanya concert_ID dan Year.
+>
+> Kolom DAIL-SQL dan 1-Stage pada Tabel 3.x memuat kolom dan relasi yang sama, tetapi jumlah tokennya berbeda karena format penulisannya. Oleh karena itu, selisih token skema antara GraphRAG dan DAIL-SQL berasal dari dua hal, yaitu format DDL yang lebih ringkas dan pemangkasan skema. Untuk memisahkan keduanya, skema penuh setiap database juga ditulis dengan format DDL GraphRAG dan dihitung tokennya (Lampiran K). Selisih antara skema penuh format DAIL-SQL dan skema penuh format GraphRAG merupakan pengaruh format, sedangkan selisih antara skema penuh format GraphRAG dan skema hasil retrieval merupakan pengaruh pemangkasan. Hasilnya dibahas pada Subbab 4.4.2.
+
+#### 2. Subbab 3.8.1, skema perbandingan kedua
+Ganti "mengisolasi dampak pemangkasan schema" menjadi:
+
+> GraphRAG k = 0 vs. DAIL-SQL k = 0, membandingkan kedua metode tanpa pengaruh contoh few-shot dan panggilan LLM kedua.
+
+#### 3. Subbab 4.4.2, ganti seluruh paragraf setelah Tabel 4.6
+
+> Selisih ukuran skema per prompt antara GraphRAG dan DAIL-SQL berasal dari dua hal, yaitu format DDL dan pemangkasan skema (Subbab 3.7.6). Skema penuh membutuhkan rata-rata 316,7 token dalam format DDL DAIL-SQL (Tabel 4.6). Skema penuh yang sama hanya membutuhkan 206,0 token jika ditulis dalam format DDL GraphRAG (Lampiran K), sehingga 110,7 token dihemat dari format penulisan saja, tanpa ada tabel atau kolom yang dibuang. Pemangkasan skema kemudian menghemat 72,9 token pada 1-Stage (206,0 menjadi 133,1 token) dan 115,7 token pada 2-Stage (206,0 menjadi 90,3 token). Dengan demikian, pemangkasan menyumbang sekitar 40% dari penghematan skema per prompt pada 1-Stage dan 51% pada 2-Stage, sedangkan sisanya berasal dari format DDL.
+>
+> Pada konfigurasi terbaik (k = 0 terhadap k = 9), penghematan terbesar berasal dari komponen non-skema, yang turun dari 979,5 menjadi 187,6 token karena GraphRAG tidak memakai contoh few-shot dan hanya memanggil LLM satu kali. Komponen skema menghemat 500,3 token pada 1-Stage dan 543,1 token pada 2-Stage, tetapi 316,7 token di antaranya berasal dari pengiriman skema kedua pada DAIL-SQL. Pada skenario tanpa contoh (k = 0 terhadap k = 0), keunggulan ukuran skema tergerus oleh instruksi GraphRAG yang lebih panjang 157,0 token (187,6 dibandingkan 30,6 token). Selisih instruksi ini lebih besar daripada penghematan dari pemangkasan saja (72,9 dan 115,7 token), sehingga total token GraphRAG tetap lebih rendah karena terbantu format DDL yang lebih ringkas. Pada jumlah contoh yang sama (k = 9 terhadap k = 9), penghematan skema sebesar 500,3 token (1-Stage) dan 543,1 token (2-Stage) lebih besar daripada penghematan non-skema sebesar 330,3 token. Namun, lebih dari separuh penghematan skema tersebut (316,7 token) kembali berasal dari pengiriman skema kedua pada DAIL-SQL, bukan dari pemangkasan.
+
+#### 4. Subbab 4.9.1, paragraf kedua
+Ganti dari "Pada perbandingan tanpa contoh ..." sampai "... (rata-rata 316,7 token di DAIL-SQL)." menjadi:
+
+> Penghematan skemanya pun tidak seluruhnya berasal dari pemangkasan. Format DDL GraphRAG yang lebih ringkas menghemat 110,7 token per prompt, sedangkan pemangkasan menghemat 72,9 token pada 1-Stage dan 115,7 token pada 2-Stage (Subbab 4.4.2). Pada perbandingan tanpa contoh (k = 0 dibandingkan k = 0), sebagian besar penghematan skema tersebut tertutup oleh teks instruksi prompt GraphRAG yang jauh lebih panjang (187,6 token dibandingkan 30,6 token pada DAIL-SQL). Hal ini terjadi karena skema basis data Spider memang berukuran kecil (rata-rata 316,7 token di DAIL-SQL).
+
+Kalimat "Akibatnya, penghematan bersih hanya tersisa 5,02% ..." dan seterusnya tetap.
+
+#### 5. Subbab 4.9.4, paragraf kedua
+Ganti "mengurangi sebagian besar penghematan dari pemangkasan skema (Tabel 4.6)" menjadi:
+
+> menambah token lebih banyak daripada yang dihemat oleh pemangkasan skema (Subbab 4.4.2)
+
+#### 6. Subbab 4.9.5, tambah di akhir
+
+> Keempat, format prompt GraphRAG dan DAIL-SQL tidak sama, meliputi format DDL, teks instruksi, dan pembersihan SQL, karena DAIL-SQL dijalankan dengan rancangan aslinya. Pengaruh format DDL terhadap jumlah token telah dipisahkan pada Subbab 4.4.2, tetapi pengaruh perbedaan format tersebut terhadap EX tidak diuji secara terpisah. Karena itu, selisih EX antara GraphRAG dan DAIL-SQL tidak dapat dikaitkan sepenuhnya dengan pemangkasan skema.
+
+#### 7. Lampiran K baru, bukti angka 206,0
+
+> Lampiran K Token Skema Penuh per Database dalam Dua Format DDL
+>
+> Lampiran K memuat jumlah token skema penuh setiap database pada development set Spider dalam format DDL DAIL-SQL dan format DDL GraphRAG. Kedua format memuat seluruh tabel dan kolom database, tanpa pemangkasan. Token dihitung dengan tokenizer Qwen2.5-Coder. Rata-rata per pertanyaan diperoleh dengan mengalikan token setiap database dengan jumlah pertanyaannya, lalu membagi totalnya dengan 1.034 pertanyaan.
+
+| Database | Jumlah pertanyaan | Token format DAIL-SQL | Token format GraphRAG |
 |---|---|---|---|
-| 1-Stage (134,8 token) | 188,2 | 111,5 | 76,7 |
-| 2-Stage (92,8 token) | 230,2 | 111,5 | 118,7 |
+| battle_death | 16 | 172 | 136 |
+| car_1 | 92 | 301 | 211 |
+| concert_singer | 45 | 234 | 168 |
+| course_teach | 30 | 132 | 96 |
+| cre_Doc_Template_Mgt | 84 | 226 | 167 |
+| dog_kennels | 82 | 651 | 392 |
+| employee_hire_evaluation | 38 | 199 | 145 |
+| flight_2 | 80 | 144 | 112 |
+| museum_visit | 18 | 151 | 109 |
+| network_1 | 56 | 124 | 107 |
+| orchestra | 40 | 247 | 188 |
+| pets_1 | 42 | 152 | 116 |
+| poker_player | 40 | 111 | 87 |
+| real_estate_properties | 4 | 545 | 350 |
+| singer | 30 | 108 | 78 |
+| student_transcripts_tracking | 78 | 838 | 556 |
+| tvshow | 62 | 220 | 177 |
+| voter_1 | 15 | 183 | 97 |
+| world_1 | 120 | 436 | 170 |
+| wta_1 | 62 | 343 | 268 |
+| **Rata-rata per pertanyaan** | **1.034** | **316,7** | **206,0** |
 
-- **Sumber angka:** 211,5, 134,8, dan 92,8 dari `outputs/tables/hasil_trial_thresholds.xlsx` (kolom `Avg schema tokens, full DDL` dan `Avg schema tokens`, baris T = 0,65 dan K = 0,65). Angka 323,0 dihitung dari `outputs/tables/result_dail/k0/hasil_dail_7B_k0.xlsx` (sheet `Per Query`, kolom `Schema tokens`), dirata-rata untuk 527 pertanyaan trial yang sama. Angka 323,0 belum ada di skripsi.
-- **Asal beda format:** DAIL-SQL menyalin DDL asli SQLite (tanda kutip di tiap nama, baris `PRIMARY KEY` terpisah). GraphRAG menyusun DDL sendiri yang lebih ringkas.
-- **Contoh untuk 4.4.2:** "Penghematan token skema tidak seluruhnya berasal dari pemangkasan. Pada 527 pertanyaan trial, skema penuh membutuhkan 323,0 token dalam format DDL DAIL-SQL dan 211,5 token dalam format DDL GraphRAG. Dengan demikian, 111,5 token dihemat dari format yang lebih ringkas, sedangkan pemangkasan skema menghemat 76,7 token pada 1-Stage dan 118,7 token pada 2-Stage."
-
-- **Masalah 2, putaran kedua:** Untuk k = 9 lawan k = 9, tertulis penghematan "didominasi pemangkasan skema sebesar 500,3 token". Dari angka itu, 316,7 token adalah schema putaran kedua DAIL-SQL. Pengurangan per prompt hanya 183,6 token, lebih kecil dari selisih non-schema 330,3 token. Pada 0 lawan 9, schema dihitung per prompt, sedangkan pada 9 lawan 9 dihitung dua putaran, jadi cara hitungnya tidak seragam.
-- **Masalah 3, k = 0 lawan k = 0 tidak mengisolasi schema:** Instruksi prompt, format DDL, dan pembersihan SQL juga berbeda.
-- **Perbaikan:** Ganti "mengisolasi" menjadi "mengurangi pengaruh contoh few-shot dan panggilan LLM kedua". Pecah penghematan menjadi format, pemangkasan, dan panggilan kedua. Akui perbedaan prompt sebagai keterbatasan di 4.9.5.
+> Rata-rata format DAIL-SQL = 327.503 / 1.034 = 316,7 token
+>
+> Rata-rata format GraphRAG = 213.049 / 1.034 = 206,0 token
 
 ### A6. Klaim kecepatan bertentangan
 - **Lokasi:** Awal 4.9.2 (hal. 70, bandingkan dengan 4.8 di hal. 69), "pemangkasan skema pada GraphRAG menurunkan ... tetapi menghasilkan waktu respons end-to-end yang jauh lebih cepat".
@@ -265,7 +313,46 @@ Anuyah 2024; Barkund 2022; Brooke 1996; Brown 2020; Campêlo 2023; Cao 2024; Cha
 ## Urutan pengerjaan yang disarankan
 
 1. Definisikan DAIL-SQL sebagai RAG konvensional di Bab 1 (A1).
-2. Perbaiki kesimpulan 4.9 (A2-A7) sebelum menulis Bab 5.
+2. Perbaiki kesimpulan 4.9 (A4-A7) sebelum menulis Bab 5.
 3. Betulkan rumus dan rujukan (C).
 4. Isi Bab 5, abstrak, dan Daftar Pustaka (D, F).
 5. Terakhir, seragamkan istilah dan format (E).
+
+---
+
+## Solved
+
+### A2. Hipotesis 2 tidak menjawab rumusan masalah 2
+- **Masalah utama:** Rumusan masalah 2 menanyakan dampak pemangkasan token GraphRAG terhadap akurasi, latensi, dan ketahanan. Hipotesis 2 malah membandingkan 2-Stage dengan 1-Stage.
+- **Hipotesis 2 versi peneliti (25 Desember 2026), dengan dua perubahan kecil:** "Pemangkasan token pada GraphRAG (1-Stage dan 2-Stage) tidak menurunkan ketepatan struktur query (Exact Set Match/ESM) secara signifikan dibandingkan baseline, mempertahankan kesesuaian komponen query (Component Match/CM) serta ketahanan terhadap variasi pertanyaan (Query Variance Testing/QVT) pada tingkat yang sebanding dengan baseline, serta menurunkan latensi end-to-end sistem dibandingkan baseline." Nama DAIL-SQL dihapus karena baru dijelaskan di Bab 2, dan pembanding latensi diperjelas.
+- **Hasilnya: terbukti sebagian.** ESM tidak terbukti (turun signifikan di k = 0 dan k = 9). CM tidak sebanding di GROUP BY dan ORDER BY (k = 0). QVT selalu lebih rendah, 1,56 sampai 2,99 pp. Latensi terbukti pada 0 lawan 9 dan 9 lawan 9, tetapi tidak pada 0 lawan 0.
+- **Ganti paragraf 1 di 4.9.2 (hal. 70) seluruhnya:**
+
+> Pada rumusan masalah kedua, Hipotesis 2 hanya terbukti sebagian. Bagian ketepatan struktur query tidak terbukti karena skor ESM kedua varian GraphRAG lebih rendah secara signifikan sejak k = 0 dengan selisih 4,45 pp (p = 0,001 dan p = 0,002), dan pada k = 9 selisih 2-Stage melebar menjadi 7,93 pp (p < 0,001) (Tabel 4.8). Penurunan EX yang berjalan seiring dengan turunnya ESM ini terutama berasal dari bertambahnya kueri yang salah total (EX = 0, ESM = 0), bukan dari kueri yang strukturnya cocok tetapi hasil eksekusinya salah (EX = 0, ESM = 1) (Tabel 4.9). Kesesuaian komponen query juga belum sebanding di semua klausa. Pada k = 0 (Tabel 4.10), GraphRAG paling tertinggal di klausa GROUP BY (9,2 pp pada 1-Stage dan 11,3 pp pada 2-Stage) dan ORDER BY (6,8 pp dan 5,8 pp), sedangkan empat klausa lainnya hanya terpaut 0,8 hingga 3,8 pp. Saat sembilan contoh ditambahkan (k = 9), jarak pada GROUP BY dan ORDER BY mengecil, tetapi 2-Stage tertinggal 6,6 pp pada klausa WHERE karena skornya turun 3,6 pp dibandingkan k = 0 (Lampiran E.1 dan E.2). Dari sisi ketahanan terhadap parafrase, QVT GraphRAG cukup dekat dengan DAIL-SQL tetapi selalu lebih rendah, yaitu 1,56 pp (1-Stage) dan 2,85 pp (2-Stage) pada k = 0 serta 2,36 pp dan 2,99 pp pada k = 9 (Tabel 4.11). Sementara itu, bagian latensi terbukti pada konfigurasi terbaik masing-masing metode, yaitu 3,58 detik pada GraphRAG k = 0 dibandingkan 7,49 detik pada DAIL-SQL k = 9 (Tabel 4.15). Namun, penurunan ini berasal dari tidak adanya pemilihan contoh few-shot dan panggilan LLM kedua, bukan dari pemangkasan skema, karena pada k = 0 yang sama GraphRAG justru sedikit lebih lambat (3,58 dibandingkan 3,48 detik, Lampiran H.1).
+
+- **Ganti paragraf 2 di 4.9.2 seluruhnya:**
+
+> Sebagai analisis tambahan, GraphRAG 2-Stage juga dibandingkan langsung dengan 1-Stage. 2-Stage mampu memangkas 42,8 token skema lebih banyak daripada 1-Stage (90,3 dibandingkan 133,1 token pada Tabel 4.6) dan meningkatkan SLA kolom secara nyata (precision naik dari 21,39% menjadi 36,88% dan F1 naik dari 32,84% menjadi 49,91%, Tabel 4.12). Dari sisi latensi pada k = 0, tahap retrieval 2-Stage sedikit lebih lama daripada 1-Stage (0,087 detik dibandingkan 0,042 detik), tetapi waktu generasi LLM-nya sedikit lebih singkat (3,495 detik dibandingkan 3,532 detik), sehingga total waktu end-to-end keduanya hampir sama di 3,58 detik (Tabel 4.15 dan Tabel 4.16). Namun, tambahan penghematan token pada 2-Stage diikuti EX yang lebih rendah daripada 1-Stage (68,86% dibandingkan 70,02% pada k = 0; 68,76% dibandingkan 71,28% pada k = 9), skor GROUP BY dan SELECT yang lebih rendah, serta QVT yang sedikit lebih rendah.
+
+- Tabel uji di bawah menjadi opsional.
+
+**Hanya berlaku untuk Hipotesis 2 versi lama (tidak perlu dikerjakan):**
+- **Masalah:** Hipotesis 2 membandingkan 2-Stage dengan 1-Stage "tanpa penurunan yang signifikan". Semua uji McNemar di draft hanya melawan DAIL-SQL. Subbab 4.9.2 menyimpulkan "terbukti sebagian" dari selisih angka saja.
+- **Hasil uji yang gw hitung (McNemar exact, 1.034 pertanyaan, 2-Stage dikurangi 1-Stage):**
+
+| Model | k | Selisih EX (pp) | p EX | Selisih ESM (pp) | p ESM |
+|---|---|---|---|---|---|
+| 3B | 0 | +0,19 | 0,935 | -0,87 | 0,512 |
+| 7B | 0 | -1,16 | 0,299 | 0,00 | 1,000 |
+| 14B | 0 | -0,68 | 0,520 | -0,68 | 0,525 |
+| 3B | 9 | -0,58 | 0,646 | -0,10 | 1,000 |
+| 7B | 9 | -2,51 | 0,015 | -3,48 | < 0,001 |
+| 14B | 9 | -0,77 | 0,422 | -1,84 | 0,067 |
+
+- **Artinya:** Pada k = 0 (konfigurasi utama), penurunan EX dan ESM 2-Stage terhadap 1-Stage tidak signifikan di ketiga model. Bagian akurasi EX dan ESM pada Hipotesis 2 justru didukung di k = 0. Yang signifikan hanya 7B pada k = 9.
+- **Perbaikan:** Tambahkan tabel ini dan ubah 4.9.2. Saran di 4.9.4 ("1-Stage k = 0 lebih cocok saat akurasi EX ... diutamakan") juga perlu dilunakkan. CM dan QVT tetap dilaporkan sebagai selisih deskriptif karena tidak diuji.
+
+### A3. "Selalu diikuti penurunan EX yang signifikan" hanya berlaku di 7B
+- **Lokasi:** 4.9.1 (hal. 69), "penghematan ini selalu diikuti penurunan EX yang signifikan ... di seluruh pasangan uji".
+- **Masalah:** Tabel 4.5 hanya berisi 7B. Pada 3B dengan k = 0 lawan k = 0, penurunannya tidak signifikan: 1-Stage -1,06 pp (p = 0,539) dan 2-Stage -0,87 pp (p = 0,619). Pasangan lain di 3B dan 14B signifikan.
+- **Perbaikan:** Tulis "pada model 7B" atau masukkan uji ketiga model ke lampiran.
