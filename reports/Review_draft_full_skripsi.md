@@ -18,29 +18,6 @@ Yang belum dicek: isi tiap paper yang disitasi (kecuali yang disebut di sini), t
 - **Contoh Bab 1:** "Baseline RAG konvensional dalam penelitian ini mengambil contoh few-shot berdasarkan kemiripan embedding dan menyertakan seluruh schema database ke dalam prompt."
 - **Contoh Bab 2 (hal. 20):** "Dalam penelitian ini, DAIL-SQL digunakan sebagai baseline RAG konvensional karena contoh few-shot-nya diambil secara dinamis berdasarkan kemiripan embedding."
 
-### A4. "Selisih melebar seiring ukuran model" tidak berlaku di k = 9
-- **Lokasi:** 4.7 (hal. 68) dan 4.9.4 (hal. 72) ("melebarnya jarak EX ... Tabel 4.14 dan Lampiran G.1").
-- **Masalah:** Lampiran G.1 (k = 9) tidak mendukungnya. Selisih 1-Stage: 6,25, lalu 4,64, lalu 5,44 pp. Selisih 2-Stage: 6,75, lalu 7,16, lalu 6,25 pp.
-- **Kenapa k = 9 berbeda:** Contoh few-shot dan putaran kedua paling banyak membantu DAIL-SQL di model kecil, sedangkan EX GraphRAG hampir tidak berubah. Jadi selisih di 3B sudah besar sejak awal (1.034 pertanyaan):
-
-| Model | EX DAIL-SQL, k = 0 ke k = 9 | 1-Stage | 2-Stage |
-|---|---|---|---|
-| 3B | +5,13 pp | +0,19 pp | -0,58 pp |
-| 7B | +2,51 pp | +1,26 pp | -0,10 pp |
-| 14B | +1,16 pp | +0,58 pp | +0,48 pp |
-
-- **Penyebab pelebaran di k = 0 juga perlu diperbaiki.** Draft mengaitkannya dengan kolom yang hilang. Datanya menunjukkan sebagian besar pelebaran datang dari pertanyaan yang kolomnya **lengkap** (kontribusi ke selisih EX, 992 pertanyaan):
-
-| Varian | Kelompok | 3B | 14B | Pelebaran |
-|---|---|---|---|---|
-| 1-Stage | Kolom lengkap | +0,91 | -1,81 | 2,72 pp |
-| 1-Stage | Kolom hilang | -2,22 | -3,02 | 0,81 pp |
-| 2-Stage | Kolom lengkap | +2,32 | -1,51 | 3,83 pp |
-| 2-Stage | Kolom hilang | -3,33 | -4,03 | 0,71 pp |
-
-- **Perbaikan:** Batasi klaim ke k = 0, jelaskan pola k = 9 dalam 1-2 kalimat di 4.7, dan hapus rujukan ke G.1 di 4.9.4. Di 4.9.4, jangan pakai pelebaran selisih sebagai bukti hambatan retrieval. Pakai porsi kesalahan dari kelompok kolom hilang, yang naik dari 3B ke 14B di kedua k dan kedua varian. Ganti juga kalimat terakhir 4.7 ("DAIL-SQL ... bisa terus membaik tanpa terhambat kolom yang hilang").
-- **Contoh untuk 4.7:** "Pola ini tidak muncul pada k = 9. Pada model 3B, konfigurasi k = 9 menaikkan EX DAIL-SQL sebesar 5,13 pp, sedangkan EX GraphRAG hampir tidak berubah, sehingga selisihnya sudah besar sejak model terkecil dan tidak terus melebar hingga 14B (Lampiran G.1)."
-
 ### A5. Penghematan schema tidak semuanya berasal dari pemangkasan
 - **Masalah:** DAIL-SQL dan GraphRAG menulis DDL dengan format berbeda, dan DAIL-SQL k = 9 mengirim schema dua kali. Draft menyebut semua selisihnya "pemangkasan skema".
 - **Yang harus diubah di `draft_full_skripsi.docx`** (halaman = nomor cetak di draft; istilah miring sudah ditandai di teksnya):
@@ -163,14 +140,8 @@ Paragraf pertama 4.9.1 jangan ikut ditimpa dari naskah Bab 4, karena perbaikan A
 >
 > Rata-rata format GraphRAG = 213.049 / 1.034 = 206,0 token
 
-### A6. Klaim kecepatan bertentangan
-- **Lokasi:** Awal 4.9.2 (hal. 70, bandingkan dengan 4.8 di hal. 69), "pemangkasan skema pada GraphRAG menurunkan ... tetapi menghasilkan waktu respons end-to-end yang jauh lebih cepat".
-- **Masalah:** 4.8 menyimpulkan sebaliknya: kecepatan "bukan berasal dari pemangkasan skema". Pada k = 0 lawan k = 0, GraphRAG malah sedikit lebih lambat (3,58 lawan 3,48 detik), dan waktu generasinya juga tidak lebih cepat (3,532 dan 3,495 lawan 3,470 detik).
-- **Dampak ke hipotesis:** Bagian latensi Hipotesis 2 hanya didukung oleh selisih generasi 0,037 detik antara 2-Stage dan 1-Stage, sekitar 1%. Tulis terus terang bahwa efeknya sangat kecil.
-- **Yang diubah hanya kalimat pembuka 4.9.2.** Isi 4.8 sudah benar. Ganti "tetapi menghasilkan waktu respons end-to-end yang jauh lebih cepat pada konfigurasi terbaik" menjadi "sedangkan pada konfigurasi terbaik, waktu respons GraphRAG jauh lebih cepat karena tidak ada pemilihan contoh few-shot dan panggilan LLM kedua".
-- Kalimat di 4.9.3 bahwa berkurangnya token "langsung mempercepat waktu end-to-end" perlu dibatasi dengan alasan yang sama.
-
 ### A7. Perbandingan dengan recall 94% RSL-SQL tidak setara
+- **Status: menunggu jawaban dosen pembimbing (dicatat 25 Desember 2026).** Jangan diubah dulu.
 - **Lokasi:** 4.9.3 (hal. 71), "target recall sekitar 94% seperti pada RSL-SQL".
 - **Masalah:** Angka 94% di RSL-SQL adalah *strict recall*, yaitu persentase pertanyaan yang **semua** kolomnya terambil ([Cao et al.](https://arxiv.org/html/2411.00073v2), bagian IV-B4, Persamaan 6, nilai di Tabel III). Angka 94,78% dan 94,96% di skripsi adalah rata-rata recall per pertanyaan. Strict recall GraphRAG, dari Tabel 4.13, adalah 922/992 = **92,94%** (1-Stage) dan 893/992 = **90,02%** (2-Stage). Datasetnya juga berbeda (BIRD dan Spider).
 - **Tidak perlu run ulang.** Strict recall tinggal dibagi dari angka yang sudah ada di Tabel 4.13. Tabel 4.12 tetap memakai rata-rata recall.
@@ -193,16 +164,6 @@ Paragraf pertama 4.9.1 jangan ikut ditimpa dari naskah Bab 4, karena perbaikan A
 - **Tidak ada paper yang menetapkan 93-96% sebagai batas standar.** Tulis rentang itu sebagai pilihan penelitian, dan pakai paper di atas untuk alasan mengutamakan recall dan sebagai pembanding.
 - **Pembanding yang setara dengan non-strict recall** (total kolom gold terambil dibagi total kolom gold, 992 pertanyaan): 94,09% (1-Stage) dan 94,44% (2-Stage).
 - **Contoh untuk 4.2.1:** "Pemilihan threshold mengutamakan recall karena kolom yang hilang lebih merugikan daripada kolom berlebih (Glass et al., 2025; Song et al., 2025). Rentang rata-rata recall 93% hingga 96% ditetapkan dalam penelitian ini sebagai batas kerja. Sebagai gambaran, recall kolom sebesar 94,15% dan 95,5% juga dilaporkan untuk DTS-SQL (Song et al., 2025) dan DCG-SQL (Lee et al., 2025), meskipun metode dan pengaturannya berbeda."
-
-### A8. Penyebab recall 2-Stage lebih tinggi salah
-- **Lokasi:** 4.6.1, "kemungkinan terjadi karena pencarian kolom dan jalur traversal graf ... dapat menarik tabel relevan yang sempat terlewat".
-- **Masalah:** Menurut 3.7.2, pencarian kolom hanya berjalan di tabel yang sudah lolos Stage 1, jadi tidak bisa menarik tabel baru. Yang bisa adalah value linking ("ditambahkan ke anchor meskipun tabelnya tidak lolos Stage 1"), lalu traversal.
-- **Bukti:** Recall tabel 97,52% di 2-Stage dan 94,94% di 1-Stage (sheet `M1 SLA`).
-
-### A9. "Satu-satunya perbedaan kedua varian terletak pada penyaringan kolom"
-- **Lokasi:** 4.5.4.
-- **Masalah:** 2-Stage juga memakai value linking dan graph kolom. Selisih QVT dan CM tidak bisa dikaitkan ke pemangkasan kolom saja. Kalimat serupa ada di 4.5.3 ("pemangkasan kolom menurunkan GROUP BY ... menaikkan WHERE"). Kenaikan WHERE bisa jadi berasal dari value linking.
-- **Perbaikan:** "Perbedaan utama kedua varian adalah penyaringan kolom dan value linking, sehingga ..."
 
 ### A10. Evaluasi pengguna memakai model yang tidak diuji
 - **Masalah:** Aplikasi demo memakai Qwen2.5-Coder-**32B** lewat Cloudflare dengan mode chat. Eksperimen memakai 3B, 7B, dan 14B 4-bit tanpa chat template. Ini tertulis di 3.9.2 tetapi tidak disebut di 4.10, padahal 4.10.3 menyatakan hasilnya "konsisten dengan hasil evaluasi otomatis".
@@ -339,7 +300,7 @@ Anuyah 2024; Barkund 2022; Brooke 1996; Brown 2020; Campêlo 2023; Cao 2024; Cha
 ## Urutan pengerjaan yang disarankan
 
 1. Definisikan DAIL-SQL sebagai RAG konvensional di Bab 1 (A1).
-2. Perbaiki kesimpulan 4.9 (A4-A7) sebelum menulis Bab 5.
+2. Perbaiki kesimpulan 4.9 (A5 dan A7) sebelum menulis Bab 5.
 3. Betulkan rumus dan rujukan (C).
 4. Isi Bab 5, abstrak, dan Daftar Pustaka (D, F).
 5. Terakhir, seragamkan istilah dan format (E).
@@ -382,3 +343,100 @@ Anuyah 2024; Barkund 2022; Brooke 1996; Brown 2020; Campêlo 2023; Cao 2024; Cha
 - **Lokasi:** 4.9.1 (hal. 69), "penghematan ini selalu diikuti penurunan EX yang signifikan ... di seluruh pasangan uji".
 - **Masalah:** Tabel 4.5 hanya berisi 7B. Pada 3B dengan k = 0 lawan k = 0, penurunannya tidak signifikan: 1-Stage -1,06 pp (p = 0,539) dan 2-Stage -0,87 pp (p = 0,619). Pasangan lain di 3B dan 14B signifikan.
 - **Perbaikan:** Tulis "pada model 7B" atau masukkan uji ketiga model ke lampiran.
+
+### A4. "Selisih melebar seiring ukuran model" tidak berlaku di k = 9
+- **Lokasi:** 4.7 (hal. 68) dan 4.9.4 (hal. 72) ("melebarnya jarak EX ... Tabel 4.14 dan Lampiran G.1").
+- **Masalah:** Lampiran G.1 (k = 9) tidak mendukungnya. Selisih 1-Stage: 6,25, lalu 4,64, lalu 5,44 pp. Selisih 2-Stage: 6,75, lalu 7,16, lalu 6,25 pp.
+- **Kenapa k = 9 berbeda:** Contoh few-shot dan putaran kedua paling banyak membantu DAIL-SQL di model kecil, sedangkan EX GraphRAG hampir tidak berubah. Jadi selisih di 3B sudah besar sejak awal (1.034 pertanyaan):
+
+| Model | EX DAIL-SQL, k = 0 ke k = 9 | 1-Stage | 2-Stage |
+|---|---|---|---|
+| 3B | +5,13 pp | +0,19 pp | -0,58 pp |
+| 7B | +2,51 pp | +1,26 pp | -0,10 pp |
+| 14B | +1,16 pp | +0,58 pp | +0,48 pp |
+
+- **Penyebab pelebaran di k = 0 juga perlu diperbaiki.** Draft mengaitkannya dengan kolom yang hilang. Datanya menunjukkan sebagian besar pelebaran datang dari pertanyaan yang kolomnya **lengkap** (kontribusi ke selisih EX, 992 pertanyaan):
+
+| Varian | Kelompok | 3B | 14B | Pelebaran |
+|---|---|---|---|---|
+| 1-Stage | Kolom lengkap | +0,91 | -1,81 | 2,72 pp |
+| 1-Stage | Kolom hilang | -2,22 | -3,02 | 0,81 pp |
+| 2-Stage | Kolom lengkap | +2,32 | -1,51 | 3,83 pp |
+| 2-Stage | Kolom hilang | -3,33 | -4,03 | 0,71 pp |
+
+- **Yang harus diubah di `draft_full_skripsi.docx`:**
+
+#### 1. Subbab 4.7 (hal. 68), GANTI paragraf setelah Tabel 4.14
+**Cari paragraf yang diawali:** "EX ketiga metode naik tajam dari model 3B ke 14B ..."
+
+**Ganti seluruh paragraf menjadi:**
+
+> EX ketiga metode naik tajam dari model 3B ke 14B, dengan kenaikan terbesar dari 3B ke 7B. Pada k = 0, selisih GraphRAG terhadap DAIL-SQL semakin melebar, dari 1,31 pp (1-Stage) dan 1,00 pp (2-Stage) pada 3B menjadi 4,84 pp dan 5,54 pp pada 14B. Pola ini tidak muncul pada k = 9. Selisihnya sudah besar sejak model 3B, yaitu 6,25 pp (1-Stage) dan 6,75 pp (2-Stage), dan tidak terus melebar hingga 14B (5,44 pp dan 6,25 pp, Lampiran G.1). Hal ini karena konfigurasi k = 9 lebih banyak membantu DAIL-SQL, terutama pada model kecil. Pada model 3B, EX DAIL-SQL naik dari 59,17% menjadi 64,31%, sedangkan pada 14B hanya naik dari 78,73% menjadi 79,94%. Sebaliknya, EX GraphRAG pada model 3B hampir tidak berubah (57,86% menjadi 58,06% pada 1-Stage dan 58,17% menjadi 57,56% pada 2-Stage).
+>
+> Dari sisi kesalahan GraphRAG, model yang lebih besar terutama mengurangi jawaban salah pada pertanyaan yang kolomnya sudah lengkap. Pada 1-Stage dengan k = 0, jawaban salah di kelompok kolom lengkap turun dari 353 (3B) menjadi 199 (14B), sedangkan di kelompok kolom hilang hanya turun dari 65 menjadi 60. Akibatnya, porsi jawaban salah dari kelompok kolom hilang naik dari 15,55% (3B) menjadi 23,17% (14B) pada 1-Stage, dan dari 21,93% menjadi 27,82% pada 2-Stage (Lampiran G.2). Artinya, semakin besar ukuran model, semakin besar pula porsi kesalahan GraphRAG yang terkait dengan *retrieval*, karena kolom yang hilang dari *prompt* tidak dapat digantikan oleh kemampuan model.
+
+#### 2. Subbab 4.9.4 (hal. 72), GANTI paragraf pertama
+**Cari paragraf yang diawali:** "Berdasarkan hasil eksperimen, ada tiga arah utama ..."
+
+**Ganti seluruh paragraf menjadi:**
+
+> Berdasarkan hasil eksperimen, ada tiga arah utama untuk pengembangan dan penerapan GraphRAG pada sistem Text-to-SQL. Pertama, peningkatan *recall* pada tahap *retrieval* perlu menjadi prioritas utama sebelum mengejar *precision*. Pada k = 0, performa EX GraphRAG hampir menyamai DAIL-SQL ketika seluruh kolom *gold* tersedia, dan sebagian besar selisih EX berasal dari kelompok kolom hilang (Tabel 4.13). Hambatan ini makin terasa pada model yang lebih besar, terlihat dari naiknya porsi jawaban salah yang berasal dari kelompok kolom hilang, yaitu dari 15,55% pada 3B menjadi 23,17% pada 14B untuk 1-Stage dan dari 21,93% menjadi 27,82% untuk 2-Stage (k = 0, Lampiran G.2). Karena itu, menaikkan *recall* mendekati 100% menjadi langkah paling penting karena peningkatan ukuran LLM tetap terhambat ketika kolom relevan hilang dari *prompt*.
+
+### A6. Klaim kecepatan bertentangan
+- **Masalah:** 4.9.3 menulis bahwa berkurangnya token "langsung mempercepat waktu end-to-end". Subbab 4.8 menyimpulkan sebaliknya: GraphRAG lebih cepat karena tidak ada pemilihan contoh few-shot dan panggilan LLM kedua, bukan karena pemangkasan skema.
+- **Bukti (Lampiran H.1, rata-rata detik):** pada k = 0 lawan k = 0, token GraphRAG lebih sedikit, tetapi waktunya tidak lebih cepat di ketiga ukuran model.
+
+| Model | DAIL-SQL k = 0 | 1-Stage k = 0 | 2-Stage k = 0 | DAIL-SQL k = 9 |
+|---|---|---|---|---|
+| 3B | 3,82 | 4,30 | 4,37 | 8,40 |
+| 7B | 3,48 | 3,58 | 3,58 | 7,49 |
+| 14B | 5,27 | 5,99 | 6,00 | 13,38 |
+
+- **Kalimat pembuka 4.9.2** punya masalah yang sama, tetapi sudah diperbaiki lewat teks baru di A2 (Solved).
+- **Isi 4.8 sudah benar**, tidak perlu diubah.
+
+#### Subbab 4.9.3, GANTI satu paragraf
+**Cari paragraf yang diawali:** "Pada tingkat klausa SQL, pola bahwa WHERE dan GROUP BY ..."
+
+**Ganti seluruh paragraf menjadi:**
+
+> Pada tingkat klausa SQL, pola bahwa WHERE dan GROUP BY menjadi dua klausa dengan skor F1 terendah di ketiga metode (Tabel 4.10) sesuai dengan evaluasi Yu et al. (2019) pada *benchmark* Spider. Dari sisi efisiensi, keberhasilan GraphRAG k = 0 hampir menyamai DAIL-SQL k = 9 pada pertanyaan *Easy* dengan sekitar seperempat hingga seperlima konsumsi token mendukung pengamatan Zhu et al. (2025) bahwa memakai alur kerja berat secara seragam untuk semua pertanyaan termasuk pertanyaan yang mudah menyebabkan pemborosan token. Dari sisi latensi, hasil penelitian ini sejalan dengan Nahid et al. (2026) bahwa metode dengan panggilan LLM lebih sedikit memiliki latensi lebih rendah. GraphRAG k = 0 yang memanggil LLM satu kali membutuhkan rata-rata 3,58 detik, sedangkan DAIL-SQL k = 9 yang memanggil LLM dua kali membutuhkan 7,49 detik (Tabel 4.15). Namun, berbeda dengan temuan Zhu et al. (2025), pengurangan token saja belum mempercepat waktu *end-to-end* pada penelitian ini. Pada k = 0, ketika kedua metode sama-sama memanggil LLM satu kali, GraphRAG memakai token lebih sedikit (Tabel 4.5) tetapi waktunya tidak lebih cepat daripada DAIL-SQL (3,58 dibandingkan 3,48 detik, Lampiran H.1). Sementara itu, meskipun tahap *retrieval* berbasis graf memang sedikit lebih lambat daripada pembacaan skema penuh sebagaimana dicatat Han et al. (2026), waktunya (0,042 dan 0,087 detik) sangat kecil dibandingkan durasi generasi LLM (3,495 hingga 3,532 detik) sehingga pengaruhnya terhadap waktu respons akhir pada konfigurasi terbaik sangat kecil (Tabel 4.16).
+
+### A8. Penyebab recall 2-Stage lebih tinggi salah
+- **Masalah:** 4.6.1 menyebut "pencarian kolom dan jalur traversal graf" menarik tabel yang terlewat di 1-Stage. Menurut 3.7.2, pencarian kolom hanya berjalan di tabel yang sudah lolos Stage 1, jadi tidak bisa menarik tabel baru. Yang bisa adalah **value linking**, lalu traversal menyambungkan kolomnya.
+- **Bukti di skripsi (Lampiran J):** dengan empat langkah lain yang sama (Edge, Penuh, Disambung, Natural), recall kolom 91,58% saat value linking mati dan 95,77% saat memakai teks + angka. Ini diukur pada 527 pertanyaan dengan ambang 0,50/0,70, jadi dipakai sebagai pendukung, bukan angka eksperimen utama.
+- **Cek tambahan dari raw_logs 7B k = 0 (tidak perlu ditulis di skripsi):**
+  - Recall 2-Stage lebih tinggi di 40 pertanyaan (+1,95 pp) dan lebih rendah di 55 pertanyaan (-1,78 pp). Selisihnya +0,18 pp.
+  - Di 40 pertanyaan, 2-Stage memuat tabel gold yang tidak ada di 1-Stage. Pada 37 pertanyaan tabelnya berasal langsung dari value linking, dan pada 3 sisanya lewat traversal dari kolom hasil value linking.
+
+#### Subbab 4.6.1, GANTI satu paragraf
+**Cari paragraf yang diawali:** "GraphRAG berhasil memangkas banyak kolom yang tidak relevan ..."
+
+**Ganti seluruh paragraf menjadi:**
+
+> GraphRAG berhasil memangkas banyak kolom yang tidak relevan. Pada 1-Stage, *precision* naik dari 15,51% menjadi 21,39% (F1 32,84%), sedangkan penyaringan kolom pada 2-Stage mendorong *precision* hingga 36,88% dan hampir menggandakan F1 menjadi 49,91%. Di sisi lain, pemangkasan ini membuat sekitar 5% kolom *gold* terlewat, dengan *recall* sebesar 94,78% pada 1-Stage dan 94,96% pada 2-Stage. Meskipun menyaring kolom lebih ketat, *recall* kolom 2-Stage sedikit lebih tinggi dibandingkan 1-Stage (selisih 0,18 pp). Hal ini karena 2-Stage memakai *value linking*, yang dapat menambahkan kolom dari tabel yang tidak lolos Stage 1 ketika pertanyaan menyebut nilai datanya, lalu *graph traversal* menyambungkan kolom tersebut dengan tabel lain (Subbab 3.7.2). Hal ini didukung oleh hasil pengujian awal pada Lampiran J. Tanpa *value linking*, *recall* kolom 2-Stage hanya 91,58%. Setelah *value linking* ditambahkan tanpa mengubah langkah lainnya, *recall* kolom naik menjadi 95,77%.
+
+### A9. "Satu-satunya perbedaan kedua varian terletak pada penyaringan kolom"
+- **Masalah:** 2-Stage juga memakai value linking dan penelusuran graf tingkat kolom, sedangkan 1-Stage tidak (Bab 3 sudah menulisnya). Jadi beda hasil 1-Stage dan 2-Stage tidak bisa dikaitkan ke pemangkasan kolom saja. Ada di 4.5.4 (QVT) dan 4.5.3 (klausa SQL).
+- **Cek dari raw_logs 7B k = 0 (tidak perlu ditulis di skripsi):** jumlah pertanyaan yang klausa WHERE-nya cocok dengan gold (skor cocok atau tidak per pertanyaan, bukan F1).
+
+| Pertanyaan yang punya WHERE | Jumlah | 1-Stage cocok | 2-Stage cocok | Selisih |
+|---|---|---|---|---|
+| Ada kolom dari value linking | 320 | 223 | 235 | +12 |
+| Tidak ada | 173 | 127 | 123 | -4 |
+
+- Jadi kenaikan WHERE hanya muncul di pertanyaan yang memakai value linking. Ini indikasi kuat, tetapi bukan uji langsung, karena value linking tidak pernah dimatikan pada run utama. Karena itu di skripsi ditulis "kemungkinan".
+
+#### 1. Subbab 4.5.3, GANTI satu paragraf
+**Cari paragraf yang diawali:** "Perbandingan 1-Stage dan 2-Stage pada k = 0 menunjukkan bahwa pemangkasan kolom ..."
+
+**Ganti seluruh paragraf menjadi:**
+
+> Perbandingan kedua varian pada k = 0 menunjukkan bahwa skor GROUP BY dan SELECT pada 2-Stage lebih rendah 2,1 pp dan 1,1 pp daripada 1-Stage, sedangkan skor WHERE lebih tinggi 3,0 pp. Kenaikan pada WHERE kemungkinan terkait dengan *value linking* yang hanya dipakai 2-Stage, karena langkah ini mencocokkan nilai yang disebut di pertanyaan dengan kolom yang memuatnya, dan kolom tersebut umumnya dipakai sebagai filter di klausa WHERE. Sementara itu, sebagian besar ketertinggalan GROUP BY terhadap DAIL-SQL sudah terjadi sejak 1-Stage yang tetap mengirim seluruh kolom dari tabel terpilih, sehingga pemangkasan kolom bukan penyebab utamanya. Saat sembilan contoh *few-shot* ditambahkan (k = 9), selisih pada GROUP BY dan ORDER BY menyempit, tetapi 2-Stage tertinggal lebih jauh pada WHERE sebesar 6,6 pp di bawah DAIL-SQL karena skornya turun 3,6 pp dibandingkan k = 0 (Lampiran E.1 dan E.2).
+
+#### 2. Subbab 4.5.4, GANTI satu paragraf
+**Cari paragraf yang diawali:** "Nilai QVT ketiga metode berada pada rentang 88,08% hingga 92,88% ..."
+
+**Ganti seluruh paragraf menjadi:**
+
+> Nilai QVT ketiga metode berada pada rentang 88,08% hingga 92,88%, dengan kedua varian GraphRAG lebih rendah daripada DAIL-SQL pada kedua nilai k. Pada k = 0, QVT 1-Stage lebih rendah 1,56 pp dan 2-Stage lebih rendah 2,85 pp. Berbeda dengan 1-Stage, 2-Stage juga menyaring kolom dan memakai *value linking*, sehingga skema yang dikirim lebih bergantung pada kata yang dipakai di pertanyaan. Hal ini kemungkinan membuat 2-Stage lebih sensitif terhadap perubahan susunan kalimat. Pada k = 9, selisihnya menjadi 2,36 pp pada 1-Stage dan 2,99 pp pada 2-Stage. Karena QVT hanya menghitung kelompok yang minimal satu pertanyaannya dijawab benar, nilainya perlu dibaca bersama EX. Pada kedua nilai k, EX GraphRAG juga lebih rendah daripada DAIL-SQL (Tabel 4.5). Artinya, GraphRAG menjawab benar lebih sedikit pertanyaan, dan pada kelompok yang dapat dijawab pun hasilnya kurang konsisten terhadap perubahan kalimat. Sementara itu, nilai QVT k = 9 yang lebih rendah dari k = 0 di ketiga metode tidak dapat diartikan sebagai dampak negatif contoh *few-shot*. Jumlah kelompok yang ikut dihitung bertambah sebanyak 8 hingga 20 kelompok pada k = 9, sehingga himpunan yang dievaluasi pada kedua konfigurasi tersebut tidak sama.
