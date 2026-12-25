@@ -43,7 +43,20 @@ Yang belum dicek: isi tiap paper yang disitasi (kecuali yang disebut di sini), t
 
 ### A5. Penghematan schema tidak semuanya berasal dari pemangkasan
 - **Masalah:** DAIL-SQL dan GraphRAG menulis DDL dengan format berbeda, dan DAIL-SQL k = 9 mengirim schema dua kali. Draft menyebut semua selisihnya "pemangkasan skema".
-- **Lokasi yang diubah:** subbab baru di 3.7, lalu 3.8.1, 4.4.2, 4.9.1, 4.9.4, dan 4.9.5.
+- **Yang harus diubah di `draft_full_skripsi.docx`** (halaman = nomor cetak di draft; istilah miring sudah ditandai di teksnya):
+
+| No | Subbab | Hal. draft | Yang dilakukan | Sudah ada di naskah Bab 4? |
+|---|---|---|---|---|
+| 1 | 3.7.6 (baru) | 42 | **Tambah** subbab sebelum "Konstruksi Prompt" | Tidak, ini Bab 3 |
+| 2 | 3.8.1 | 46 | **Ganti** satu butir | Tidak, ini Bab 3 |
+| 3 | 4.4.2 | 62 | **Ganti** satu paragraf menjadi dua | Sudah |
+| 4 | 4.9.1 | 69 | **Ganti** paragraf kedua | Sudah |
+| 5 | 4.9.4 | 72 | **Ganti** paragraf kedua | Sudah |
+| 6 | 4.9.5 | 73 | **Tambah** satu paragraf di akhir | Sudah |
+| 7 | Lampiran K (baru) | setelah Lampiran J | **Tambah** judul, paragraf, dan tabel | Sudah |
+
+Nomor 3 sampai 7 paling mudah disalin dari `Bab4_Hasil_dan_Pembahasan.docx`, supaya format miring dan tabelnya ikut.
+
 - **Angka (1.034 pertanyaan, model 7B, sama dengan dasar Tabel 4.6):**
 
 | Asal penghematan skema per prompt (token) | 1-Stage | 2-Stage |
@@ -54,7 +67,7 @@ Yang belum dicek: isi tiap paper yang disitasi (kecuali yang disebut di sini), t
 
 - **Sumber angka:** 316,7, 133,1, dan 90,3 dari Tabel 4.6. Angka 206,0 dari Lampiran K (nomor 7 di bawah). Angka versi 527 pertanyaan (323,0 / 211,5) tidak dipakai supaya semua perbandingan setara.
 
-#### 1. Subbab baru di Bab 3: "Penyusunan DDL Schema"
+#### 1. Subbab 3.7.6 baru (hal. 42), TAMBAH "Penyusunan DDL Schema"
 **Letak:** 3.7.6, setelah "DAIL-SQL sebagai Baseline" (3.7.5) dan sebelum "Konstruksi Prompt" (jadi 3.7.7). Inferensi LLM jadi 3.7.8 dan Post-Processing jadi 3.7.9.
 
 > Hasil retrieval GraphRAG berupa daftar tabel atau kolom, sehingga perlu diubah menjadi teks sebelum dimasukkan ke bagian Database Schema pada prompt. Teks tersebut ditulis sebagai DDL (Data Definition Language), yaitu perintah CREATE TABLE yang memuat nama tabel, nama kolom, tipe data, primary key, dan foreign key. GraphRAG menyusun sendiri DDL ini dari metadata tables.json Spider dengan langkah berikut.
@@ -76,34 +89,47 @@ Yang belum dicek: isi tiap paper yang disitasi (kecuali yang disebut di sini), t
 >
 > Kolom DAIL-SQL dan 1-Stage pada Tabel 3.x memuat kolom dan relasi yang sama, tetapi jumlah tokennya berbeda karena format penulisannya. Oleh karena itu, selisih token skema antara GraphRAG dan DAIL-SQL berasal dari dua hal, yaitu format DDL yang lebih ringkas dan pemangkasan skema. Untuk memisahkan keduanya, skema penuh setiap database juga ditulis dengan format DDL GraphRAG dan dihitung tokennya (Lampiran K). Selisih antara skema penuh format DAIL-SQL dan skema penuh format GraphRAG merupakan pengaruh format, sedangkan selisih antara skema penuh format GraphRAG dan skema hasil retrieval merupakan pengaruh pemangkasan. Hasilnya dibahas pada Subbab 4.4.2.
 
-#### 2. Subbab 3.8.1, skema perbandingan kedua
-Ganti "mengisolasi dampak pemangkasan schema" menjadi:
+#### 2. Subbab 3.8.1 (hal. 46), GANTI satu butir
+**Cari butir:** "GraphRAG k = 0 vs. DAIL-SQL k = 0, mengisolasi dampak pemangkasan schema."
 
-> GraphRAG k = 0 vs. DAIL-SQL k = 0, membandingkan kedua metode tanpa pengaruh contoh few-shot dan panggilan LLM kedua.
+**Ganti seluruh butir menjadi:**
 
-#### 3. Subbab 4.4.2, ganti seluruh paragraf setelah Tabel 4.6
+> GraphRAG k = 0 vs. DAIL-SQL k = 0, membandingkan kedua metode tanpa pengaruh contoh *few-shot* dan panggilan LLM kedua.
 
-> Selisih ukuran skema per prompt antara GraphRAG dan DAIL-SQL berasal dari dua hal, yaitu format DDL dan pemangkasan skema (Subbab 3.7.6). Skema penuh membutuhkan rata-rata 316,7 token dalam format DDL DAIL-SQL (Tabel 4.6). Skema penuh yang sama hanya membutuhkan 206,0 token jika ditulis dalam format DDL GraphRAG (Lampiran K), sehingga 110,7 token dihemat dari format penulisan saja, tanpa ada tabel atau kolom yang dibuang. Pemangkasan skema kemudian menghemat 72,9 token pada 1-Stage (206,0 menjadi 133,1 token) dan 115,7 token pada 2-Stage (206,0 menjadi 90,3 token). Dengan demikian, pemangkasan menyumbang sekitar 40% dari penghematan skema per prompt pada 1-Stage dan 51% pada 2-Stage, sedangkan sisanya berasal dari format DDL.
+#### 3. Subbab 4.4.2 (hal. 62), GANTI satu paragraf menjadi dua
+**Cari paragraf setelah Tabel 4.6, yang diawali:** "Penghematan utama GraphRAG (k = 0) terhadap DAIL-SQL (k = 9) berasal dari ketiadaan contoh few-shot ..."
+
+**Hapus seluruh paragraf itu, ganti menjadi dua paragraf ini:**
+
+> Selisih ukuran skema per *prompt* antara GraphRAG dan DAIL-SQL berasal dari dua hal, yaitu format DDL dan pemangkasan skema (Subbab 3.7.6). Skema penuh membutuhkan rata-rata 316,7 token dalam format DDL DAIL-SQL (Tabel 4.6). Skema penuh yang sama hanya membutuhkan 206,0 token jika ditulis dalam format DDL GraphRAG (Lampiran K), sehingga 110,7 token dihemat dari format penulisan saja, tanpa ada tabel atau kolom yang dibuang. Pemangkasan skema kemudian menghemat 72,9 token pada 1-Stage (206,0 menjadi 133,1 token) dan 115,7 token pada 2-Stage (206,0 menjadi 90,3 token). Dengan demikian, pemangkasan menyumbang sekitar 40% dari penghematan skema per *prompt* pada 1-Stage dan 51% pada 2-Stage, sedangkan sisanya berasal dari format DDL.
 >
-> Pada konfigurasi terbaik (k = 0 terhadap k = 9), penghematan terbesar berasal dari komponen non-skema, yang turun dari 979,5 menjadi 187,6 token karena GraphRAG tidak memakai contoh few-shot dan hanya memanggil LLM satu kali. Komponen skema menghemat 500,3 token pada 1-Stage dan 543,1 token pada 2-Stage, tetapi 316,7 token di antaranya berasal dari pengiriman skema kedua pada DAIL-SQL. Pada skenario tanpa contoh (k = 0 terhadap k = 0), keunggulan ukuran skema tergerus oleh instruksi GraphRAG yang lebih panjang 157,0 token (187,6 dibandingkan 30,6 token). Selisih instruksi ini lebih besar daripada penghematan dari pemangkasan saja (72,9 dan 115,7 token), sehingga total token GraphRAG tetap lebih rendah karena terbantu format DDL yang lebih ringkas. Pada jumlah contoh yang sama (k = 9 terhadap k = 9), penghematan skema sebesar 500,3 token (1-Stage) dan 543,1 token (2-Stage) lebih besar daripada penghematan non-skema sebesar 330,3 token. Namun, lebih dari separuh penghematan skema tersebut (316,7 token) kembali berasal dari pengiriman skema kedua pada DAIL-SQL, bukan dari pemangkasan.
+> Pada konfigurasi terbaik (k = 0 terhadap k = 9), penghematan terbesar berasal dari komponen non-skema, yang turun dari 979,5 menjadi 187,6 token karena GraphRAG tidak memakai contoh *few-shot* dan hanya memanggil LLM satu kali. Komponen skema menghemat 500,3 token pada 1-Stage dan 543,1 token pada 2-Stage, tetapi 316,7 token di antaranya berasal dari pengiriman skema kedua pada DAIL-SQL. Pada skenario tanpa contoh (k = 0 terhadap k = 0), keunggulan ukuran skema tergerus oleh instruksi GraphRAG yang lebih panjang 157,0 token (187,6 dibandingkan 30,6 token). Selisih instruksi ini lebih besar daripada penghematan dari pemangkasan saja (72,9 dan 115,7 token), sehingga total token GraphRAG tetap lebih rendah karena terbantu format DDL yang lebih ringkas. Pada jumlah contoh yang sama (k = 9 terhadap k = 9), penghematan skema sebesar 500,3 token (1-Stage) dan 543,1 token (2-Stage) lebih besar daripada penghematan non-skema sebesar 330,3 token. Namun, lebih dari separuh penghematan skema tersebut (316,7 token) kembali berasal dari pengiriman skema kedua pada DAIL-SQL, bukan dari pemangkasan.
 
-#### 4. Subbab 4.9.1, paragraf kedua
-Ganti dari "Pada perbandingan tanpa contoh ..." sampai "... (rata-rata 316,7 token di DAIL-SQL)." menjadi:
+#### 4. Subbab 4.9.1 (hal. 69), GANTI paragraf kedua
+**Cari paragraf yang diawali:** "Meski demikian, rincian token pada Tabel 4.6 menunjukkan ..."
 
-> Penghematan skemanya pun tidak seluruhnya berasal dari pemangkasan. Format DDL GraphRAG yang lebih ringkas menghemat 110,7 token per prompt, sedangkan pemangkasan menghemat 72,9 token pada 1-Stage dan 115,7 token pada 2-Stage (Subbab 4.4.2). Pada perbandingan tanpa contoh (k = 0 dibandingkan k = 0), sebagian besar penghematan skema tersebut tertutup oleh teks instruksi prompt GraphRAG yang jauh lebih panjang (187,6 token dibandingkan 30,6 token pada DAIL-SQL). Hal ini terjadi karena skema basis data Spider memang berukuran kecil (rata-rata 316,7 token di DAIL-SQL).
+**Ganti seluruh paragraf menjadi:**
 
-Kalimat "Akibatnya, penghematan bersih hanya tersisa 5,02% ..." dan seterusnya tetap.
+> Meski demikian, rincian token pada Tabel 4.6 menunjukkan bahwa penghematan terbesar sebenarnya bukan berasal dari pemangkasan skema, melainkan karena GraphRAG k = 0 tidak menyertakan contoh *few-shot* dan tidak melakukan panggilan LLM kedua seperti DAIL-SQL k = 9. Penghematan skemanya pun tidak seluruhnya berasal dari pemangkasan. Format DDL GraphRAG yang lebih ringkas menghemat 110,7 token per *prompt*, sedangkan pemangkasan menghemat 72,9 token pada 1-Stage dan 115,7 token pada 2-Stage (Subbab 4.4.2). Pada perbandingan tanpa contoh (k = 0 dibandingkan k = 0), sebagian besar penghematan skema tersebut tertutup oleh teks instruksi *prompt* GraphRAG yang jauh lebih panjang (187,6 token dibandingkan 30,6 token pada DAIL-SQL). Hal ini terjadi karena skema basis data Spider memang berukuran kecil (rata-rata 316,7 token di DAIL-SQL). Akibatnya, penghematan bersih hanya tersisa 5,02% pada 1-Stage dan 14,74% pada 2-Stage, padahal EX sudah turun 3,09 pp dan 4,26 pp (Tabel 4.5). Selain itu, pada konfigurasi terbaik (Tabel 4.7), penurunan EX tidak terjadi secara merata di semua tingkat kesulitan. Pada kategori *Easy*, GraphRAG hampir menyamai DAIL-SQL dengan selisih 0,40 pp dan 1,21 pp, sedangkan pada kategori *Medium* hingga *Extra hard* selisihnya melebar menjadi 6,02 hingga 9,42 pp. Dengan kata lain, penghematan token GraphRAG relatif aman untuk pertanyaan sederhana, tetapi mulai mengorbankan akurasi pada pertanyaan yang lebih rumit.
 
-#### 5. Subbab 4.9.4, paragraf kedua
-Ganti "mengurangi sebagian besar penghematan dari pemangkasan skema (Tabel 4.6)" menjadi:
+Paragraf pertama 4.9.1 jangan ikut ditimpa dari naskah Bab 4, karena perbaikan A3 belum ada di sana.
 
-> menambah token lebih banyak daripada yang dihemat oleh pemangkasan skema (Subbab 4.4.2)
+#### 5. Subbab 4.9.4 (hal. 72), GANTI paragraf kedua
+**Cari paragraf yang diawali:** "Kedua, teks instruksi prompt perlu disederhanakan ..."
 
-#### 6. Subbab 4.9.5, tambah di akhir
+**Ganti seluruh paragraf menjadi:**
 
-> Keempat, format prompt GraphRAG dan DAIL-SQL tidak sama, meliputi format DDL, teks instruksi, dan pembersihan SQL, karena DAIL-SQL dijalankan dengan rancangan aslinya. Pengaruh format DDL terhadap jumlah token telah dipisahkan pada Subbab 4.4.2, tetapi pengaruh perbedaan format tersebut terhadap EX tidak diuji secara terpisah. Karena itu, selisih EX antara GraphRAG dan DAIL-SQL tidak dapat dikaitkan sepenuhnya dengan pemangkasan skema.
+> Kedua, teks instruksi *prompt* perlu disederhanakan dan pengujian lanjutan perlu dilakukan pada basis data berskema besar. Pada Spider yang skemanya relatif kecil, bagian non-skema GraphRAG yang panjang (187,6 dibandingkan 30,6 token pada DAIL-SQL k = 0) menambah token lebih banyak daripada yang dihemat oleh pemangkasan skema (Subbab 4.4.2). Merampingkan teks instruksi menjadi langkah paling langsung agar skenario *zero-shot* jauh lebih hemat. Selain itu, pemangkasan skema GraphRAG berpeluang memberi penghematan jauh lebih besar pada basis data dunia nyata yang memiliki lebih banyak tabel dan kolom, meskipun risiko hilangnya kolom relevan juga dapat meningkat sehingga perlu diuji secara langsung.
 
-#### 7. Lampiran K baru, bukti angka 206,0
+#### 6. Subbab 4.9.5 (hal. 73), TAMBAH paragraf di akhir
+**Letak:** setelah paragraf yang diawali "Ketiga, terdapat perbedaan metode perhitungan ...", sebelum Subbab 4.10 User Evaluation.
+
+**Tambahkan paragraf ini:**
+
+> Keempat, format *prompt* GraphRAG dan DAIL-SQL tidak sama, meliputi format DDL, teks instruksi, dan pembersihan SQL, karena DAIL-SQL dijalankan dengan rancangan aslinya. Pengaruh format DDL terhadap jumlah token telah dipisahkan pada Subbab 4.4.2, tetapi pengaruh perbedaan format tersebut terhadap EX tidak diuji secara terpisah. Karena itu, selisih EX antara GraphRAG dan DAIL-SQL tidak dapat dikaitkan sepenuhnya dengan pemangkasan skema.
+
+#### 7. Lampiran K baru, TAMBAH setelah Lampiran J
+**Sumber:** `outputs/tables/token_skema_penuh.xlsx` (run Kaggle `full_schema_tokens.ipynb`), dihitung rata-ratanya di `laporan_bab_4.ipynb`. Angkanya sudah dicocokkan.
 
 > Lampiran K Token Skema Penuh per Database dalam Dua Format DDL
 >
